@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <TwaiKs_Settings_Header>Features</TwaiKs_Settings_Header>
+    <TwaiKs_Feature_Nobility_Label>Nobility Expanded: grouped permits</TwaiKs_Feature_Nobility_Label>
+    <TwaiKs_Feature_Nobility_Desc>Replaces the twelve apparel permits with three grouped ones (basic, advanced, elite), the twenty random ranged weapon permits with four picker permits and folds the ten seed permits into one; adds a balanced armor pair to the Armor sets, plus sanguophage, thrall and combat-hypnosis privileges with Biotech. Requires HMC Nobility Expanded and Royalty.</TwaiKs_Feature_Nobility_Desc>
+    <TwaiKs_Unavailable>unavailable</TwaiKs_Unavailable>
+    <TwaiKs_MissingDeps>Requires active mods: {0}</TwaiKs_MissingDeps>
+    <TwaiKs_RestartHint>Changes take effect only after the game restarts.</TwaiKs_RestartHint>
+    <TwaiKs_SaveWarning>Warning: turning this off after the colony has started can remove permits that colonists already hold, which breaks the save. Do it only on a new game.</TwaiKs_SaveWarning>
+    <TwaiKs_Settings_RandomHeader>Random drops</TwaiKs_Settings_RandomHeader>
+    <TwaiKs_Settings_Hardcore>Hardcore mode</TwaiKs_Settings_Hardcore>
+    <TwaiKs_Settings_Hardcore_Desc>Instead of choosing, melee weapons, ranged weapons, turrets, colonists, animals and apparel hand out a random option from their list. Takes effect immediately, no restart.</TwaiKs_Settings_Hardcore_Desc>
+    <TwaiKs_Settings_Mercy>Lord have mercy</TwaiKs_Settings_Mercy>
+    <TwaiKs_Settings_Mercy_Desc>Randomises every remaining permit that still asks you to choose: ammunition, seeds, resources, prosthetics and the other drops with a pick list. Takes effect immediately.</TwaiKs_Settings_Mercy_Desc>
+    <TwaiKs_Feature_Nightgrass_Label>Night grass: cutting yields hay</TwaiKs_Feature_Nightgrass_Label>
+    <TwaiKs_Feature_Nightgrass_Desc>Night grass of the Glowforest (Odyssey) can be cut for hay, exactly like ordinary grass: 3 hay per fully grown plant. Requires Odyssey.</TwaiKs_Feature_Nightgrass_Desc>
+    <TwaiKs_Feature_MassGrave_Label>Mass graves: bodies do not rot</TwaiKs_Feature_MassGrave_Label>
+    <TwaiKs_Feature_MassGrave_Desc>Bodies dropped into a mass grave (Core SK) stop rotting and the apparel they wear stops deteriorating. Requires Core SK / Hardcore SK.</TwaiKs_Feature_MassGrave_Desc>
+    <TwaiKs_Feature_Willowgill_Label>Willowgill: willow logs</TwaiKs_Feature_Willowgill_Label>
+    <TwaiKs_Feature_Willowgill_Desc>Cutting willowgill, the Glowforest mushroom (Odyssey), gives willow logs: exactly as many as a plain willow tree gives. Requires Odyssey and Vile's Wood You Please.</TwaiKs_Feature_Willowgill_Desc>
+    <TwaiKs_Feature_RivenPlywood_Label>Riven boards: plywood 1:1</TwaiKs_Feature_RivenPlywood_Label>
+    <TwaiKs_Feature_RivenPlywood_Desc>Adds a recipe turning riven boards into plywood one for one, on every workbench that has the mod's make-plywood-from-planks recipe: same work and same counts, 15 to 15 by hand and 30 to 30 at the sawmill. Requires Vile's Wood You Please.</TwaiKs_Feature_RivenPlywood_Desc>
+
+</LanguageData>

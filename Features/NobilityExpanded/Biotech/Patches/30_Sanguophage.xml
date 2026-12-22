@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Sanguophage privilege: one pawn becomes a sanguophage (folder gated by Biotech) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropResourcesUpdated">
+                        <defName>SanguophageImplant</defName>
+                        <label>sanguophage xenogerm</label>
+                        <description>The Archduke's old blood, one vial, for one pawn. Choose the pawn when calling aid: it falls into a xenogermination coma for a few days, then wakes up an immortal bloodfeeder. The butler asks that you do not spill any on the carpet.</description>
+                        <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_GrantSanguophage</workerClass>
+                        <minTitle>Acolyte</minTitle>
+                        <cooldownDays>17</cooldownDays>
+                        <royalAid>
+                            <favorCost>2</favorCost>
+                        </royalAid>
+                        <usableOnWorldMap>false</usableOnWorldMap>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Sanguophages</category>
+                                <column>0</column>
+                                <row>1</row>
+                            </li>
+                            <li Class="TwaiKs.Nobility.SanguophageRankRequirement">
+                                <minRank>TwaiKsSanguophageInitiate</minRank>
+                            </li>
+                            <li Class="TwaiKs.Nobility.PermitCardItemsExtension">
+                                <containsOverride>HMCContainsSanguophage</containsOverride>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

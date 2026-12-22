@@ -1,0 +1,508 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Manned and auto turrets merged into five picker permits -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="TurretsMannedPermitTitle"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="AutoTurretsPermitTitle"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="TurretsMedievalPermitSmallTitle"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="TurretsMachinegunsPermitSmallTitle"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="MortarsPermitSmallTitle"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="RocketsPermitSmallTitle"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="BallistaDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="CatapultDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="MG1LightTurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="MG1HeavyTurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="MG2LightTurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="MG2HeavyTurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="AGS17TurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="AGS30TurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="A81MortarDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="A90MortarDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="A120MortarDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="A155MortarDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="JavelinTurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="TOWTurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="MediumRKDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="HeavyRKDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="LightAutoTurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="HeavyAutoTurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="BigLightAutoTurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="BigHeavyAutoTurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="HighTechLightAutoTurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="HighTechHeavyAutoTurretDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropResourcesTitle">
+                        <defName>TurretsPermitTitle</defName>
+                        <label>Turrets</label>
+                        <description>Request a drop of turrets and mortars.</description>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Title</type>
+                                <category>Turrets</category>
+                                <column>0</column>
+                                <row>0</row>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropOutfitTitle">
+                        <defName>TurretsMedievalSetDrop</defName>
+                        <label>medieval turrets</label>
+                        <description>Request a drop of a ballista or a catapult. Choose the exact engine when calling aid.</description>
+                        <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
+                        <minTitle>Acolyte</minTitle>
+                        <permitPointCost>1</permitPointCost>
+                        <cooldownDays>15</cooldownDays>
+                        <royalAid>
+                            <favorCost>10</favorCost>
+                        </royalAid>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Turrets</category>
+                                <chooseTag>true</chooseTag>
+                                <column>0</column>
+                                <row>1</row>
+                            </li>
+                            <li Class="TwaiKs.Nobility.ApparelSetExtension">
+                                <containsOverride>HMCTurretsMedievalContains</containsOverride>
+                                <sets>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>MedievalTimes_Ballista</thing>
+                                            <count>2</count>
+                                            <ammoCount>40</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>WoodPlank</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Medieval_Catapult</thing>
+                                            <count>1</count>
+                                            <ammoCount>20</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>WoodPlank</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                </sets>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropOutfitTitle">
+                        <defName>TurretsStandardSetDrop</defName>
+                        <label>standard turrets</label>
+                        <description>Request a drop of a machine gun or an anti-tank system. Choose the exact turret when calling aid.</description>
+                        <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
+                        <minTitle>Praetor</minTitle>
+                        <permitPointCost>3</permitPointCost>
+                        <cooldownDays>30</cooldownDays>
+                        <royalAid>
+                            <favorCost>12</favorCost>
+                        </royalAid>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Turrets</category>
+                                <chooseTag>true</chooseTag>
+                                <column>0</column>
+                                <row>2</row>
+                            </li>
+                            <li Class="TwaiKs.Nobility.ApparelSetExtension">
+                                <containsOverride>HMCTurretsStandardContains</containsOverride>
+                                <sets>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_M240B</thing>
+                                            <count>1</count>
+                                            <ammoCount>400</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>SteelBar</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_M2Browning</thing>
+                                            <count>1</count>
+                                            <ammoCount>450</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>Plasteel</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_Minigun</thing>
+                                            <count>1</count>
+                                            <ammoCount>500</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>SteelBar</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_KPV</thing>
+                                            <count>1</count>
+                                            <ammoCount>480</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>Plasteel</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_AGSThirty</thing>
+                                            <count>1</count>
+                                            <ammoCount>100</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>SteelBar</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_AGLGrenadeLauncher</thing>
+                                            <count>1</count>
+                                            <ammoCount>100</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>Plasteel</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>LightMissileSystem</thing>
+                                            <count>1</count>
+                                            <ammoCount>10</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>SteelBar</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_TOWLauncher</thing>
+                                            <count>1</count>
+                                            <ammoCount>10</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>Plasteel</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                </sets>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropOutfitTitle">
+                        <defName>TurretsArtillerySetDrop</defName>
+                        <label>artillery</label>
+                        <description>Request a drop of a mortar or an artillery piece. Choose the exact gun when calling aid.</description>
+                        <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
+                        <minTitle>Baron</minTitle>
+                        <permitPointCost>4</permitPointCost>
+                        <cooldownDays>45</cooldownDays>
+                        <royalAid>
+                            <favorCost>14</favorCost>
+                        </royalAid>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Turrets</category>
+                                <chooseTag>true</chooseTag>
+                                <column>0</column>
+                                <row>3</row>
+                            </li>
+                            <li Class="TwaiKs.Nobility.ApparelSetExtension">
+                                <containsOverride>HMCTurretsArtilleryContains</containsOverride>
+                                <sets>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_Mortar</thing>
+                                            <count>1</count>
+                                            <ammoCount>25</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>SteelBar</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_Flak</thing>
+                                            <count>1</count>
+                                            <ammoCount>10</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>SteelBar</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_Cannon</thing>
+                                            <count>1</count>
+                                            <ammoCount>10</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>SteelBar</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>HowitzerTurretGun</thing>
+                                            <count>1</count>
+                                            <ammoCount>10</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>SteelBar</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>MediumMissileSystem</thing>
+                                            <count>1</count>
+                                            <ammoCount>10</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>SteelBar</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                </sets>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropOutfitTitle">
+                        <defName>TurretsAutoSetDrop</defName>
+                        <label>autoturrets</label>
+                        <description>Request a drop of an automatic turret. Choose the exact turret when calling aid.</description>
+                        <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
+                        <minTitle>Baron</minTitle>
+                        <permitPointCost>4</permitPointCost>
+                        <cooldownDays>45</cooldownDays>
+                        <royalAid>
+                            <favorCost>20</favorCost>
+                        </royalAid>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Turrets</category>
+                                <chooseTag>true</chooseTag>
+                                <column>0</column>
+                                <row>4</row>
+                            </li>
+                            <li Class="TwaiKs.Nobility.ApparelSetExtension">
+                                <containsOverride>HMCTurretsAutoContains</containsOverride>
+                                <sets>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_MiniTurret</thing>
+                                            <count>2</count>
+                                            <ammoCount>600</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>SteelBar</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_Autocannon</thing>
+                                            <count>2</count>
+                                            <ammoCount>600</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>Plasteel</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_SentryRocketLauncher</thing>
+                                            <count>1</count>
+                                            <ammoCount>27</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>Plasteel</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>NavalGunTurretGun</thing>
+                                            <count>1</count>
+                                            <ammoCount>120</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>Plasteel</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                </sets>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropOutfitTitle">
+                        <defName>TurretsAdvancedSetDrop</defName>
+                        <label>advanced turrets</label>
+                        <description>Request a drop of a heavy missile system or a high-tech turret. Choose the exact turret when calling aid.</description>
+                        <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
+                        <minTitle>Count</minTitle>
+                        <permitPointCost>4</permitPointCost>
+                        <cooldownDays>60</cooldownDays>
+                        <royalAid>
+                            <favorCost>24</favorCost>
+                        </royalAid>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Turrets</category>
+                                <chooseTag>true</chooseTag>
+                                <column>0</column>
+                                <row>5</row>
+                            </li>
+                            <li Class="TwaiKs.Nobility.ApparelSetExtension">
+                                <containsOverride>HMCTurretsAdvancedContains</containsOverride>
+                                <sets>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>RLGun</thing>
+                                            <count>1</count>
+                                            <ammoCount>20</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>SteelBar</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_Blaster</thing>
+                                            <count>2</count>
+                                            <ammoCount>300</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>Plasteel</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Turret_Sniper</thing>
+                                            <count>2</count>
+                                            <ammoCount>360</ammoCount>
+                                            <isTurret>true</isTurret>
+                                            <stuff>Plasteel</stuff>
+                                        </li>
+                                    </items>
+                                </li>
+                                </sets>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

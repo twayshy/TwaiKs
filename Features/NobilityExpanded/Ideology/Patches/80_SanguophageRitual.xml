@@ -1,0 +1,231 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- The sanguophages' sacrifice: a prisoner sacrifice that also feeds the approval scale (folder gated by Ideology and Biotech) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RitualBehaviorDef ParentName="SacrificeBehaviorBase">
+                        <defName>TwaiKsRitualBehavior_SanguophageSacrifice</defName>
+                        <workerClass>RitualBehaviorWorker_PrisonerSacrifice</workerClass>
+                        <label>sanguophage sacrifice</label>
+                        <letterTitle>The sanguophages' sacrifice</letterTitle>
+                        <letterText>The circle gathers around the prisoner. {ORGANIZER_labelShort} speaks the old words, and the blood that follows is not spilled for gods or for the Empire - it is a gift to those who never sleep.</letterText>
+                        <roles>
+                            <li Class="RitualRolePrisoner">
+                                <label>sacrifice</label>
+                                <missingDesc>a prisoner</missingDesc>
+                                <id>prisoner</id>
+                                <maxCount>1</maxCount>
+                                <required>True</required>
+                                <countsAsParticipant>False</countsAsParticipant>
+                                <ignoreBleeding>true</ignoreBleeding>
+                                <allowDowned>true</allowDowned>
+                                <removeFromAssignmentsOnDeath>false</removeFromAssignmentsOnDeath>
+                            </li>
+                        </roles>
+                        <stages Inherit="False">
+                            <li Class="RitualStage_InteractWithPrisoner">
+                                <defaultDuty>Spectate</defaultDuty>
+                                <endTriggers>
+                                    <li Class="StageEndTrigger_PawnDeliveredOrNotValid"/>
+                                </endTriggers>
+                                <failTriggers>
+                                    <li Class="StageFailTrigger_TargetPawnUnreachable">
+                                        <takerId>moralist</takerId>
+                                        <takeeId>prisoner</takeeId>
+                                        <desc>Prisoner is not reachable.</desc>
+                                    </li>
+                                    <li Class="StageFailTrigger_PawnAsleep">
+                                        <desc>escort asleep</desc>
+                                        <pawnId>moralist</pawnId>
+                                    </li>
+                                </failTriggers>
+                                <roleBehaviors>
+                                    <li>
+                                        <roleId>moralist</roleId>
+                                        <dutyDef>DeliverPawnToAltar</dutyDef>
+                                    </li>
+                                    <li>
+                                        <roleId>prisoner</roleId>
+                                        <dutyDef>Idle</dutyDef>
+                                    </li>
+                                </roleBehaviors>
+                            </li>
+                            <li>
+                                <defaultDuty>Spectate</defaultDuty>
+                                <endTriggers>
+                                    <li Class="StageEndTrigger_DurationPercentage">
+                                        <percentage>0.4</percentage>
+                                    </li>
+                                </endTriggers>
+                                <roleBehaviors>
+                                    <li>
+                                        <roleId>moralist</roleId>
+                                        <dutyDef>SpeakOnCellFacingSpectators</dutyDef>
+                                        <speakerInteraction>Speech_Sacrifice</speakerInteraction>
+                                        <customPositions>
+                                            <li Class="RitualPosition_Lectern">
+                                                <maxDistanceToFocus>5</maxDistanceToFocus>
+                                            </li>
+                                            <li Class="RitualPosition_OnInteractionCell" />
+                                        </customPositions>
+                                    </li>
+                                    <li>
+                                        <roleId>prisoner</roleId>
+                                        <dutyDef>LayDownAwake</dutyDef>
+                                    </li>
+                                </roleBehaviors>
+                            </li>
+                            <li Class="RitualStage_InteractWithPrisoner">
+                                <defaultDuty>Spectate</defaultDuty>
+                                <essential>True</essential>
+                                <endTriggers>
+                                    <li Class="StageEndTrigger_PawnDead">
+                                        <roleId>prisoner</roleId>
+                                    </li>
+                                </endTriggers>
+                                <roleBehaviors>
+                                    <li>
+                                        <roleId>moralist</roleId>
+                                        <dutyDef>Sacrifice</dutyDef>
+                                        <customPositions>
+                                            <li Class="RitualPosition_OnInteractionCell" />
+                                        </customPositions>
+                                    </li>
+                                    <li>
+                                        <roleId>prisoner</roleId>
+                                        <dutyDef>LayDownAwake</dutyDef>
+                                    </li>
+                                </roleBehaviors>
+                                <visualEffectDef>SacrificePrisoner</visualEffectDef>
+                            </li>
+                            <li>
+                                <defaultDuty>Spectate</defaultDuty>
+                                <endTriggers>
+                                    <li Class="StageEndTrigger_DurationPercentage">
+                                        <percentage>0.6</percentage>
+                                    </li>
+                                </endTriggers>
+                                <failTriggers>
+                                    <li Class="StageFailTrigger_PawnAlive">
+                                        <pawnId>prisoner</pawnId>
+                                        <desc>sacrifice no longer dead</desc>
+                                    </li>
+                                </failTriggers>
+                                <roleBehaviors>
+                                    <li>
+                                        <roleId>moralist</roleId>
+                                        <dutyDef>SpeakOnCellFacingSpectators</dutyDef>
+                                        <speakerInteraction>Speech_Sacrifice</speakerInteraction>
+                                        <customPositions>
+                                            <li Class="RitualPosition_OnInteractionCell" />
+                                        </customPositions>
+                                    </li>
+                                </roleBehaviors>
+                            </li>
+                        </stages>
+                    </RitualBehaviorDef>
+
+                    <RitualOutcomeEffectDef>
+                        <defName>TwaiKsRitualOutcome_SanguophageSacrifice</defName>
+                        <workerClass>TwaiKs.Nobility.RitualOutcomeEffectWorker_SanguophageSacrifice</workerClass>
+                        <allowAttachableOutcome>false</allowAttachableOutcome>
+                        <description>The blood does not feed the ideoligion alone: the hidden sanguophages count it as well. Depending on ritual quality, the colony gains 8 to 20 points of their approval.</description>
+                        <extraPredictedOutcomeDescriptions>
+                            <li>If the sacrifice is satisfying, one of the participants might gain an inspiration, and the circle will pay 8 to 20 points of approval.</li>
+                        </extraPredictedOutcomeDescriptions>
+                        <comps>
+                            <li Class="RitualOutcomeComp_BuildingOfDefUsed">
+                                <def>Lectern</def>
+                                <qualityOffset>0.15</qualityOffset>
+                                <maxHorDistFromTarget>5</maxHorDistFromTarget>
+                            </li>
+                            <li Class="RitualOutcomeComp_RitualSeatPresent">
+                                <qualityOffset>0.15</qualityOffset>
+                            </li>
+                            <li Class="RitualOutcomeComp_RolePresentNotSubstituted">
+                                <roleId>moralist</roleId>
+                                <label>moral guide present</label>
+                                <qualityOffset>0.25</qualityOffset>
+                            </li>
+                            <li Class="RitualOutcomeComp_ParticipantCount">
+                                <label>participant count</label>
+                                <curve>
+                                    <points>
+                                        <li>(1,  0.0)</li>
+                                        <li>(5,  0.18)</li>
+                                        <li>(10, 0.25)</li>
+                                    </points>
+                                </curve>
+                            </li>
+                            <li Class="RitualOutcomeComp_RitualTargetDefs">
+                                <allowAltars>true</allowAltars>
+                                <label>started at altar</label>
+                                <qualityOffset>0.2</qualityOffset>
+                                <expectedThingLabelTip>an altar</expectedThingLabelTip>
+                            </li>
+                        </comps>
+                        <outcomeChances>
+                            <li>
+                                <label>Terrible</label>
+                                <chance>0.05</chance>
+                                <memory>TerribleSacrifice</memory>
+                                <description>The {0} was terrible! The speech was stuttering and incoherent, and the killing technique was botched. The victim took far too long to die - everyone was waiting for it to end.</description>
+                                <positivityIndex>-2</positivityIndex>
+                            </li>
+                            <li>
+                                <label>Boring</label>
+                                <chance>0.15</chance>
+                                <memory>BoringSacrifice</memory>
+                                <description>The {0} was boring. The speech was repetitive and the killing technique was noticeably flawed. It just didn't feel dignified.</description>
+                                <positivityIndex>-1</positivityIndex>
+                            </li>
+                            <li>
+                                <label>Satisfying</label>
+                                <chance>0.6</chance>
+                                <memory>SatisfyingSacrifice</memory>
+                                <description>The {0} was satisfying. The speech felt meaningful, and the killing technique was precise and dignified.</description>
+                                <potentialExtraOutcomeDesc>There's a 5% chance that a random participant gets an inspiration.</potentialExtraOutcomeDesc>
+                                <positivityIndex>1</positivityIndex>
+                            </li>
+                            <li>
+                                <label>Spectacular</label>
+                                <chance>0.2</chance>
+                                <memory>SpectacularSacrifice</memory>
+                                <description>The {0} was spectacular! The speech brought everyone to the edge of a frenzy just as the blade came down perfectly, and the spurting blood was like cleansing waters for the spirit.</description>
+                                <potentialExtraOutcomeDesc>There's a 10% chance that a random participant gets an inspiration.</potentialExtraOutcomeDesc>
+                                <positivityIndex>2</positivityIndex>
+                            </li>
+                        </outcomeChances>
+                    </RitualOutcomeEffectDef>
+
+                    <RitualPatternDef ParentName="SacrificeBase">
+                        <defName>TwaiKsPattern_SanguophageSacrifice</defName>
+                        <ritualBehavior>TwaiKsRitualBehavior_SanguophageSacrifice</ritualBehavior>
+                        <ritualOutcomeEffect>TwaiKsRitualOutcome_SanguophageSacrifice</ritualOutcomeEffect>
+                        <shortDescOverride>sanguophage sacrifice</shortDescOverride>
+                        <descOverride>A prisoner is sacrificed to the hidden circle. The sanguophages accept the blood as a sign of loyalty and pay in approval.</descOverride>
+                        <iconPathOverride>UI/Icons/Rituals/RitualPrisonerSacrifice</iconPathOverride>
+                        <patternGroupTag/>
+                        <alwaysStartAnytime>true</alwaysStartAnytime>
+                    </RitualPatternDef>
+
+                    <PreceptDef ParentName="FestivalBase">
+                        <defName>TwaiKsPrecept_SanguophageSacrifice</defName>
+                        <label>sanguophage sacrifice</label>
+                        <description>A prisoner is sacrificed to the hidden circle. The sanguophages accept the blood as a sign of loyalty and pay in approval.</description>
+                        <ritualPatternBase>TwaiKsPattern_SanguophageSacrifice</ritualPatternBase>
+                        <iconPath>UI/Icons/Rituals/RitualPrisonerSacrifice</iconPath>
+                        <selectionWeight>0</selectionWeight>
+                        <allowDuplicates>true</allowDuplicates>
+                        <countsTowardsPreceptLimit>false</countsTowardsPreceptLimit>
+                        <displayOrderInImpact>120</displayOrderInImpact>
+                    </PreceptDef>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

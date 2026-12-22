@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+    <name>TwaiKs</name>
+    <author>twai</author>
+    <supportedVersions>
+        <li>1.7</li>
+    </supportedVersions>
+    <description>Twai's tweaks, kept under one roof.
+
+Every feature can be switched on or off in Options - Mod options - TwaiKs. A feature that needs another mod stays unavailable and does nothing until that mod is active, so TwaiKs can sit in a mod list that does not have it.
+
+Nobility Expanded: replaces the twelve apparel permits with three grouped ones (basic, advanced, elite), the twenty random ranged weapon permits with four permits that let you pick the exact weapon, folds the ten seed permits into one, adds a picker and puts a balanced armor pair (plus its upgraded version) into the Armor sets. With Biotech it also adds a sanguophage privilege that turns one pawn into a sanguophage, a thrall privilege that drops a pair of hypnotised slave fighters: strong in combat, slow at work, unable to rebel, and a combat-hypnosis privilege that turns one enemy into a thrall for three days before he goes back to his own faction. Requires HMC Nobility Expanded and Royalty.
+
+Night grass: the grass-like fungus of the Glowforest (Odyssey) can be cut for hay, exactly like ordinary grass - 3 hay per fully grown plant. Requires Odyssey.
+
+Mass graves: bodies dropped into a mass grave keep their rot progress frozen and the apparel they wear no longer deteriorates. Requires Core SK / Hardcore SK.
+
+Willowgill: the Glowforest mushroom (Odyssey) can be cut for willow logs, exactly as many as a plain willow tree gives. Requires Odyssey and Vile's Wood You Please, which defines the willow log.
+
+Riven boards: a 1:1 plywood recipe, the same work and the same counts as the mod's plywood-from-planks recipe, on every workbench that has it. In that mod riven boards are what vanilla calls wood logs and plywood is what vanilla calls planks. Requires Vile's Wood You Please.
+
+https://github.com/twayshy/TwaiKs
+
+Harmony is required.</description>
+    <packageId>twai.tweaks</packageId>
+    <modDependencies>
+        <li>
+            <packageId>brrainz.harmony</packageId>
+            <displayName>Harmony</displayName>
+            <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+            <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+        </li>
+    </modDependencies>
+    <loadAfter>
+        <li>Ludeon.RimWorld</li>
+        <li>Ludeon.RimWorld.Royalty</li>
+        <li>Ludeon.RimWorld.Odyssey</li>
+        <li>skyarkhangel.HSK</li>
+        <li>ViTech.HCSKWood</li>
+        <li>pacas.nobility.expanded</li>
+        <li>oskarpotocki.vfe.empire</li>
+    </loadAfter>
+</ModMetaData>

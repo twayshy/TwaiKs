@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <TwaiKs_VampireThrallHypnosis.label>гипноз сангвофага</TwaiKs_VampireThrallHypnosis.label>
+    <TwaiKs_VampireThrallHypnosis.description>Приказ сангвофага сидит в голове этого человека занозой. Трэлл подчиняется не раздумывая, работает втрое медленнее и даже не помышляет о побеге.</TwaiKs_VampireThrallHypnosis.description>
+
+    <TwaiKs_CombatHypnosis.label>боевой гипноз</TwaiKs_CombatHypnosis.label>
+    <TwaiKs_CombatHypnosis.description>Приказ сангвофага горит в этом сознании. Трэлл чувствует лишь тень боли, блаженно счастлив служить и даже не думает о бунте. Когда приказ догорает, тело на время отказывает, а затем пешка возвращается туда, откуда пришла.</TwaiKs_CombatHypnosis.description>
+    <TwaiKs_CombatHypnosis.stages.0.label>загипнотизирован</TwaiKs_CombatHypnosis.stages.0.label>
+    <TwaiKs_CombatHypnosis.stages.1.label>гипнотический сон</TwaiKs_CombatHypnosis.stages.1.label>
+
+</LanguageData>

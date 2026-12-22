@@ -1,0 +1,112 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <ApparelBasicSetDrop.label>базовая одежда</ApparelBasicSetDrop.label>
+    <ApparelBasicSetDrop.description>Запрос доставки базовой рабочей одежды. Комплект выбирается при вызове.</ApparelBasicSetDrop.description>
+
+    <ApparelAdvancedSetDrop.label>продвинутая одежда</ApparelAdvancedSetDrop.label>
+    <ApparelAdvancedSetDrop.description>Запрос доставки продвинутой рабочей одежды. Комплект выбирается при вызове.</ApparelAdvancedSetDrop.description>
+
+    <ApparelEliteSetDrop.label>элитная одежда</ApparelEliteSetDrop.label>
+    <ApparelEliteSetDrop.description>Запрос доставки элитной одежды. Комплект выбирается при вызове.</ApparelEliteSetDrop.description>
+
+    <SeedsAllSetDrop.label>семена</SeedsAllSetDrop.label>
+    <SeedsAllSetDrop.description>Запрос доставки семян. Вид семян выбирается при вызове.</SeedsAllSetDrop.description>
+
+    <RangedEntertainmentDrop.label>оружие для развлечения</RangedEntertainmentDrop.label>
+    <RangedEntertainmentDrop.description>Запрос доставки лука, арбалета или пистолета. Конкретное оружие выбирается при вызове.</RangedEntertainmentDrop.description>
+
+    <RangedHuntingDrop.label>оружие для охоты и самообороны</RangedHuntingDrop.label>
+    <RangedHuntingDrop.description>Запрос доставки ПП, дробовика или винтовки Ли-Энфилда. Конкретное оружие выбирается при вызове.</RangedHuntingDrop.description>
+
+    <RangedWarDrop.label>оружие для войны</RangedWarDrop.label>
+    <RangedWarDrop.description>Запрос доставки винтовки, снайперской винтовки, пулемёта или гранатомёта. Конкретное оружие выбирается при вызове.</RangedWarDrop.description>
+
+    <RangedFuturisticDrop.label>футуристическое оружие</RangedFuturisticDrop.label>
+    <RangedFuturisticDrop.description>Запрос доставки бластера, лазерной винтовки, плазмера или зарядной винтовки. Конкретное оружие выбирается при вызове.</RangedFuturisticDrop.description>
+
+    <BalancedArmorDrop.label>сбалансированная броня</BalancedArmorDrop.label>
+    <BalancedArmorDrop.description>Запрос доставки комплекта сбалансированной брони.</BalancedArmorDrop.description>
+
+    <BalancedArmorDropPlus.label>сбалансированная броня +</BalancedArmorDropPlus.label>
+    <BalancedArmorDropPlus.description>Запрос доставки комплекта сбалансированной брони.</BalancedArmorDropPlus.description>
+
+    <SanguophageImplant.label>ксеногерм сангвофага</SanguophageImplant.label>
+    <SanguophageImplant.description>Кровь его светлости, один флакон, на одну пешку. Пешка выбирается при вызове: она впадает в ксеногермную кому на несколько дней, а затем просыпается бессмертным кровопийцей. Дворецкий просит не ронять капли на ковёр.</SanguophageImplant.description>
+
+    <VampireThrallsDrop.label>рабы-трэллы сангвофага</VampireThrallsDrop.label>
+    <VampireThrallsDrop.description>Двое трэллов для вашего дома: люди, загипнотизированные сангвофагом, прибывают рабами колонии. Сражаются как ветераны (оба боевых навыка не ниже 10), но гипноз сильно замедляет любую работу и полностью лишает их возможности бунтовать и бежать. Ошейники уже подобраны.</VampireThrallsDrop.description>
+
+    <SanguophageHypnosis.label>боевой гипноз сангвофага</SanguophageHypnosis.label>
+    <SanguophageHypnosis.description>Одно тихое слово в нужное ухо. При вызове выбирается гуманоид другой фракции в пределах дальности: три дня пешка остаётся рабом колонии, сражается, почти не чувствуя боли, пребывает в блаженстве и не может бунтовать. Затем пешка на двенадцать часов теряет сознание — этого хватает, чтобы посадить её в камеру, — и возвращается в свою фракцию. Гипноз пешки нейтральной или союзной фракции злит эту фракцию так же, как захват её члена.</SanguophageHypnosis.description>
+
+    <VampiresFoodDrop.label>гемоген-пакеты</VampiresFoodDrop.label>
+    <VampiresFoodDrop.description>Десять гемоген-пакетов, выписанных из хозяйских запасов без единого вопроса. Дворецкий просит лишь не разливать их где попало.</VampiresFoodDrop.description>
+
+    <SanguophagesPermitTitle.label>сангвофаги</SanguophagesPermitTitle.label>
+    <SanguophagesPermitTitle.description>Привилегии тайного круга. За них платят кровью и одобрением, а не титулами.</SanguophagesPermitTitle.description>
+
+    <TurretsPermitTitle.label>Турели</TurretsPermitTitle.label>
+    <TurretsPermitTitle.description>Запрос доставки турелей и миномётов.</TurretsPermitTitle.description>
+
+    <TurretsMedievalSetDrop.label>средневековые турели</TurretsMedievalSetDrop.label>
+    <TurretsMedievalSetDrop.description>Запрос доставки баллисты или катапульты. Конкретное орудие выбирается при вызове.</TurretsMedievalSetDrop.description>
+
+    <TurretsStandardSetDrop.label>стандартные турели</TurretsStandardSetDrop.label>
+    <TurretsStandardSetDrop.description>Запрос доставки пулемёта или противотанковой системы. Конкретная турель выбирается при вызове.</TurretsStandardSetDrop.description>
+
+    <TurretsArtillerySetDrop.label>артиллерия</TurretsArtillerySetDrop.label>
+    <TurretsArtillerySetDrop.description>Запрос доставки миномёта или артиллерийского орудия. Конкретное орудие выбирается при вызове.</TurretsArtillerySetDrop.description>
+
+    <TurretsAutoSetDrop.label>автотурели</TurretsAutoSetDrop.label>
+    <TurretsAutoSetDrop.description>Запрос доставки автоматической турели. Конкретная турель выбирается при вызове.</TurretsAutoSetDrop.description>
+
+    <TurretsAdvancedSetDrop.label>продвинутые турели</TurretsAdvancedSetDrop.label>
+    <TurretsAdvancedSetDrop.description>Запрос доставки тяжёлой ракетной системы или высокотехнологичной турели. Конкретная турель выбирается при вызове.</TurretsAdvancedSetDrop.description>
+
+    <AmmoCivilianSetDrop.label>гражданские калибры</AmmoCivilianSetDrop.label>
+    <AmmoCivilianSetDrop.description>Запрос доставки пистолетных или дробовых патронов. Конкретный калибр выбирается при вызове.</AmmoCivilianSetDrop.description>
+
+    <AmmoMilitarySetDrop.label>военные калибры</AmmoMilitarySetDrop.label>
+    <AmmoMilitarySetDrop.description>Запрос доставки винтовочных патронов. Конкретный калибр выбирается при вызове.</AmmoMilitarySetDrop.description>
+
+    <AmmoExplosiveSetDrop.label>взрывчатка</AmmoExplosiveSetDrop.label>
+    <AmmoExplosiveSetDrop.description>Запрос доставки гранат, ракет, топлива или снарядов. Конкретный боеприпас выбирается при вызове.</AmmoExplosiveSetDrop.description>
+
+    <AmmoAdvancedSetDrop.label>продвинутая аммуниция</AmmoAdvancedSetDrop.label>
+    <AmmoAdvancedSetDrop.description>Запрос доставки заряженных или энергетических боеприпасов. Конкретный тип выбирается при вызове.</AmmoAdvancedSetDrop.description>
+
+    <ColonistsSetDrop.label>обычные колонисты</ColonistsSetDrop.label>
+    <ColonistsSetDrop.description>Вызов колониста нужной специальности. Специалист выбирается при вызове.</ColonistsSetDrop.description>
+
+    <ColonistHighmateSetDrop.label>хаймейт</ColonistHighmateSetDrop.label>
+    <ColonistHighmateSetDrop.description>Вызов хаймейта, мужчину или женщину. Выбор делается при вызове.</ColonistHighmateSetDrop.description>
+
+    <PetAnimalDrop.label>питомцы</PetAnimalDrop.label>
+    <PetAnimalDrop.description>Запрос доставки питомца. Животное выбирается при вызове.</PetAnimalDrop.description>
+
+    <AnimalsRegularSetDrop.label>базовые животные</AnimalsRegularSetDrop.label>
+    <AnimalsRegularSetDrop.description>Запрос доставки базового животного. Зверь на любой вкус, кроме самых дорогих и редких.</AnimalsRegularSetDrop.description>
+
+    <AnimalsEliteSetDrop.label>элитные животные</AnimalsEliteSetDrop.label>
+    <AnimalsEliteSetDrop.description>Запрос доставки экзотического или мифического зверя. Животное выбирается при вызове.</AnimalsEliteSetDrop.description>
+
+    <ResourcesMedicineFoodDrop.label>медицина / еда</ResourcesMedicineFoodDrop.label>
+    <ResourcesMedicineFoodDrop.description>Запрос доставки еды или медикаментов. Конкретный набор выбирается при вызове.</ResourcesMedicineFoodDrop.description>
+
+    <ResourcesConstructionDrop.label>строительное</ResourcesConstructionDrop.label>
+    <ResourcesConstructionDrop.description>Запрос доставки древесины или строительных блоков. Конкретный материал выбирается при вызове.</ResourcesConstructionDrop.description>
+
+    <ResourcesTextilesDrop.label>швейные материалы</ResourcesTextilesDrop.label>
+    <ResourcesTextilesDrop.description>Запрос доставки ткани, шерсти или кожи. Конкретный материал выбирается при вызове.</ResourcesTextilesDrop.description>
+
+    <ResourcesProductionDrop.label>производственные материалы</ResourcesProductionDrop.label>
+    <ResourcesProductionDrop.description>Запрос доставки химии или компонентов. Конкретный материал выбирается при вызове.</ResourcesProductionDrop.description>
+
+    <MeleeBasicSetDrop.label>базовое холодное оружие</MeleeBasicSetDrop.label>
+    <MeleeBasicSetDrop.description>Запрос доставки холодного оружия. Конкретное оружие выбирается при вызове.</MeleeBasicSetDrop.description>
+
+    <MeleeAdvancedSetDrop.label>продвинутое холодное оружие</MeleeAdvancedSetDrop.label>
+    <MeleeAdvancedSetDrop.description>Запрос доставки продвинутого холодного оружия. Конкретное оружие выбирается при вызове.</MeleeAdvancedSetDrop.description>
+
+</LanguageData>

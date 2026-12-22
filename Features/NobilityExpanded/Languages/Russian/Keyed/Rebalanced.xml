@@ -1,0 +1,192 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+    <!-- Диалог выбора комплекта -->
+    <HMCPickSet>Выберите, что доставить:</HMCPickSet>
+    <HMCPickAmmo>{0} патронов</HMCPickAmmo>
+    <HMCNothingChosen>Ничего не выбрано.</HMCNothingChosen>
+    <HMCSeedsContainsAll>все виды семян</HMCSeedsContainsAll>
+
+    <!-- Оружейные привилегии: одна строка вместо сотни пунктов на карточке -->
+    <HMCWeaponsEntertainmentContains>лук, арбалет или пистолет на выбор, хорошее качество, с патронами</HMCWeaponsEntertainmentContains>
+    <HMCWeaponsHuntingContains>ПП, дробовик или винтовка Ли-Энфилда на выбор, хорошее качество, с патронами</HMCWeaponsHuntingContains>
+    <HMCWeaponsWarContains>винтовка, снайперская винтовка, пулемёт или гранатомёт на выбор, хорошее качество, с патронами</HMCWeaponsWarContains>
+    <HMCWeaponsFuturisticContains>бластер, лазерная винтовка, плазмер или зарядная винтовка на выбор, хорошее качество, с патронами</HMCWeaponsFuturisticContains>
+
+    <!-- Названия комплектов -->
+    <HMCSet_Smith_Label>комплект кузнеца</HMCSet_Smith_Label>
+    <HMCSet_Smith_Desc>Рабочие перчатки, сварочный шлем, фартук кузнеца, рубаха и рюкзак.</HMCSet_Smith_Desc>
+    <HMCSet_Farmer_Label>комплект фермера</HMCSet_Farmer_Label>
+    <HMCSet_Farmer_Desc>Тактические перчатки, джинсы, фартук, рубаха и рюкзак.</HMCSet_Farmer_Desc>
+    <HMCSet_Simple_Label>обычный комплект</HMCSet_Simple_Label>
+    <HMCSet_Simple_Desc>Простой колпак, штаны, обувь, рубаха, рюкзак и рабочие перчатки.</HMCSet_Simple_Desc>
+    <HMCSet_Slave_Label>комплект раба</HMCSet_Slave_Label>
+    <HMCSet_Slave_Desc>Чепец, повязка на тело, обувь, рюкзак и ошейник.</HMCSet_Slave_Desc>
+    <HMCSet_Baby_Label>детская одежда</HMCSet_Baby_Label>
+    <HMCSet_Baby_Desc>Детская рубаха, штаны, шлем и рюкзак.</HMCSet_Baby_Desc>
+    <HMCSet_Chef_Label>комплект повара</HMCSet_Chef_Label>
+    <HMCSet_Chef_Desc>Куртка повара, перчатки, улучшенный колпак и фартук.</HMCSet_Chef_Desc>
+    <HMCSet_Medic_Label>комплект врача</HMCSet_Medic_Label>
+    <HMCSet_Medic_Desc>Халат с парчой, перчатки-пинцеты, хирургическая шапочка и медицинский фартук.</HMCSet_Medic_Desc>
+    <HMCSet_Miner_Label>комплект шахтёра</HMCSet_Miner_Label>
+    <HMCSet_Miner_Desc>Рабочие перчатки, рабочие штаны, шахтёрский шлем, жилет и рюкзак.</HMCSet_Miner_Desc>
+    <HMCSet_Constructor_Label>комплект строителя</HMCSet_Constructor_Label>
+    <HMCSet_Constructor_Desc>Тактические перчатки, рабочие штаны, фартук, рубаха и рюкзак.</HMCSet_Constructor_Desc>
+    <HMCSet_Hazmat_Label>комплект химзащиты</HMCSet_Hazmat_Label>
+    <HMCSet_Hazmat_Desc>Шлем и жилет химзащиты для работы в радиоактивной среде.</HMCSet_Hazmat_Desc>
+    <HMCSet_Royal_Label>одеяния знати</HMCSet_Royal_Label>
+    <HMCSet_Royal_Desc>Рубаха с жабо, королевский жилет, корсет, мантия и корона.</HMCSet_Royal_Desc>
+    <HMCSet_Psychic_Label>одежда из элтекса</HMCSet_Psychic_Label>
+    <HMCSet_Psychic_Desc>Пси-шлем, пси-рубаха, пси-жилет и пси-мантия.</HMCSet_Psychic_Desc>
+
+    <!-- Комментарии камергера -->
+    <DropComment_ApparelBasicSetDrop>Обычная рабочая одежда. Не ждите бархата за такие очки, но руки и спину она сбережёт.</DropComment_ApparelBasicSetDrop>
+    <DropComment_ApparelAdvancedSetDrop>Одежда для тех, кто действительно работает. Скажите, кем вы там командуете, и мы подберём.</DropComment_ApparelAdvancedSetDrop>
+    <DropComment_ApparelEliteSetDrop>Для вашего высокого положения. Ткани, достойные двора, и качество, за которое не стыдно.</DropComment_ApparelEliteSetDrop>
+    <DropComment_RangedEntertainmentDrop>Есть с чем поохотиться на кроликов или покрасоваться на стрельбище. Выбирайте по настроению.</DropComment_RangedEntertainmentDrop>
+    <DropComment_RangedHuntingDrop>Для охоты и чтобы своя шкура осталась целой. Практичный выбор, как и просили.</DropComment_RangedHuntingDrop>
+    <DropComment_RangedWarDrop>Оружие для настоящей войны. Игрушек в этом ящике нет.</DropComment_RangedWarDrop>
+    <DropComment_RangedFuturisticDrop>Штуки, которые гудят и светятся. Постарайтесь не расплавить собственные ноги.</DropComment_RangedFuturisticDrop>
+    <DropComment_BalancedArmorDrop>Один чудаковатый граф по имени twai зачем-то решил, что его солдаты должны быстро работать в полной броне, вместо того чтобы поручить работу холопам, как делают все нормальные дворяне. Вот результат: броня, которая не мешает рукам.</DropComment_BalancedArmorDrop>
+    <DropComment_BalancedArmorDropPlus>Та же блажь, только граф нашёл сплавы получше. Теперь его солдаты ворчат, что броня слишком лёгкая, чтобы чувствовать себя героями.</DropComment_BalancedArmorDropPlus>
+    <!-- Объединённые группы: одна строка на карточке вместо длинного списка -->
+    <HMCTurretsMedievalContains>баллиста или катапульта на выбор, с патронами</HMCTurretsMedievalContains>
+    <HMCTurretsStandardContains>пулемёт или противотанковая система на выбор, с патронами</HMCTurretsStandardContains>
+    <HMCTurretsArtilleryContains>миномёт или артиллерийское орудие на выбор, с патронами</HMCTurretsArtilleryContains>
+    <HMCTurretsAutoContains>автоматическая турель на выбор, с патронами</HMCTurretsAutoContains>
+    <HMCTurretsAdvancedContains>тяжёлая ракетная система или высокотехнологичная турель на выбор, с патронами</HMCTurretsAdvancedContains>
+    <HMCAmmoCivilianContains>9×19 мм Parabellum
+.45 ACP
+7.62×25 мм ТТ
+12 калибр
+.303 British</HMCAmmoCivilianContains>
+    <HMCAmmoMilitaryContains>5.56×45 мм NATO
+5×50 мм безгильзовые
+5.45×39 мм
+9×39 мм
+4.73×33 мм безгильзовые
+7.62×39 мм
+7.62×51 мм NATO
+7.62×54 мм R
+12.7×55 мм
+.50 BMG
+14.5×114 мм
+.338 LM
+.408 CT
+.700 NE
+20×102 мм
+30×173 мм</HMCAmmoMilitaryContains>
+    <HMCAmmoExplosiveContains>гранаты 30×29 мм
+гранаты 40×46 мм
+гранаты 25×40 мм
+ракеты RPG-7
+ракеты SPG-9
+ракеты 130 мм
+топливо 30×64 мм
+топливо 80×256 мм
+топливо 110×384 мм
+мины 81 мм
+снаряды 90 мм
+снаряды 120 мм
+снаряды 155 мм</HMCAmmoExplosiveContains>
+    <HMCAmmoAdvancedContains>заряженные 6×24 мм
+гаусс
+бластер
+плазма
+зарядный лазер
+рельсовый луч</HMCAmmoAdvancedContains>
+    <HMCColonistsRegularContains>колонист любой специальности, кроме хаймейта</HMCColonistsRegularContains>
+    <HMCColonistHighmateContains>хаймейт, мужчина или женщина</HMCColonistHighmateContains>
+    <HMCAnimalsPetsContains>любой питомец из списка</HMCAnimalsPetsContains>
+    <HMCAnimalsRegularContains>любое домашнее животное из списка</HMCAnimalsRegularContains>
+    <HMCAnimalsEliteContains>любой экзотический или мифический зверь из списка</HMCAnimalsEliteContains>
+    <HMCResourcesMedicineFoodContains>любая еда или медикамент из списка</HMCResourcesMedicineFoodContains>
+    <HMCResourcesConstructionContains>любая древесина или строительный блок из списка</HMCResourcesConstructionContains>
+    <HMCResourcesTextilesContains>любая ткань, шерсть или кожа из списка</HMCResourcesTextilesContains>
+    <HMCResourcesProductionContains>любая химия или компонент из списка</HMCResourcesProductionContains>
+
+    <!-- Варианты колонистов -->
+    <HMCSet_ColonistShooting_Label>стрелок</HMCSet_ColonistShooting_Label>
+    <HMCSet_ColonistMelee_Label>мечник</HMCSet_ColonistMelee_Label>
+    <HMCSet_ColonistConstruction_Label>строитель</HMCSet_ColonistConstruction_Label>
+    <HMCSet_ColonistMining_Label>шахтёр</HMCSet_ColonistMining_Label>
+    <HMCSet_ColonistCooking_Label>повар</HMCSet_ColonistCooking_Label>
+    <HMCSet_ColonistPlants_Label>фермер</HMCSet_ColonistPlants_Label>
+    <HMCSet_ColonistAnimals_Label>скотовод</HMCSet_ColonistAnimals_Label>
+    <HMCSet_ColonistCrafting_Label>ремесленник</HMCSet_ColonistCrafting_Label>
+    <HMCSet_ColonistMedicine_Label>медик</HMCSet_ColonistMedicine_Label>
+    <HMCSet_ColonistSocial_Label>дипломат</HMCSet_ColonistSocial_Label>
+    <HMCSet_ColonistIntellectual_Label>учёный</HMCSet_ColonistIntellectual_Label>
+    <HMCSet_ColonistArtistic_Label>художник</HMCSet_ColonistArtistic_Label>
+    <HMCSet_HighmateFemale_Label>хаймейт (женщина)</HMCSet_HighmateFemale_Label>
+    <HMCSet_HighmateMale_Label>хаймейт (мужчина)</HMCSet_HighmateMale_Label>
+    <!-- Комментарии камергера для объединённых групп -->
+    <DropComment_SeedsAllSetDrop>Семена, ваша милость? Целый сад в одном ящике. Постарайтесь не посадить их вверх ногами.</DropComment_SeedsAllSetDrop>
+    <DropComment_TurretsMedievalSetDrop>Баллиста или катапульта? Вы что, собираетесь устроить театральную постановку?</DropComment_TurretsMedievalSetDrop>
+    <DropComment_TurretsStandardSetDrop>Надёжно и скучно, как и положено настоящей линии обороны.</DropComment_TurretsStandardSetDrop>
+    <DropComment_TurretsArtillerySetDrop>Артиллерия. Ответ на любой спор, доставленный с безопасного расстояния.</DropComment_TurretsArtillerySetDrop>
+    <DropComment_TurretsAutoSetDrop>Железо, которое стреляет, не задавая вопросов. Прелестно.</DropComment_TurretsAutoSetDrop>
+    <DropComment_TurretsAdvancedSetDrop>Ракеты и свет. Будущее наступило, и оно громкое.</DropComment_TurretsAdvancedSetDrop>
+    <DropComment_AmmoCivilianSetDrop>Патроны для пистолетов и дробовиков. Мелочь, но споры заканчивает тоже.</DropComment_AmmoCivilianSetDrop>
+    <DropComment_AmmoMilitarySetDrop>Патроны для настоящих винтовок. Нет, мы не скажем, в каком ящике что.</DropComment_AmmoMilitarySetDrop>
+    <DropComment_AmmoExplosiveSetDrop>Вещи, которые бухают. Пожалуйста, читайте этикетки, ваша милость.</DropComment_AmmoExplosiveSetDrop>
+    <DropComment_AmmoAdvancedSetDrop>Заряженные и энергетические боеприпасы. Они светятся и придирчивы к хозяину.</DropComment_AmmoAdvancedSetDrop>
+    <DropComment_ColonistsSetDrop>Специалист для вашей колонии. Просит кровать, а не трон.</DropComment_ColonistsSetDrop>
+    <DropComment_ColonistHighmateSetDrop>Хаймейт. Обаятельный, душистый и совершенно способный украсть внимание всего двора.</DropComment_ColonistHighmateSetDrop>
+    <DropComment_AnimalsRegularSetDrop>Домашние животные. Работают, кормят вас и не жалуются.</DropComment_AnimalsRegularSetDrop>
+    <DropComment_AnimalsEliteSetDrop>Экзотические и мифические звери. Держите их подальше от мебели.</DropComment_AnimalsEliteSetDrop>
+    <DropComment_ResourcesMedicineFoodDrop>Еда и медикаменты в одном ящике. Странное сочетание, но практичное.</DropComment_ResourcesMedicineFoodDrop>
+    <DropComment_ResourcesConstructionDrop>Дерево и блоки. Не блестяще, но без них ничего не построить.</DropComment_ResourcesConstructionDrop>
+    <DropComment_ResourcesTextilesDrop>Ткань, шерсть и кожа. Выбирайте, что ваши портные испортят сегодня.</DropComment_ResourcesTextilesDrop>
+    <DropComment_ResourcesProductionDrop>Химия и компоненты. Невидное сердце любой промышленности.</DropComment_ResourcesProductionDrop>
+    <DropComment_MeleeBasicSetDrop>Клинок из честной стали. Выбирайте форму и беритесь за дело.</DropComment_MeleeBasicSetDrop>
+    <DropComment_MeleeAdvancedSetDrop>Сталь получше, кромка поострее. Старый клинок позавидует.</DropComment_MeleeAdvancedSetDrop>
+    <HMCContainsSanguophage>ксеногерм сангвофага для одной пешки</HMCContainsSanguophage>
+    <TwaiKsSanguophageMessage>Империя получила свою плату: теперь {PAWN_nameDef} — сангвофаг и проведёт ближайшие дни в ксеногермной коме.</TwaiKsSanguophageMessage>
+    <TwaiKsSanguophageNoBiotech>Без Biotech сангвофагов не бывает.</TwaiKsSanguophageNoBiotech>
+    <DropComment_SanguophageImplant>Лекарь оставил в моей кладовой флакон старой крови его светлости, и я целую неделю обходил его с тряпкой. Берите. И постарайтесь не поджечь ковёр: пепел из шерсти выметать — сущее наказание.</DropComment_SanguophageImplant>
+    <TwaiKsThrallsContains>два загипнотизированных трэлла (раба): боевые навыки 10+, работают втрое медленнее, не бунтуют</TwaiKsThrallsContains>
+    <DropComment_VampireThrallsDrop>Ещё двое слуг — в ошейниках и в полагающейся им форме, то есть без ничего. Драться будут, серебро не украдут, а вот начищать что-либо быстро не станут. Я соответственно понизил свои ожидания.</DropComment_VampireThrallsDrop>
+    <TwaiKsHypnosisContains>один гуманоид другой фракции под боевым гипнозом на три дня: боль ×50%, +100 к настроению, без бунта</TwaiKsHypnosisContains>
+    <TwaiKsHypnosisMessage>{NOBLE_nameDef} берёт {PAWN_nameDef} под боевой гипноз: три дня пешка сражается за колонию.</TwaiKsHypnosisMessage>
+    <TwaiKsHypnosisCrash>{PAWN_nameDef} падает без сознания: гипноз слабеет. Двенадцать часов — достаточно, чтобы взять пленника.</TwaiKsHypnosisCrash>
+    <TwaiKsHypnosisInvalidTarget>Выбрать можно только гуманоида другой фракции — не раба, не пленника, не пешку скрытой фракции и не того, кто уже под гипнозом.</TwaiKsHypnosisInvalidTarget>
+    <DropComment_SanguophageHypnosis>Его светлость никогда не повышает голоса, и я тоже. Одно тихое слово в нужное ухо — и три дня ваш враг будет держать вам дверь. Потом он вспомнит своё имя и ни одной из своих манер — обратно я бы его не приглашал.</DropComment_SanguophageHypnosis>
+    <DropComment_VampiresFoodDrop>Десять пакетов из хозяйских запасов, и ни один из них не был куплен. Его светлость называет это пожертвованием; я называю это подвалом, который открывать больше не хотелось бы. Смотрите, куда льёте.</DropComment_VampiresFoodDrop>
+    <TwaiKsButlerComment>Записка от дворецкого эрцгерцога Корвинуса Найтблада:</TwaiKsButlerComment>
+    <PermitCategory_Sanguophages>Сангвофаги</PermitCategory_Sanguophages>
+    <TwaiKsSanguophageJoined>Колонию ввели в круг сангвофагов.</TwaiKsSanguophageJoined>
+    <TwaiKsSanguophageInvitationLabel>Приглашение</TwaiKsSanguophageInvitationLabel>
+    <TwaiKsSanguophageInvitationTitle>Приглашение сангвофагов</TwaiKsSanguophageInvitationTitle>
+    <TwaiKsSanguophageInvitationText>Приходит письмо без печати. Кто-то внутри Империи — тот, кто не спит и не ест — заметил ваше имя. Сангвофаги предлагают колонии место в своём круге: их одобрение откроет привилегии, которых никогда не даст трон. Примите — и среди ваших привилегий появится вкладка «Сангвофаги».</TwaiKsSanguophageInvitationText>
+    <TwaiKsSanguophageInvitationAccept>Принять</TwaiKsSanguophageInvitationAccept>
+    <TwaiKsSanguophageInvitationRefuse>Отказаться</TwaiKsSanguophageInvitationRefuse>
+    <TwaiKsSanguophageApprovalNoPawn>Не выбрано ни одного колониста для приглашения.</TwaiKsSanguophageApprovalNoPawn>
+    <TwaiKsSanguophageApprovalNotJoined>Эту колонию ещё не ввели в круг сангвофагов.</TwaiKsSanguophageApprovalNotJoined>
+    <TwaiKsSanguophageRitualAdded>Жертвоприношение сангвофагов добавлено в идеологию колонии.</TwaiKsSanguophageRitualAdded>
+    <TwaiKsSanguophageRitualNotAdded>Жертвоприношение уже есть в идеологии, или идеологии нет вовсе (нужен DLC Ideology).</TwaiKsSanguophageRitualNotAdded>
+    <TwaiKsSanguophageRitualSelectTarget>Сначала выделите алтарь или ритуальную точку, затем повторите.</TwaiKsSanguophageRitualSelectTarget>
+    <TwaiKsSanguophageAltarAdded>В идеологии теперь есть алтарь. Постройте его — и жертвоприношение можно будет начать.</TwaiKsSanguophageAltarAdded>
+    <TwaiKsSanguophageAltarNotAdded>В идеологии уже есть алтарь, или идеологии нет вовсе.</TwaiKsSanguophageAltarNotAdded>
+    <TwaiKsSanguophageSacrificeOutcome>Дворецкий вытирает клинок, оглядывает алтарь и пишет в книгу: +{0} к одобрению круга.</TwaiKsSanguophageSacrificeOutcome>
+    <TwaiKsVillageRaidAlreadyRunning>У круга уже есть для вас деревня.</TwaiKsVillageRaidAlreadyRunning>
+    <TwaiKsVillageRaidQuestName>Деревня сангвофагов</TwaiKsVillageRaidQuestName>
+    <TwaiKsVillageRaidQuestDesc>Дворецкий эрцгерцога Корвинуса Найтблада передаёт приветствия и наказ. Неподалёку стоит деревня дикарей, не подчиняющихся никому: ни знамени, ни господина, ни свидетелей, которых стоило бы считать свидетелями. Кругу нужно, чтобы к утру места этого не было. Набейте несколько голов и не сжигайте ничего с гербом усадьбы: его светлость считает такие услуги лично — в одобрении, не в монете.</TwaiKsVillageRaidQuestDesc>
+    <TwaiKsVillageRaidSpawnedLabel>Деревня отмечена</TwaiKsVillageRaidSpawnedLabel>
+    <TwaiKsVillageRaidSpawnedText>{0}: несколько дикарей с ножами и дубинами. Убейте их, уложите или заставьте бежать — кругу нужно лишь, чтобы место опустело.</TwaiKsVillageRaidSpawnedText>
+    <TwaiKsVillageRaidDoneLabel>Деревни больше нет</TwaiKsVillageRaidDoneLabel>
+    <TwaiKsVillageRaidDoneText>Дворецкий видит дым из окна и молча ставит отметку в книгу. Одобрение круга: +{0}.</TwaiKsVillageRaidDoneText>
+    <TwaiKsVillageRaidNoSpot>Возле колонии нет свободного места для деревни.</TwaiKsVillageRaidNoSpot>
+    <TwaiKsSanguophageRankUp>Сангвофаги подняли колонию до звания «{0}».</TwaiKsSanguophageRankUp>
+    <TwaiKsSanguophageRankRequirement>Требует одобрения сангвофагов: {0}</TwaiKsSanguophageRankRequirement>
+    <TwaiKsSanguophageApprovalTitle>Одобрение сангвофагов</TwaiKsSanguophageApprovalTitle>
+    <TwaiKsSanguophageApprovalRank>Ваше звание: {0}</TwaiKsSanguophageApprovalRank>
+    <TwaiKsSanguophageApprovalNoRank>не посвящены</TwaiKsSanguophageApprovalNoRank>
+    <TwaiKsSanguophageApprovalPoints>Одобрение: {0}</TwaiKsSanguophageApprovalPoints>
+    <TwaiKsSanguophageApprovalNext>Ещё {0} одобрения до звания «{1}»</TwaiKsSanguophageApprovalNext>
+    <TwaiKsSanguophageApprovalMaxRank>Вы стоите так высоко, как только может смертный.</TwaiKsSanguophageApprovalMaxRank>
+    <TwaiKsSanguophageApprovalRanks>Звания</TwaiKsSanguophageApprovalRanks>
+    <TwaiKsSanguophageApprovalRankCurrent>текущее</TwaiKsSanguophageApprovalRankCurrent>
+
+
+</LanguageData>

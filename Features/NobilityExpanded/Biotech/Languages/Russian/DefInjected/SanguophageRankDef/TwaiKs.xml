@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <TwaiKsSanguophageInitiate.label>посвящённый</TwaiKsSanguophageInitiate.label>
+    <TwaiKsSanguophageInitiate.description>Первый шаг в круг. Сангвофаги знают ваше имя и готовы слушать.</TwaiKsSanguophageInitiate.description>
+
+    <TwaiKsSanguophageFollower.label>последователь</TwaiKsSanguophageFollower.label>
+    <TwaiKsSanguophageFollower.description>Доверенная рука. Круг делится работой, о которой не узнает сам Император.</TwaiKsSanguophageFollower.description>
+
+    <TwaiKsSanguophageOneOfUs.label>один из нас</TwaiKsSanguophageOneOfUs.label>
+    <TwaiKsSanguophageOneOfUs.description>Кровь круга. То, что сангвофаги берегут для своих, теперь открыто для вас.</TwaiKsSanguophageOneOfUs.description>
+
+</LanguageData>

@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Multitool permits drop two multitools instead of one -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="AdvToolDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/itemData/li[thing="Tool_Multitool"]/count</xpath>
+                <value>
+                    <count>2</count>
+                </value>
+            </li>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="AdvToolDropPlus"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/itemData/li[thing="Tool_Multitool"]/count</xpath>
+                <value>
+                    <count>2</count>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

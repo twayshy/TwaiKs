@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <TwaiKs_Settings_Header>Функции</TwaiKs_Settings_Header>
+    <TwaiKs_Feature_Nobility_Label>Nobility Expanded: сгруппированные привилегии</TwaiKs_Feature_Nobility_Label>
+    <TwaiKs_Feature_Nobility_Desc>Заменяет двенадцать привилегий одежды тремя группами (базовая, продвинутая, элитная), двадцать привилегий случайного стрелкового оружия — четырьмя привилегиями с выбором и сворачивает десять привилегий семян в одну; добавляет пару «сбалансированная броня» в наборы брони, а с Biotech — привилегии сангвофага, трэллов и боевого гипноза. Требует HMC Nobility Expanded и Royalty.</TwaiKs_Feature_Nobility_Desc>
+    <TwaiKs_Unavailable>недоступно</TwaiKs_Unavailable>
+    <TwaiKs_MissingDeps>Нужны активные моды: {0}</TwaiKs_MissingDeps>
+    <TwaiKs_RestartHint>Изменения применяются только после перезапуска игры.</TwaiKs_RestartHint>
+    <TwaiKs_SaveWarning>Внимание: если выключить это в уже начавшейся колонии, могут исчезнуть привилегии, которые у пешек уже есть, и сейв сломается. Делайте это только на новой игре.</TwaiKs_SaveWarning>
+    <TwaiKs_Settings_RandomHeader>Случайные выпадения</TwaiKs_Settings_RandomHeader>
+    <TwaiKs_Settings_Hardcore>Хардкорный режим</TwaiKs_Settings_Hardcore>
+    <TwaiKs_Settings_Hardcore_Desc>Вместо выбора холодное оружие, стрелковое оружие, турели, колонисты, животные и одежда выдают случайный пункт из списка. Действует сразу, перезапуск не нужен.</TwaiKs_Settings_Hardcore_Desc>
+    <TwaiKs_Settings_Mercy>Господи помилуй</TwaiKs_Settings_Mercy>
+    <TwaiKs_Settings_Mercy_Desc>Делает случайными все оставшиеся привилегии, где ещё нужно выбирать: боеприпасы, семена, ресурсы, протезы и прочие выдачи со списком. Действует сразу.</TwaiKs_Settings_Mercy_Desc>
+    <TwaiKs_Feature_Nightgrass_Label>Ночная трава: срезка даёт сено</TwaiKs_Feature_Nightgrass_Label>
+    <TwaiKs_Feature_Nightgrass_Desc>Ночную траву из Светолесья (Odyssey) можно срезать на сено, как обычную траву: 3 сена с полностью выросшего куста. Требует Odyssey.</TwaiKs_Feature_Nightgrass_Desc>
+    <TwaiKs_Feature_MassGrave_Label>Большие захоронения: трупы не гниют</TwaiKs_Feature_MassGrave_Label>
+    <TwaiKs_Feature_MassGrave_Desc>Тела, сброшенные в большое захоронение (Core SK), перестают гнить, а одежда на них не изнашивается. Требует Core SK / Hardcore SK.</TwaiKs_Feature_MassGrave_Desc>
+    <TwaiKs_Feature_Willowgill_Label>Виллоугилл: ивовые брёвна</TwaiKs_Feature_Willowgill_Label>
+    <TwaiKs_Feature_Willowgill_Desc>Срезка виллоугилла — гриба Светолесья (Odyssey) — даёт ивовые брёвна: ровно столько же, сколько даёт обычная ива. Требует Odyssey и Vile's Wood You Please.</TwaiKs_Feature_Willowgill_Desc>
+    <TwaiKs_Feature_RivenPlywood_Label>Колотые доски: фанера 1 к 1</TwaiKs_Feature_RivenPlywood_Label>
+    <TwaiKs_Feature_RivenPlywood_Desc>Добавляет рецепт, превращающий колотые доски в фанеру один к одному, на каждом верстаке, где есть рецепт мода «фанера из досок»: та же работа и те же количества — 15 к 15 вручную и 30 к 30 на пилораме. Требует Vile's Wood You Please.</TwaiKs_Feature_RivenPlywood_Desc>
+
+</LanguageData>

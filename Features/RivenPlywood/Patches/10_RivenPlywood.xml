@@ -1,0 +1,125 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Riven boards turn into plywood one for one, the same work and counts as the mod's plywood-from-planks recipes (folder gated by Vile's Wood You Please) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>rivenplywood</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RecipeDef>
+                        <defName>TwaiKsSawPlywoodFromRivenBoards</defName>
+                        <label>make plywood from riven boards (x15)</label>
+                        <description>Cut riven boards into thin sheets and glue them into plywood, one board for one sheet. Exactly as much work as making plywood from planks.</description>
+                        <jobString>Making Plywood.</jobString>
+                        <workAmount>500</workAmount>
+                        <workSpeedStat>SmithingSpeed</workSpeedStat>
+                        <workSkill>Crafting</workSkill>
+                        <workSkillLearnFactor>0.8</workSkillLearnFactor>
+                        <effectWorking>MakeWoodPlanks_Hand</effectWorking>
+                        <soundWorking>Sawing_Wood_Sound</soundWorking>
+                        <skillRequirements>
+                            <Crafting>3</Crafting>
+                        </skillRequirements>
+                        <ingredients>
+                            <li>
+                                <filter>
+                                    <thingDefs>
+                                        <li>WoodLog</li>
+                                    </thingDefs>
+                                </filter>
+                                <count>15</count>
+                            </li>
+                        </ingredients>
+                        <fixedIngredientFilter>
+                            <thingDefs>
+                                <li>WoodLog</li>
+                            </thingDefs>
+                        </fixedIngredientFilter>
+                        <products>
+                            <WoodPlank>15</WoodPlank>
+                        </products>
+                    </RecipeDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RecipeDef>
+                        <defName>TwaiKsMillPlywoodFromRivenBoards</defName>
+                        <label>make plywood from riven boards (x30)</label>
+                        <description>Cut riven boards into thin sheets and glue them into plywood, one board for one sheet. Exactly as much work as making plywood from planks.</description>
+                        <jobString>Making Plywood.</jobString>
+                        <workAmount>500</workAmount>
+                        <workSpeedStat>SmithingSpeed</workSpeedStat>
+                        <workSkill>Crafting</workSkill>
+                        <workSkillLearnFactor>0.8</workSkillLearnFactor>
+                        <effectWorking>MakeWoodPlanks_Hand</effectWorking>
+                        <soundWorking>Sawing_Wood_Sound</soundWorking>
+                        <skillRequirements>
+                            <Crafting>3</Crafting>
+                        </skillRequirements>
+                        <ingredients>
+                            <li>
+                                <filter>
+                                    <thingDefs>
+                                        <li>WoodLog</li>
+                                    </thingDefs>
+                                </filter>
+                                <count>30</count>
+                            </li>
+                        </ingredients>
+                        <fixedIngredientFilter>
+                            <thingDefs>
+                                <li>WoodLog</li>
+                            </thingDefs>
+                        </fixedIngredientFilter>
+                        <products>
+                            <WoodPlank>30</WoodPlank>
+                        </products>
+                    </RecipeDef>
+                </value>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/ThingDef[defName="TableSawmillHand"]</xpath>
+                <match Class="PatchOperationConditional">
+                    <xpath>Defs/ThingDef[defName="TableSawmillHand"]/recipes</xpath>
+                    <match Class="PatchOperationAdd">
+                        <xpath>Defs/ThingDef[defName="TableSawmillHand"]/recipes</xpath>
+                        <value>
+                            <li>TwaiKsSawPlywoodFromRivenBoards</li>
+                        </value>
+                    </match>
+                    <nomatch Class="PatchOperationAdd">
+                        <xpath>Defs/ThingDef[defName="TableSawmillHand"]</xpath>
+                        <value>
+                            <recipes>
+                                <li>TwaiKsSawPlywoodFromRivenBoards</li>
+                            </recipes>
+                        </value>
+                    </nomatch>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/ThingDef[defName="TableSawmillElectric"]</xpath>
+                <match Class="PatchOperationConditional">
+                    <xpath>Defs/ThingDef[defName="TableSawmillElectric"]/recipes</xpath>
+                    <match Class="PatchOperationAdd">
+                        <xpath>Defs/ThingDef[defName="TableSawmillElectric"]/recipes</xpath>
+                        <value>
+                            <li>TwaiKsMillPlywoodFromRivenBoards</li>
+                        </value>
+                    </match>
+                    <nomatch Class="PatchOperationAdd">
+                        <xpath>Defs/ThingDef[defName="TableSawmillElectric"]</xpath>
+                        <value>
+                            <recipes>
+                                <li>TwaiKsMillPlywoodFromRivenBoards</li>
+                            </recipes>
+                        </value>
+                    </nomatch>
+                </match>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Night grass of the Glowforest (Odyssey) can be cut for hay, like ordinary grass (folder gated by Odyssey) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nightgrass</feature>
+        <operations>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/ThingDef[defName="Plant_Nightgrass"]/plant/harvestedThingDef</xpath>
+                <nomatch Class="PatchOperationAdd">
+                    <xpath>Defs/ThingDef[defName="Plant_Nightgrass"]/plant</xpath>
+                    <value>
+                        <harvestTag>Standard</harvestTag>
+                        <harvestedThingDef>Hay</harvestedThingDef>
+                        <harvestYield>3</harvestYield>
+                        <harvestMinGrowth>0.51</harvestMinGrowth>
+                    </value>
+                </nomatch>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

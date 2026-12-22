@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Extra seeds from arpomo6.hmc.biomes -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>Defs/RoyalTitlePermitDef[defName="SeedsAllSetDrop"]/modExtensions/li[@Class="TwaiKs.Nobility.ApparelSetExtension"]/sets</xpath>
+                <value>
+                    <li>
+                        <items>
+                            <li>
+                                <thing>SeedBuckwheat</thing>
+                                <count>75</count>
+                            </li>
+                        </items>
+                    </li>
+                    <li>
+                        <items>
+                            <li>
+                                <thing>SeedIronPine</thing>
+                                <count>10</count>
+                            </li>
+                        </items>
+                    </li>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

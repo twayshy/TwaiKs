@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <TwaiKsSawPlywoodFromRivenBoards.label>Сделать фанеру из колотых досок (x15)</TwaiKsSawPlywoodFromRivenBoards.label>
+    <TwaiKsSawPlywoodFromRivenBoards.description>Распустить колотые доски на тонкие листы и склеить их в фанеру, доска за лист. Работы столько же, сколько у фанеры из досок.</TwaiKsSawPlywoodFromRivenBoards.description>
+    <TwaiKsSawPlywoodFromRivenBoards.jobString>Делаю фанеру.</TwaiKsSawPlywoodFromRivenBoards.jobString>
+
+    <TwaiKsMillPlywoodFromRivenBoards.label>Сделать фанеру из колотых досок (x30)</TwaiKsMillPlywoodFromRivenBoards.label>
+    <TwaiKsMillPlywoodFromRivenBoards.description>Распустить колотые доски на тонкие листы и склеить их в фанеру, доска за лист. Работы столько же, сколько у фанеры из досок.</TwaiKsMillPlywoodFromRivenBoards.description>
+    <TwaiKsMillPlywoodFromRivenBoards.jobString>Делаю фанеру.</TwaiKsMillPlywoodFromRivenBoards.jobString>
+
+</LanguageData>

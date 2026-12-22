@@ -1,0 +1,14 @@
+# Build and IDE leftovers
+*.pdb
+*.suo
+*.user
+.vs/
+bin/
+obj/
+
+# Python caches (Tools/)
+__pycache__/
+*.pyc
+
+# Local logs
+*.log

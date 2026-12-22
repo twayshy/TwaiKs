@@ -1,0 +1,159 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Balanced armor and balanced armor + added to the Armor sets category -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropResourcesUpdated">
+                        <defName>BalancedArmorDrop</defName>
+                        <label>balanced armor</label>
+                        <description>Request a drop of balanced armor pack.</description>
+                        <minTitle>Viscount</minTitle>
+                        <permitPointCost>6</permitPointCost>
+                        <cooldownDays>70</cooldownDays>
+                        <royalAid>
+                            <favorCost>16</favorCost>
+                        </royalAid>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Armor</category>
+                                <column>0</column>
+                                <row>6</row>
+                                <itemData>
+                                    <li>
+                                        <thing>Helmet_Enviro</thing>
+                                        <count>1</count>
+                                        <stuff>Titanium</stuff>
+                                    </li>
+                                    <li>
+                                        <thing>Armor_Interstellar</thing>
+                                        <count>1</count>
+                                        <stuff>Hyperweave</stuff>
+                                    </li>
+                                    <li>
+                                        <thing>Gloves_Injector</thing>
+                                        <count>1</count>
+                                        <stuff>Hyperweave</stuff>
+                                    </li>
+                                    <li>
+                                        <thing>Boots_Speed</thing>
+                                        <count>1</count>
+                                        <stuff>Hyperweave</stuff>
+                                    </li>
+                                </itemData>
+                            </li>
+                            <li Class="TwaiKs.Nobility.PermitCardItemsExtension">
+                                <useStuffLabels>true</useStuffLabels>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropResourcesUpdated">
+                        <defName>BalancedArmorDropPlus</defName>
+                        <label>balanced armor +</label>
+                        <description>Request a drop of balanced armor pack.</description>
+                        <minTitle>Count</minTitle>
+                        <prerequisite>BalancedArmorDrop</prerequisite>
+                        <permitPointCost>8</permitPointCost>
+                        <cooldownDays>135</cooldownDays>
+                        <royalAid>
+                            <favorCost>28</favorCost>
+                        </royalAid>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Armor</category>
+                                <column>1</column>
+                                <row>6</row>
+                                <itemData>
+                                    <li>
+                                        <thing>Helmet_Enviro</thing>
+                                        <count>1</count>
+                                        <stuff>AlphaPoly</stuff>
+                                    </li>
+                                    <li>
+                                        <thing>Armor_Interstellar</thing>
+                                        <count>1</count>
+                                        <stuff>BetaPoly</stuff>
+                                    </li>
+                                    <li>
+                                        <thing>Gloves_Injector</thing>
+                                        <count>1</count>
+                                        <stuff>AlphaPoly</stuff>
+                                    </li>
+                                    <li>
+                                        <thing>Boots_Speed</thing>
+                                        <count>1</count>
+                                        <stuff>AlphaPoly</stuff>
+                                    </li>
+                                </itemData>
+                            </li>
+                            <li Class="TwaiKs.Nobility.PermitCardItemsExtension">
+                                <useStuffLabels>true</useStuffLabels>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="AccessoriesPermitSmallTitle"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/row</xpath>
+                <value>
+                    <row>7</row>
+                </value>
+            </li>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="SoldierAccessoriesAltDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/row</xpath>
+                <value>
+                    <row>8</row>
+                </value>
+            </li>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="SoldierAccessoriesDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/row</xpath>
+                <value>
+                    <row>8</row>
+                </value>
+            </li>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ShieldBeltDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/row</xpath>
+                <value>
+                    <row>9</row>
+                </value>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ShieldHeavyBeltDrop"]</xpath>
+                <match Class="PatchOperationReplace">
+                    <xpath>Defs/RoyalTitlePermitDef[defName="ShieldHeavyBeltDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/row</xpath>
+                    <value>
+                        <row>10</row>
+                    </value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ShieldRangedBeltDrop"]</xpath>
+                <match Class="PatchOperationReplace">
+                    <xpath>Defs/RoyalTitlePermitDef[defName="ShieldRangedBeltDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/row</xpath>
+                    <value>
+                        <row>11</row>
+                    </value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ShieldQRBeltDrop"]</xpath>
+                <match Class="PatchOperationReplace">
+                    <xpath>Defs/RoyalTitlePermitDef[defName="ShieldQRBeltDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/row</xpath>
+                    <value>
+                        <row>11</row>
+                    </value>
+                </match>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

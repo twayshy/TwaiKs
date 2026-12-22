@@ -1,0 +1,104 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Sanguophage combat hypnosis: one enemy becomes a thrall for three days (folder gated by Biotech) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropResourcesUpdated">
+                        <defName>SanguophageHypnosis</defName>
+                        <label>sanguophage combat hypnosis</label>
+                        <description>One quiet word in the right ear. Choose a human of another faction within range when calling aid: for three days the pawn is a slave of the colony, fights almost without pain, is blissfully happy and cannot rebel. Then the pawn drops unconscious for twelve hours - long enough to put it in a cell - and goes back to its own faction. Hypnotising a pawn of a neutral or allied faction angers that faction exactly like capturing one of its members.</description>
+                        <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_SanguophageHypnosis</workerClass>
+                        <minTitle>Knight</minTitle>
+                        <permitPointCost>1</permitPointCost>
+                        <cooldownDays>18</cooldownDays>
+                        <royalAid>
+                            <favorCost>3</favorCost>
+                            <targetingRange>64.9</targetingRange>
+                        </royalAid>
+                        <usableOnWorldMap>false</usableOnWorldMap>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Sanguophages</category>
+                                <column>0</column>
+                                <row>4</row>
+                            </li>
+                            <li Class="TwaiKs.Nobility.SanguophageRankRequirement">
+                                <minRank>TwaiKsSanguophageOneOfUs</minRank>
+                            </li>
+                            <li Class="TwaiKs.Nobility.HypnosisPermitExtension">
+                                <hediff>TwaiKs_CombatHypnosis</hediff>
+                            </li>
+                            <li Class="TwaiKs.Nobility.PermitCardItemsExtension">
+                                <containsOverride>TwaiKsHypnosisContains</containsOverride>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <HediffDef>
+                        <defName>TwaiKs_CombatHypnosis</defName>
+                        <label>combat hypnosis</label>
+                        <description>A sanguophage's command burns in this mind. The thrall feels only a shadow of pain, is blissfully happy to serve and cannot even think about rebelling. When the command burns out the body gives up for a while, and then the pawn goes back to where it came from.</description>
+                        <isBad>true</isBad>
+                        <hediffClass>HediffWithComps</hediffClass>
+                        <initialSeverity>0.5</initialSeverity>
+                        <everCurableByItem>false</everCurableByItem>
+                        <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
+                        <makesAlert>false</makesAlert>
+                        <comps>
+                            <li Class="TwaiKs.Nobility.HediffCompProperties_CombatHypnosis">
+                                <hypnosisDays>3</hypnosisDays>
+                                <crashHours>12</crashHours>
+                                <crashSeverity>1</crashSeverity>
+                                <thought>TwaiKs_CombatHypnosisThought</thought>
+                            </li>
+                        </comps>
+                        <stages>
+                            <li>
+                                <label>hypnotised</label>
+                                <painFactor>0.5</painFactor>
+                            </li>
+                            <li>
+                                <minSeverity>1</minSeverity>
+                                <label>hypnosis crash</label>
+                                <painFactor>0.5</painFactor>
+                                <capMods>
+                                    <li>
+                                        <capacity>Consciousness</capacity>
+                                        <setMax>0.01</setMax>
+                                    </li>
+                                </capMods>
+                            </li>
+                        </stages>
+                    </HediffDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <ThoughtDef>
+                        <defName>TwaiKs_CombatHypnosisThought</defName>
+                        <thoughtClass>Thought_Memory</thoughtClass>
+                        <durationDays>3</durationDays>
+                        <stackLimit>1</stackLimit>
+                        <stages>
+                            <li>
+                                <label>combat hypnosis</label>
+                                <description>Every thought drowns in a warm, commanding voice. There is nothing to worry about - only orders to follow.</description>
+                                <baseMoodEffect>100</baseMoodEffect>
+                            </li>
+                        </stages>
+                    </ThoughtDef>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

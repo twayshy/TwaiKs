@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Sanguophage thralls: a pair of hypnotised slave fighters (folder gated by Biotech) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropAnimals">
+                        <defName>VampireThrallsDrop</defName>
+                        <label>sanguophage thralls</label>
+                        <description>Two thralls for the household: humans a sanguophage has hypnotised, delivered as slaves of the colony. They fight like veterans (both combat skills start at 10 or higher), the hypnosis slows every job down badly, and they can neither rebel nor run away. The collars have already been picked out.</description>
+                        <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_DropVampireThralls</workerClass>
+                        <minTitle>Praetor</minTitle>
+                        <permitPointCost>2</permitPointCost>
+                        <cooldownDays>30</cooldownDays>
+                        <royalAid>
+                            <favorCost>10</favorCost>
+                        </royalAid>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Sanguophages</category>
+                                <column>0</column>
+                                <row>3</row>
+                            </li>
+                            <li Class="TwaiKs.Nobility.SanguophageRankRequirement">
+                                <minRank>TwaiKsSanguophageFollower</minRank>
+                            </li>
+                            <li Class="TwaiKs.Nobility.ThrallPermitExtension">
+                                <count>2</count>
+                                <minCombatSkill>10</minCombatSkill>
+                                <maxCombatSkill>20</maxCombatSkill>
+                                <hediff>TwaiKs_VampireThrallHypnosis</hediff>
+                            </li>
+                            <li Class="TwaiKs.Nobility.PermitCardItemsExtension">
+                                <containsOverride>TwaiKsThrallsContains</containsOverride>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <HediffDef>
+                        <defName>TwaiKs_VampireThrallHypnosis</defName>
+                        <label>sanguophage hypnosis</label>
+                        <description>A sanguophage's command sits in this person's mind like a splinter. The thrall obeys without thinking, works at a third of the usual speed and never even considers running away.</description>
+                        <isBad>true</isBad>
+                        <everCurableByItem>false</everCurableByItem>
+                        <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
+                        <makesAlert>false</makesAlert>
+                        <stages>
+                            <li>
+                                <statFactors>
+                                    <WorkSpeedGlobal>0.3</WorkSpeedGlobal>
+                                </statFactors>
+                            </li>
+                        </stages>
+                    </HediffDef>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

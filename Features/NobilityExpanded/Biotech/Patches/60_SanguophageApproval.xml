@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- The sanguophages' approval scale: a category plate, three ranks, a permit category of their own and the bottom-bar button (folder gated by Biotech) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropResourcesTitle">
+                        <defName>SanguophagesPermitTitle</defName>
+                        <label>sanguophages</label>
+                        <description>The hidden circle's privileges. They are paid for in blood and approval, not in titles.</description>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Title</type>
+                                <category>Sanguophages</category>
+                                <column>0</column>
+                                <row>0</row>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <TwaiKs.Nobility.SanguophageRankDef>
+                        <defName>TwaiKsSanguophageInitiate</defName>
+                        <label>initiate</label>
+                        <description>The first step into the circle. The sanguophages know your name and are willing to listen.</description>
+                        <minPoints>1</minPoints>
+                        <order>0</order>
+                    </TwaiKs.Nobility.SanguophageRankDef>
+                    <TwaiKs.Nobility.SanguophageRankDef>
+                        <defName>TwaiKsSanguophageFollower</defName>
+                        <label>follower</label>
+                        <description>A trusted hand. The circle shares work that never reaches the Emperor's ears.</description>
+                        <minPoints>20</minPoints>
+                        <order>1</order>
+                    </TwaiKs.Nobility.SanguophageRankDef>
+                    <TwaiKs.Nobility.SanguophageRankDef>
+                        <defName>TwaiKsSanguophageOneOfUs</defName>
+                        <label>one of us</label>
+                        <description>Blood of the circle. What the sanguophages keep for their own, they now open for you.</description>
+                        <minPoints>50</minPoints>
+                        <order>2</order>
+                    </TwaiKs.Nobility.SanguophageRankDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <MainButtonDef>
+                        <defName>TwaiKsSanguophageApproval</defName>
+                        <label>sanguophages</label>
+                        <description>The hidden sanguophages' approval of the colony: the current rank, the progress and what each rank unlocks.</description>
+                        <tabWindowClass>TwaiKs.Nobility.MainTabWindow_SanguophageApproval</tabWindowClass>
+                        <order>95</order>
+                        <validWithoutMap>true</validWithoutMap>
+                        <minimized>true</minimized>
+                        <iconPath>UI/Icons/Genes/Gene_Bloodfeeder</iconPath>
+                    </MainButtonDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>Defs/NobilityExpanded.RoyaltyPermitCategoryTableDef[defName="PermitCategoryTable"]/categories</xpath>
+                <value>
+                    <li>Sanguophages</li>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

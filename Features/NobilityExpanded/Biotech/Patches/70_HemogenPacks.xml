@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Hemogen packs move from Resources into the Sanguophages tab and ask for the initiate rank (folder gated by Biotech) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="VampiresFoodDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/category</xpath>
+                <value>
+                    <category>Sanguophages</category>
+                </value>
+            </li>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="VampiresFoodDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/row</xpath>
+                <value>
+                    <row>2</row>
+                </value>
+            </li>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="VampiresFoodDrop"]/description</xpath>
+                <value>
+                    <description>Ten hemogen packs, signed out of the household stores without a single question. The butler asks only that you mind where you spill them.</description>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>Defs/RoyalTitlePermitDef[defName="VampiresFoodDrop"]/modExtensions</xpath>
+                <value>
+                    <li Class="TwaiKs.Nobility.SanguophageRankRequirement">
+                        <minRank>TwaiKsSanguophageInitiate</minRank>
+                    </li>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

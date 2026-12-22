@@ -1,0 +1,160 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Twelve colonist permits -> one picker permit -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ColonistShootingDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ColonistMeleeDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ColonistConstructionDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ColonistMiningDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ColonistCookingDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ColonistPlantsDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ColonistAnimalsDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ColonistCraftingDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ColonistMedicineDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ColonistSocialDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ColonistIntellectualDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ColonistArtisticDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropAnimals">
+                        <defName>ColonistsSetDrop</defName>
+                        <label>ordinary colonists</label>
+                        <description>Call for a colonist of the craft you need. Choose the specialist when calling aid.</description>
+                        <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
+                        <minTitle>Praetor</minTitle>
+                        <permitPointCost>2</permitPointCost>
+                        <cooldownDays>30</cooldownDays>
+                        <royalAid>
+                            <favorCost>10</favorCost>
+                        </royalAid>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Colonists</category>
+                                <chooseTag>true</chooseTag>
+                                <column>0</column>
+                                <row>1</row>
+                            </li>
+                            <li Class="TwaiKs.Nobility.ApparelSetExtension">
+                                <containsOverride>HMCColonistsRegularContains</containsOverride>
+                                <sets>
+                                <li>
+                                    <key>ColonistShooting</key>
+                                    <pawn>
+                                        <pawn>ColonistShooting</pawn>
+                                        <count>1</count>
+                                    </pawn>
+                                </li>
+                                <li>
+                                    <key>ColonistMelee</key>
+                                    <pawn>
+                                        <pawn>ColonistMelee</pawn>
+                                        <count>1</count>
+                                    </pawn>
+                                </li>
+                                <li>
+                                    <key>ColonistConstruction</key>
+                                    <pawn>
+                                        <pawn>ColonistConstruction</pawn>
+                                        <count>1</count>
+                                    </pawn>
+                                </li>
+                                <li>
+                                    <key>ColonistMining</key>
+                                    <pawn>
+                                        <pawn>ColonistMining</pawn>
+                                        <count>1</count>
+                                    </pawn>
+                                </li>
+                                <li>
+                                    <key>ColonistCooking</key>
+                                    <pawn>
+                                        <pawn>ColonistCooking</pawn>
+                                        <count>1</count>
+                                    </pawn>
+                                </li>
+                                <li>
+                                    <key>ColonistPlants</key>
+                                    <pawn>
+                                        <pawn>ColonistPlants</pawn>
+                                        <count>1</count>
+                                    </pawn>
+                                </li>
+                                <li>
+                                    <key>ColonistAnimals</key>
+                                    <pawn>
+                                        <pawn>ColonistAnimals</pawn>
+                                        <count>1</count>
+                                    </pawn>
+                                </li>
+                                <li>
+                                    <key>ColonistCrafting</key>
+                                    <pawn>
+                                        <pawn>ColonistCrafting</pawn>
+                                        <count>1</count>
+                                    </pawn>
+                                </li>
+                                <li>
+                                    <key>ColonistMedicine</key>
+                                    <pawn>
+                                        <pawn>ColonistMedicine</pawn>
+                                        <count>1</count>
+                                    </pawn>
+                                </li>
+                                <li>
+                                    <key>ColonistSocial</key>
+                                    <pawn>
+                                        <pawn>ColonistSocial</pawn>
+                                        <count>1</count>
+                                    </pawn>
+                                </li>
+                                <li>
+                                    <key>ColonistIntellectual</key>
+                                    <pawn>
+                                        <pawn>ColonistIntellectual</pawn>
+                                        <count>1</count>
+                                    </pawn>
+                                </li>
+                                <li>
+                                    <key>ColonistArtistic</key>
+                                    <pawn>
+                                        <pawn>ColonistArtistic</pawn>
+                                        <count>1</count>
+                                    </pawn>
+                                </li>
+                                </sets>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

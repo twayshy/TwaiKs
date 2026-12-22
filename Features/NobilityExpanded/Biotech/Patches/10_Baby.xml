@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Baby clothes folded into the basic apparel set -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="BabyClothesDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>Defs/RoyalTitlePermitDef[defName="ApparelBasicSetDrop"]/modExtensions/li[@Class="TwaiKs.Nobility.ApparelSetExtension"]/sets</xpath>
+                <value>
+                    <li>
+                        <key>Baby</key>
+                        <items>
+                            <li>
+                                <thing>Apparel_KidShirt</thing>
+                                <count>1</count>
+                                <stuff>Flaxcloth</stuff>
+                                <quality>Good</quality>
+                            </li>
+                            <li>
+                                <thing>Apparel_KidPants</thing>
+                                <count>1</count>
+                                <stuff>Flaxcloth</stuff>
+                                <quality>Good</quality>
+                            </li>
+                            <li>
+                                <thing>Apparel_KidHelmet</thing>
+                                <count>1</count>
+                                <stuff>Plasteel</stuff>
+                                <quality>Good</quality>
+                            </li>
+                            <li>
+                                <thing>CE_Apparel_KidBackpack</thing>
+                                <count>1</count>
+                                <stuff>Flaxcloth</stuff>
+                                <quality>Good</quality>
+                            </li>
+                        </items>
+                    </li>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

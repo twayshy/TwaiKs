@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  RimWorld reverses this list, so the last entry is applied first:
+  NobilityExpanded (defs) -> Biotech/SeedsPlease/... (patches that extend them)
+  -> MassGrave (Core SK, assembly only) -> RivenPlywood and Willowgill
+  (Vile's Wood You Please) -> Nightgrass (Odyssey) -> "/".
+  A folder that is not loaded is not enumerated at all, so a missing base mod
+  disables the whole feature without a single error.
+-->
+<loadFolders>
+    <v1.7>
+        <li>/</li>
+        <li IfModActive="Ludeon.RimWorld.Odyssey">Features/Nightgrass</li>
+        <li IfModActiveAll="Ludeon.RimWorld.Odyssey,ViTech.HCSKWood">Features/Willowgill</li>
+        <li IfModActive="ViTech.HCSKWood">Features/RivenPlywood</li>
+        <li IfModActive="skyarkhangel.HSK">Features/MassGrave</li>
+        <li IfModActiveAll="notfood.seedsplease,ludeon.rimworld.ideology">Features/NobilityExpanded/SeedsPleaseIdeology</li>
+        <li IfModActiveAll="notfood.seedsplease,arpomo6.hmc.biomes">Features/NobilityExpanded/SeedsPleaseBiomes</li>
+        <li IfModActive="notfood.seedsplease">Features/NobilityExpanded/SeedsPlease</li>
+        <li IfModActiveAll="Ludeon.RimWorld.Biotech,Ludeon.RimWorld.Ideology">Features/NobilityExpanded/Ideology</li>
+        <li IfModActive="Ludeon.RimWorld.Biotech">Features/NobilityExpanded/Biotech</li>
+        <li IfModActive="oskarpotocki.vfe.empire">Features/NobilityExpanded/VanillaFactionExpandedEmpire</li>
+        <li IfModActiveAll="pacas.nobility.expanded,ludeon.rimworld.royalty">Features/NobilityExpanded</li>
+    </v1.7>
+</loadFolders>

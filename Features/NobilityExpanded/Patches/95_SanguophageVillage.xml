@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- The village raid quest: a one-off tribal faction, its site part and the map generation step -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <FactionDef ParentName="TribeBase">
+                        <defName>TwaiKsVillage</defName>
+                        <label>isolated villagers</label>
+                        <description>A handful of tribals who settled far from any tribe. They owe nothing to the Empire and nothing to their neighbours, which is exactly why the sanguophages point at them.</description>
+                        <pawnSingular>villager</pawnSingular>
+                        <pawnsPlural>villagers</pawnsPlural>
+                        <requiredCountAtGameStart>0</requiredCountAtGameStart>
+                        <settlementGenerationWeight>0</settlementGenerationWeight>
+                        <maxConfigurableAtWorldCreation>0</maxConfigurableAtWorldCreation>
+                        <canStageAttacks>false</canStageAttacks>
+                        <canSiege>false</canSiege>
+                        <categoryTag>Tribal</categoryTag>
+                    </FactionDef>
+
+                    <SitePartDef ParentName="Outpost">
+                        <defName>TwaiKsVillageSite</defName>
+                        <label>isolated village</label>
+                        <description>A village of tribals who answer to nobody. The sanguophages want it gone.</description>
+                        <minThreatPoints>40</minThreatPoints>
+                        <arrivedLetter>An isolated village of people who belong to no faction. The sanguophages are waiting.</arrivedLetter>
+                        <arrivedLetterDef>NegativeEvent</arrivedLetterDef>
+                    </SitePartDef>
+
+                    <GenStepDef>
+                        <defName>TwaiKsVillageSite</defName>
+                        <linkWithSite>TwaiKsVillageSite</linkWithSite>
+                        <order>400</order>
+                        <genStep Class="GenStep_Outpost">
+                            <size>12</size>
+                            <allowGeneratingThronerooms>false</allowGeneratingThronerooms>
+                            <allowGeneratingFarms>true</allowGeneratingFarms>
+                            <generateLoot>true</generateLoot>
+                        </genStep>
+                    </GenStepDef>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

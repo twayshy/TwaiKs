@@ -1,0 +1,1702 @@
+"""Simulates the TwaiKs patch pipeline against the pristine original mod.
+
+Scenarios:
+  enabled  - the feature switch is on: removals run, the new permits appear;
+  disabled - the switch is off: the gate skips every operation, so the mod does
+             not touch a single def;
+  no-base  - HMC Nobility Expanded is not active: its LoadFolders entry is not
+             loaded, so none of the feature files exist at all.
+"""
+import glob
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MOD = os.path.dirname(HERE)          # the mod root, which is also the repository root
+ROOT = os.path.dirname(MOD)          # the project folder, with mod/ next to the repository
+SRC = MOD + r"\Source"
+ORIG = (os.environ.get("TWAIKS_ORIG")
+        or r"C:\Users\twai\Downloads\HMC.Nobility.Expanded (1)\HMC Nobility Expanded")
+
+GATE_CLASS = "TwaiKs.PatchOperationFeatureGate"
+EXT_CLASS = "TwaiKs.Nobility.ApparelSetExtension"
+WORKER = "TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet"
+SANGUOPHAGE_WORKER = "TwaiKs.Nobility.RoyalTitlePermitWorker_GrantSanguophage"
+THRALL_WORKER = "TwaiKs.Nobility.RoyalTitlePermitWorker_DropVampireThralls"
+THRALL_EXT_CLASS = "TwaiKs.Nobility.ThrallPermitExtension"
+THRALL_HEDIFF = "TwaiKs_VampireThrallHypnosis"
+THRALL_CONTAINS_KEY = "TwaiKsThrallsContains"
+HYPNOSIS_WORKER = "TwaiKs.Nobility.RoyalTitlePermitWorker_SanguophageHypnosis"
+HYPNOSIS_EXT_CLASS = "TwaiKs.Nobility.HypnosisPermitExtension"
+HYPNOSIS_HEDIFF = "TwaiKs_CombatHypnosis"
+HYPNOSIS_THOUGHT = "TwaiKs_CombatHypnosisThought"
+HYPNOSIS_CONTAINS_KEY = "TwaiKsHypnosisContains"
+SANGUOPHAGE_CATEGORY = "Sanguophages"
+RANK_REQUIREMENT_CLASS = "TwaiKs.Nobility.SanguophageRankRequirement"
+SANGUOPHAGE_MAIN_TAB = "TwaiKs.Nobility.MainTabWindow_SanguophageApproval"
+SANGUOPHAGE_BUTTON_ICON = "UI/Icons/Genes/Gene_Bloodfeeder"
+# Ideology sub-folder: the sanguophages' sacrifice
+SANGUOPHAGE_RITUAL_PRECEPT = "TwaiKsPrecept_SanguophageSacrifice"
+SANGUOPHAGE_RITUAL_PATTERN = "TwaiKsPattern_SanguophageSacrifice"
+SANGUOPHAGE_RITUAL_BEHAVIOR = "TwaiKsRitualBehavior_SanguophageSacrifice"
+SANGUOPHAGE_RITUAL_OUTCOME = "TwaiKsRitualOutcome_SanguophageSacrifice"
+SANGUOPHAGE_RITUAL_WORKER = "TwaiKs.Nobility.RitualOutcomeEffectWorker_SanguophageSacrifice"
+# Core patch: the one-off village and its site
+VILLAGE_FACTION = "TwaiKsVillage"
+VILLAGE_SITE = "TwaiKsVillageSite"
+# (defName, minPoints, order) of the approval scale
+SANGUOPHAGE_RANKS = (
+    ("TwaiKsSanguophageInitiate", "1", "0"),
+    ("TwaiKsSanguophageFollower", "20", "1"),
+    ("TwaiKsSanguophageOneOfUs", "50", "2"),
+)
+FEATURE_ID = "nobility"
+# feature folder -> feature id; every gated patch must name the id of its folder
+FEATURE_FOLDERS = {
+    "Features/NobilityExpanded": "nobility",
+    "Features/Nightgrass": "nightgrass",
+    "Features/Willowgill": "willowgill",
+    "Features/RivenPlywood": "rivenplywood",
+}
+NIGHTGRASS_FOLDER = "Features/Nightgrass"
+NIGHTGRASS_PATCH = "10_Nightgrass.xml"
+NIGHTGRASS_FEATURE_ID = "nightgrass"
+NIGHTGRASS_PLANT = "Plant_Nightgrass"
+NIGHTGRASS_THING = "Hay"
+NIGHTGRASS_YIELD = "3"
+NIGHTGRASS_MIN_GROWTH = "0.51"
+# Third feature: mass graves (Core SK). Harmony only, so the folder holds just an
+# assembly; it patches CompRottable and SteadyEnvironmentEffects, not XML.
+MASSGRAVE_FOLDER = "Features/MassGrave"
+MASSGRAVE_FEATURE_ID = "massgrave"
+MASSGRAVE_DLL = "TwaiKs.MassGrave.dll"
+MASSGRAVE_REQUIRE = "skyarkhangel.HSK"
+# Fourth feature: willowgill (Odyssey mushroom) drops willow logs; the log itself
+# is defined by Vile's Wood You Please, so the folder is gated by both.
+WILLOWGILL_FOLDER = "Features/Willowgill"
+WILLOWGILL_PATCH = "10_Willowgill.xml"
+WILLOWGILL_FEATURE_ID = "willowgill"
+WILLOWGILL_PLANT = "Plant_Willowgill"
+WILLOWGILL_THING = "WillowLog"
+WILLOW_TREE = "Plant_TreeWillow"
+WYP_PACKAGE = "ViTech.HCSKWood"
+WYP_RECIPES = (r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld"
+               r"\Mods\Vile's Wood You Please\Defs\RecipesLumber.xml")
+UNIFIED_XML = (r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld"
+               r"\Mods\Unified.xml")
+# Fifth feature: riven boards -> plywood, cloned from the mod's own recipes.
+RIVEN_FOLDER = "Features/RivenPlywood"
+RIVEN_PATCH = "10_RivenPlywood.xml"
+RIVEN_FEATURE_ID = "rivenplywood"
+RIVEN_THING = "WoodLog"
+PLYWOOD_THING = "WoodPlank"
+PLYWOOD_CLONES = {
+    "SawPlanks_Plywood_Planks": "TwaiKsSawPlywoodFromRivenBoards",
+    "MillPlanks_Plywood_Planks": "TwaiKsMillPlywoodFromRivenBoards",
+}
+ODYSSEY_PLANTS = (r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld"
+                  r"\Data\Odyssey\Defs\ThingDefs_Plants\Plants_Wild.xml")
+SEEDS_CONTAINS_KEY = "HMCSeedsContainsAll"
+PACKAGE_ID = "twai.tweaks"
+BASE_MOD = "pacas.nobility.expanded"
+
+REMOVALS = [
+    "WorkerPermitSmallTitle", "SimpleApparelPermitSmallTitle",
+    "SmithOutfitDrop", "FarmerOutfitDrop", "ChefOutfitDrop", "MedicOutfitDrop",
+    "MinerOutfitDrop", "ConstructorOutfitDrop", "SimpleOutfitDrop", "SlaveOutfitDrop",
+    "RoyalOutfitDrop", "PsychicOutfitDrop", "HazmatOutfitDrop",
+    "SeedsGrainsDrop", "SeedsVegesDrop", "SeedsShroomsDrop", "SeedsLuxDrop",
+    "SeedsAddictiveDrop", "SeedsClothDrop", "SeedsHealDrop", "SeedsUtilDrop",
+    "SeedsTreeDrop", "SeedsFruitDrop",
+    "BabyClothesDrop",
+    "BowDrop", "BowDropPlus", "PistolDrop", "PistolDropPlus",
+    "SMGDrop", "SMGDropPlus", "ShotgunDrop", "ShotgunDropPlus",
+    "RifleDrop", "RifleDropPlus", "SniperRifleDrop", "SniperRifleDropPlus",
+    "MGDrop", "MGDropPlus", "LauncherDrop", "LauncherDropPlus",
+    "BlasterDrop", "LasersDrop", "PlasmerDrop", "ChargeRailDrop",
+]
+
+# permit -> (weapon options, title, points, interval, honor, card override)
+WEAPON_PERMITS = {
+    "RangedEntertainmentDrop": (25, "Acolyte", "1", "8", "4", "HMCWeaponsEntertainmentContains"),
+    "RangedHuntingDrop": (37, "Knight", "1", "16", "7", "HMCWeaponsHuntingContains"),
+    "RangedWarDrop": (90, "Baron", "2", "30", "10", "HMCWeaponsWarContains"),
+    "RangedFuturisticDrop": (26, "Count", "5", "75", "22", "HMCWeaponsFuturisticContains"),
+}
+
+# permit -> (category, row, parent, title, points, interval, honor, options, card override, prerequisite)
+MERGED = {
+    "TurretsMedievalSetDrop": ("Turrets", "1", "DropOutfitTitle", "Acolyte", "1", "15", "10", 2, "HMCTurretsMedievalContains", None),
+    "TurretsStandardSetDrop": ("Turrets", "2", "DropOutfitTitle", "Praetor", "3", "30", "12", 8, "HMCTurretsStandardContains", None),
+    "TurretsArtillerySetDrop": ("Turrets", "3", "DropOutfitTitle", "Baron", "4", "45", "14", 5, "HMCTurretsArtilleryContains", None),
+    "TurretsAutoSetDrop": ("Turrets", "4", "DropOutfitTitle", "Baron", "4", "45", "20", 4, "HMCTurretsAutoContains", None),
+    "TurretsAdvancedSetDrop": ("Turrets", "5", "DropOutfitTitle", "Count", "4", "60", "24", 3, "HMCTurretsAdvancedContains", None),
+    "AmmoCivilianSetDrop": ("Ammunition", "1", "DropOutfitTitle", "Acolyte", "1", "30", "2", 20, "HMCAmmoCivilianContains", None),
+    "AmmoMilitarySetDrop": ("Ammunition", "2", "DropOutfitTitle", "Knight", "1", "30", "3", 52, "HMCAmmoMilitaryContains", None),
+    "AmmoExplosiveSetDrop": ("Ammunition", "3", "DropOutfitTitle", "Legatus", "1", "30", "4", 44, "HMCAmmoExplosiveContains", None),
+    "AmmoAdvancedSetDrop": ("Ammunition", "4", "DropOutfitTitle", "Baron", "1", "30", "4", 11, "HMCAmmoAdvancedContains", None),
+    "ColonistsSetDrop": ("Colonists", "1", "DropAnimals", "Praetor", "2", "30", "10", 12, "HMCColonistsRegularContains", None),
+    "ColonistHighmateSetDrop": ("Colonists", "2", "DropAnimals", "Baron", "2", "30", "10", 2, "HMCColonistHighmateContains", None),
+    "PetAnimalDrop": ("Animals", "1", "DropAnimals", "Acolyte", "1", "10", "4", 17, "HMCAnimalsPetsContains", None),
+    "AnimalsRegularSetDrop": ("Animals", "2", "DropAnimals", "Acolyte", "2", "25", "4", 47, "HMCAnimalsRegularContains", None),
+    "AnimalsEliteSetDrop": ("Animals", "3", "DropAnimals", "Baron", "2", "30", "14", 12, "HMCAnimalsEliteContains", None),
+    "MeleeBasicSetDrop": ("Melee", "1", "DropOutfitTitle", "Acolyte", "1", "17", "2", 17, None, None),
+    "MeleeAdvancedSetDrop": ("Melee", "2", "DropOutfitTitle", "Legatus", "3", "32", "12", 21, None, "MeleeBasicSetDrop"),
+}
+
+# resource permit -> (column, row, title, points, interval, honor, options, card override)
+RESOURCE_MERGES = {
+    "ResourcesMedicineFoodDrop": ("0", "4", "Knight", "1", "14", "7", 18, "HMCResourcesMedicineFoodContains"),
+    "ResourcesConstructionDrop": ("1", "4", "Acolyte", "1", "14", "2", 22, "HMCResourcesConstructionContains"),
+    "ResourcesTextilesDrop": ("0", "5", "Knight", "1", "30", "6", 23, "HMCResourcesTextilesContains"),
+    "ResourcesProductionDrop": ("1", "5", "Praetor", "1", "14", "6", 24, "HMCResourcesProductionContains"),
+}
+
+MERGED_REMOVALS = [
+    # turrets: titles, subcategories and every permit
+    "TurretsMannedPermitTitle", "AutoTurretsPermitTitle",
+    "TurretsMedievalPermitSmallTitle", "TurretsMachinegunsPermitSmallTitle",
+    "MortarsPermitSmallTitle", "RocketsPermitSmallTitle",
+    "BallistaDrop", "CatapultDrop", "MG1LightTurretDrop", "MG1HeavyTurretDrop",
+    "MG2LightTurretDrop", "MG2HeavyTurretDrop", "AGS17TurretDrop", "AGS30TurretDrop",
+    "A81MortarDrop", "A90MortarDrop", "A120MortarDrop", "A155MortarDrop",
+    "JavelinTurretDrop", "TOWTurretDrop", "MediumRKDrop", "HeavyRKDrop",
+    "LightAutoTurretDrop", "HeavyAutoTurretDrop", "BigLightAutoTurretDrop",
+    "BigHeavyAutoTurretDrop", "HighTechLightAutoTurretDrop", "HighTechHeavyAutoTurretDrop",
+    # ammunition: subcategories and permits
+    "AmmoConventionalPermitSmallTitle", "AmmoFuturisticPermitSmallTitle",
+    "PistolAmmoDrop", "ShotgunAmmoDrop", "SmallRifleAmmoDrop", "MediumRifleAmmoDrop",
+    "BigRifleAmmoDrop", "GiantRifleAmmoDrop", "GrenadesAmmoDrop", "RocketsAmmoDrop",
+    "FuelAmmoDrop", "ShellsAmmoDrop", "ChargedAmmoDrop", "EnergyAmmoDrop",
+    # colonists (Biotech highmates included)
+    "ColonistShootingDrop", "ColonistMeleeDrop", "ColonistConstructionDrop",
+    "ColonistMiningDrop", "ColonistCookingDrop", "ColonistPlantsDrop",
+    "ColonistAnimalsDrop", "ColonistCraftingDrop", "ColonistMedicineDrop",
+    "ColonistSocialDrop", "ColonistIntellectualDrop", "ColonistArtisticDrop",
+    "ColonistRomanceFemaleDrop", "ColonistRomanceMaleDrop",
+    # animals: subcategories and every old permit (PetAnimalDrop is rebuilt)
+    "FunctionalAnimalsPermitSmallTitle", "SpecialAnimalsPermitSmallTitle",
+    "MilkAnimalDrop", "MeatAnimalDrop", "EggAnimalDrop", "WoolAnimalDrop",
+    "CaravanAnimalDrop", "BattleAnimalDrop", "ExoticAnimalDrop", "MythicalAnimalDrop",
+    # resources merged pairs
+    "FoodDrop", "GlitterMedDrop", "WoodDrop", "BlocksDrop", "ClothDrop", "WoolDrop",
+    "ChemicalsDrop", "ComponentsDrop",
+    # melee pairs
+    "AgileMeleeDrop", "AgileMeleeDropPlus", "SharpMeleeDrop", "SharpMeleeDropPlus",
+    "BluntMeleeDrop", "BluntMeleeDropPlus", "HeavyMeleeDrop", "HeavyMeleeDropPlus",
+]
+
+# base permit -> {thing: count} after our count patches
+COUNT_CHANGES = {
+    "SteelDrop": {"Anglesite": "400", "Nickel": "300", "Ilmenite": "200", "Wolframite": "200"},
+    "SilverDrop": {"Gold": "90", "Coldstone": "90"},
+    "IndustrialMetalsDrop": {"NickelBar": "200", "Cobalt": "200", "AlnicoAlloy": "200",
+                             "Tungsten": "100", "Plasteel": "100", "PobediteAlloy": "100",
+                             "StelliteAlloy": "100", "NitinolAlloy": "100", "Titanium": "100"},
+    "PreciousMetalsDrop": {"Silicon": "200"},
+    "AdvToolDrop": {"Tool_Multitool": "2"},
+    "AdvToolDropPlus": {"Tool_Multitool": "2"},
+}
+
+# turret def -> ammo count it must come with
+TURRET_AMMO = {
+    "Turret_Mortar": "25",
+    "Turret_AGSThirty": "100",
+    "Turret_AGLGrenadeLauncher": "100",
+    "NavalGunTurretGun": "120",
+    "RLGun": "20",
+}
+
+# permit -> (title, points, interval, honor, prerequisite, [(thing, stuff)])
+BALANCED_ARMOR = {
+    "BalancedArmorDrop": ("Viscount", "6", "70", "16", None, [
+        ("Helmet_Enviro", "Titanium"),
+        ("Armor_Interstellar", "Hyperweave"),
+        ("Gloves_Injector", "Hyperweave"),
+        ("Boots_Speed", "Hyperweave"),
+    ]),
+    "BalancedArmorDropPlus": ("Count", "8", "135", "28", "BalancedArmorDrop", [
+        ("Helmet_Enviro", "AlphaPoly"),
+        ("Armor_Interstellar", "BetaPoly"),
+        ("Gloves_Injector", "AlphaPoly"),
+        ("Boots_Speed", "AlphaPoly"),
+    ]),
+}
+
+failures = []
+
+
+def check(condition, message):
+    if condition:
+        print("  ok   " + message)
+    else:
+        print("  FAIL " + message)
+        failures.append(message)
+
+
+def read(path):
+    return open(path, encoding="utf-8-sig").read()
+
+
+def load_children(root, path):
+    for child in list(ET.parse(path).getroot()):
+        root.append(child)
+
+
+def node_of(root, def_name):
+    for d in root.findall("RoyalTitlePermitDef"):
+        if d.findtext("defName") == def_name:
+            return d
+    return None
+
+
+def node_of_tag(root, tag, def_name):
+    """Any def tag (HediffDef, ...) by defName; node_of is permits only."""
+    for d in root.findall(tag):
+        if d.findtext("defName") == def_name:
+            return d
+    return None
+
+
+def extension_of(permit):
+    if permit is None:
+        return None
+    extensions = permit.find("modExtensions")
+    if extensions is None:
+        return None
+    for li in extensions.findall("li"):
+        if li.get("Class") == EXT_CLASS:
+            return li
+    return None
+
+
+def extension_class_of(permit, class_name):
+    """Any mod extension of a permit by its Class attribute."""
+    if permit is None:
+        return None
+    extensions = permit.find("modExtensions")
+    if extensions is None:
+        return None
+    for li in extensions.findall("li"):
+        if li.get("Class") == class_name:
+            return li
+    return None
+
+
+def set_entries(permit):
+    ext = extension_of(permit)
+    if ext is None:
+        return []
+    sets = ext.find("sets")
+    return sets.findall("li") if sets is not None else []
+
+
+DEFNAME_IN_XPATH = re.compile(r'defName="([^"]+)"')
+
+
+def apply_remove(root, xpath):
+    match = DEFNAME_IN_XPATH.search(xpath)
+    if not match:
+        return False
+    node = node_of(root, match.group(1))
+    if node is None:
+        return False
+    root.remove(node)
+    return True
+
+
+def apply_add(root, xpath, value):
+    entries = list(value)
+    if xpath == "/Defs":
+        for entry in entries:
+            root.append(entry)
+        return True
+    if xpath.endswith("/sets"):
+        match = DEFNAME_IN_XPATH.search(xpath)
+        if not match:
+            return False
+        permit = node_of(root, match.group(1))
+        ext = extension_of(permit)
+        if ext is None:
+            return False
+        sets = ext.find("sets")
+        if sets is None:
+            return False
+        for entry in entries:
+            sets.append(entry)
+        return True
+    node = resolve(root, xpath)
+    if node is None:
+        return False
+    for entry in entries:
+        node.append(entry)
+    return True
+
+
+ANY_DEF_PATH = re.compile(r'^Defs/([A-Za-z0-9_.]+)\[defName="([^"]+)"\](.*)$')
+TAG_STEP = re.compile(r'/([A-Za-z]+)(?:\[(?:@Class="([^"]+)"|([A-Za-z]+)="([^"]+)")\])?')
+
+
+def resolve(root, xpath):
+    """Only the shapes our own patches use: a def by defName + child tags."""
+    match = ANY_DEF_PATH.match(xpath or "")
+    if not match:
+        return None
+    node = node_of_tag(root, match.group(1), match.group(2))
+    for tag, cls, child_tag, child_val in TAG_STEP.findall(match.group(3) or ""):
+        if node is None:
+            return None
+        found = None
+        for child in list(node):
+            if child.tag != tag:
+                continue
+            if cls and child.get("Class") != cls:
+                continue
+            if child_tag and child.findtext(child_tag) != child_val:
+                continue
+            found = child
+            break
+        node = found
+    return node
+
+
+
+def apply_replace(root, xpath, value):
+    node = resolve(root, xpath)
+    entries = list(value) if value is not None else []
+    if node is None or not entries:
+        return False
+    node.text = entries[0].text
+    return True
+
+
+def apply_conditional(root, op):
+    found = resolve(root, op.findtext("xpath")) is not None
+    target = op.find("match" if found else "nomatch")
+    if target is None:
+        return found
+    return apply_operation(root, target)
+
+
+def apply_operation(root, op):
+    cls = op.get("Class") or ""
+    if cls == "PatchOperationRemove":
+        return apply_remove(root, op.findtext("xpath"))
+    if cls == "PatchOperationAdd":
+        return apply_add(root, op.findtext("xpath"), op.find("value"))
+    if cls == "PatchOperationReplace":
+        return apply_replace(root, op.findtext("xpath"), op.find("value"))
+    if cls == "PatchOperationConditional":
+        return apply_conditional(root, op)
+    return False
+
+
+def gate_operations(op):
+    operations = op.find("operations")
+    return operations.findall("li") if operations is not None else []
+
+
+def application_order():
+    """LoadFolders is reversed by the game; "<li>/</li>" has no patches."""
+    root = ET.parse(MOD + r"\LoadFolders.xml").getroot()
+    block = root.find("v1.7")
+    folders = [li.text for li in block.findall("li") if li.text]
+    return list(reversed(folders))
+
+
+def patch_files(folder):
+    folder_path = MOD if folder in ("/", "\\") else os.path.join(MOD, folder.replace("/", "\\"))
+    return sorted(glob.glob(os.path.join(folder_path, "Patches", "*.xml")))
+
+
+def base_document():
+    root = ET.Element("Defs")
+    for path in sorted(glob.glob(ORIG + r"\1.6\Defs\**\*.xml", recursive=True)):
+        load_children(root, path)
+    for path in sorted(glob.glob(ORIG + r"\Defs_OnDemand\**\*.xml", recursive=True)):
+        load_children(root, path)
+    return root
+
+
+def keyed_keys(path):
+    return {child.tag for child in ET.fromstring(read(path)) if child.tag}
+
+
+def run_scenario(enabled, with_vfe=False):
+    root = base_document()
+    for folder in application_order():
+        if folder in (NIGHTGRASS_FOLDER, WILLOWGILL_FOLDER, RIVEN_FOLDER):
+            continue
+        if not with_vfe and folder.endswith("VanillaFactionExpandedEmpire"):
+            continue
+        expected_feature = FEATURE_ID
+        for prefix, feature in FEATURE_FOLDERS.items():
+            if folder.startswith(prefix):
+                expected_feature = feature
+                break
+        for path in patch_files(folder):
+            name = os.path.basename(path)
+            for op in ET.parse(path).getroot().findall("Operation"):
+                if (op.get("Class") or "") != GATE_CLASS:
+                    check(False, "%s: operation is not wrapped in a feature gate" % name)
+                    continue
+                if op.findtext("feature") != expected_feature:
+                    check(False, "%s: unexpected feature id %s" % (name, op.findtext("feature")))
+                if not enabled:
+                    continue
+                for nested in gate_operations(op):
+                    if not apply_operation(root, nested):
+                        check(False, "%s: nested %s failed" % (name, nested.get("Class")))
+    return root
+
+
+def nightgrass_document():
+    """The real Plant_Nightgrass def from the installed Odyssey build."""
+    root = ET.Element("Defs")
+    for node in ET.parse(ODYSSEY_PLANTS).getroot().findall("ThingDef"):
+        if node.findtext("defName") == NIGHTGRASS_PLANT:
+            root.append(node)
+            break
+    return root
+
+
+def run_nightgrass_scenario(enabled):
+    root = nightgrass_document()
+    patch = os.path.join(MOD, NIGHTGRASS_FOLDER.replace("/", "\\"),
+                         "Patches", NIGHTGRASS_PATCH)
+    for op in ET.parse(patch).getroot().findall("Operation"):
+        if (op.get("Class") or "") != GATE_CLASS:
+            check(False, "night grass patch is not wrapped in a feature gate")
+            continue
+        if op.findtext("feature") != NIGHTGRASS_FEATURE_ID:
+            check(False, "night grass patch names feature %s" % op.findtext("feature"))
+        if not enabled:
+            continue
+        for nested in gate_operations(op):
+            if not apply_operation(root, nested):
+                check(False, "night grass: nested %s failed" % nested.get("Class"))
+    return root
+
+
+_UNIFIED_TEXT = None
+
+
+def unified_text():
+    """Merged def export of the running game, decoded once (UTF-16)."""
+    global _UNIFIED_TEXT
+    if _UNIFIED_TEXT is None:
+        _UNIFIED_TEXT = ""
+        try:
+            with open(UNIFIED_XML, "rb") as handle:
+                head = handle.read(2)
+            encoding = "utf-16" if head in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
+            _UNIFIED_TEXT = open(UNIFIED_XML, encoding=encoding, errors="ignore").read()
+        except Exception as error:  # noqa: BLE001 - the export is optional
+            print("  unified.xml not readable:", error)
+    return _UNIFIED_TEXT
+
+
+def thing_body(def_name):
+    """The ThingDef of the export that declares def_name ('' when missing)."""
+    text = unified_text()
+    position = text.find("<defName>%s</defName>" % def_name)
+    if position < 0:
+        return ""
+    start = text.rfind("<ThingDef", 0, position)
+    end = text.find("</ThingDef>", position)
+    return text[start:end] if start >= 0 and end >= 0 else ""
+
+
+_WILLOW_YIELD = None
+
+
+def willow_yield():
+    """harvestYield a plain willow tree gives in the running game."""
+    global _WILLOW_YIELD
+    if _WILLOW_YIELD is None:
+        found = re.search(r"<harvestYield>(\d+)</harvestYield>", thing_body(WILLOW_TREE))
+        _WILLOW_YIELD = found.group(1) if found else "20"
+    return _WILLOW_YIELD
+
+
+def willowgill_document():
+    """The real Plant_Willowgill def from the installed Odyssey build."""
+    root = ET.Element("Defs")
+    for node in ET.parse(ODYSSEY_PLANTS).getroot().findall("ThingDef"):
+        if node.findtext("defName") == WILLOWGILL_PLANT:
+            root.append(node)
+            break
+    return root
+
+
+_WILLOW_TREE_FIELDS = None
+
+
+def willow_tree_fields():
+    """The harvest fields a plain willow tree carries in the running game."""
+    global _WILLOW_TREE_FIELDS
+    if _WILLOW_TREE_FIELDS is None:
+        body = thing_body(WILLOW_TREE)
+        result = {}
+        for name in ("harvestedThingDef", "harvestYield", "harvestMinGrowth",
+                     "harvestFailable", "harvestTag"):
+            found = re.search(r"<%s>([^<]+)</%s>" % (name, name), body)
+            result[name] = found.group(1) if found else None
+        _WILLOW_TREE_FIELDS = result
+    return _WILLOW_TREE_FIELDS
+
+
+def apply_feature_patch(root, folder, patch_name, feature_id, enabled):
+    """Apply one gated patch file to a document, the way the game does."""
+    patch = os.path.join(MOD, folder.replace("/", "\\"), "Patches", patch_name)
+    for op in ET.parse(patch).getroot().findall("Operation"):
+        if (op.get("Class") or "") != GATE_CLASS:
+            check(False, "%s: patch is not wrapped in a feature gate" % patch_name)
+            continue
+        if op.findtext("feature") != feature_id:
+            check(False, "%s: names feature %s" % (patch_name, op.findtext("feature")))
+        if not enabled:
+            continue
+        for nested in gate_operations(op):
+            if not apply_operation(root, nested):
+                check(False, "%s: nested %s failed" % (patch_name, nested.get("Class")))
+    return root
+
+
+def recipe_list(root, workbench):
+    node = resolve(root, 'Defs/ThingDef[defName="%s"]/recipes' % workbench)
+    return [li.text for li in node.findall("li")] if node is not None else []
+
+
+def run_willowgill_scenario(enabled):
+    return apply_feature_patch(willowgill_document(), WILLOWGILL_FOLDER,
+                               WILLOWGILL_PATCH, WILLOWGILL_FEATURE_ID, enabled)
+
+
+def workbench_document():
+    """The real plywood workbenches (with their recipe lists) from the game export."""
+    root = ET.Element("Defs")
+    text = unified_text()
+    for source in PLYWOOD_CLONES:
+        for workbench in plywood_users(source):
+            position = text.find("<defName>%s</defName>" % workbench)
+            if position < 0:
+                continue
+            start = text.rfind("<ThingDef", 0, position)
+            end = text.find("</ThingDef>", position)
+            if start < 0 or end < 0:
+                continue
+            block = text[start:end + len("</ThingDef>")]
+            wrapper = ET.fromstring("<Defs>%s</Defs>" % block)
+            for node in list(wrapper):
+                if node.findtext("defName") == workbench:
+                    # The export is taken from a running game, so when TwaiKs is
+                    # enabled our recipes are already sitting in the workbench's
+                    # own list. Cut them out: the test compares against a clean
+                    # workbench, otherwise "untouched when switched off" fails on
+                    # its own leftovers.
+                    recipes = node.find("recipes")
+                    if recipes is not None:
+                        for item in list(recipes):
+                            if (item.text or "").strip().startswith("TwaiKs"):
+                                recipes.remove(item)
+                    root.append(node)
+    return root
+
+
+def run_riven_scenario(enabled):
+    return apply_feature_patch(workbench_document(), RIVEN_FOLDER,
+                               RIVEN_PATCH, RIVEN_FEATURE_ID, enabled)
+
+
+def plywood_source_recipes():
+    """workAmount/count/product of the mod's own plywood-from-planks recipes."""
+    result = {}
+    try:
+        root = ET.parse(WYP_RECIPES).getroot()
+    except Exception as error:  # noqa: BLE001 - the mod may not be installed
+        print("  %s not readable: %s" % (WYP_RECIPES, error))
+        return result
+    for node in root.findall("RecipeDef"):
+        name = node.findtext("defName")
+        if name not in PLYWOOD_CLONES:
+            continue
+        ingredients = node.find("ingredients")
+        first = ingredients.find("li") if ingredients is not None else None
+        products = node.find("products")
+        result[name] = {
+            "workAmount": node.findtext("workAmount"),
+            "count": first.findtext("count") if first is not None else None,
+            "output": products.findtext(PLYWOOD_THING) if products is not None else None,
+        }
+    return result
+
+
+def plywood_users(source):
+    """Workbenches whose recipe list carries the source recipe (merged export)."""
+    text = unified_text()
+    users = []
+    for match in re.finditer(r"<li>%s</li>" % re.escape(source), text):
+        position = match.start()
+        start = text.rfind("<ThingDef", 0, position)
+        end = text.find("</ThingDef>", position)
+        body = text[start:end] if start >= 0 and end >= 0 else ""
+        if "<recipes>" not in body:
+            continue
+        name = re.search(r"<defName>([^<]+)</defName>", body)
+        if name and name.group(1) not in users:
+            users.append(name.group(1))
+    return users
+
+
+def main():
+    if not os.path.isdir(ORIG):
+        print("original mod not found: " + ORIG)
+        return 1
+
+    print("[structure]")
+    about = read(MOD + r"\About\About.xml")
+    check("<packageId>%s</packageId>" % PACKAGE_ID in about, "packageId is " + PACKAGE_ID)
+    check("<li>%s</li>" % BASE_MOD in about, "loadAfter lists the base mod (soft dependency)")
+    check("brrainz.harmony" in about, "Harmony is a hard dependency")
+
+    folders_xml = read(MOD + r"\LoadFolders.xml")
+    check('IfModActiveAll="pacas.nobility.expanded,ludeon.rimworld.royalty">Features/NobilityExpanded<' in folders_xml,
+          "feature folder is gated by the base mod")
+    check('IfModActive="oskarpotocki.vfe.empire">Features/NobilityExpanded/VanillaFactionExpandedEmpire<' in folders_xml,
+          "VFE title patch is gated by VFE Empire")
+    check('IfModActive="Ludeon.RimWorld.Odyssey">Features/Nightgrass<' in folders_xml,
+          "night grass patch is gated by the Odyssey DLC")
+    check('IfModActiveAll="Ludeon.RimWorld.Odyssey,%s">%s<' % (WYP_PACKAGE, WILLOWGILL_FOLDER)
+          in folders_xml,
+          "willowgill patch is gated by both Odyssey and Vile's Wood You Please")
+    check('IfModActive="%s">%s<' % (WYP_PACKAGE, RIVEN_FOLDER) in folders_xml,
+          "riven board recipes are gated by Vile's Wood You Please")
+    check('IfModActive="%s">%s<' % (MASSGRAVE_REQUIRE, MASSGRAVE_FOLDER) in folders_xml,
+          "the mass grave assembly is gated by Core SK")
+    check('IfModActiveAll="Ludeon.RimWorld.Biotech,Ludeon.RimWorld.Ideology">'
+          'Features/NobilityExpanded/Ideology<' in folders_xml,
+          "the ritual folder is gated by Ideology and Biotech")
+    check("<li>/</li>" in folders_xml, "root folder is loaded (core assembly)")
+
+    order = application_order()
+    check(order[0] == "Features/NobilityExpanded", "feature defs are applied before its sub-patches")
+    check(order[-1] in ("/", "\\"), "root folder is applied last")
+
+    feature_files = glob.glob(MOD + r"\Features\**\Patches\*.xml", recursive=True)
+    check(len(feature_files) == 26, "twenty-six gated patch files (%d found)" % len(feature_files))
+    for path in feature_files:
+        operations = ET.parse(path).getroot().findall("Operation")
+        gated = len(operations) == 1 and (operations[0].get("Class") or "") == GATE_CLASS
+        check(gated, os.path.basename(path) + " is fully wrapped in the feature gate")
+    check(not os.path.isdir(MOD + r"\Features\NobilityExpanded\Defs"),
+          "no ungated Defs folder inside the feature")
+    check(not os.path.isdir(MOD + r"\Features\Nightgrass\Defs"),
+          "no ungated Defs folder inside the night grass feature")
+    check(not os.path.isdir(MOD + r"\Features\Willowgill\Defs"),
+          "no ungated Defs folder inside the willowgill feature")
+    check(not os.path.isdir(MOD + r"\Features\RivenPlywood\Defs"),
+          "no ungated Defs folder inside the riven board feature")
+
+    print("\n[assemblies]")
+    core_dll = MOD + r"\Assemblies\TwaiKs.Core.dll"
+    feature_dll = MOD + r"\Features\NobilityExpanded\Assemblies\TwaiKs.Nobility.dll"
+    check(os.path.isfile(core_dll), "TwaiKs.Core.dll exists")
+    check(os.path.isfile(feature_dll), "TwaiKs.Nobility.dll exists")
+    if os.path.isfile(core_dll):
+        newest_core = max(os.path.getmtime(p) for p in glob.glob(SRC + r"\core\*.cs"))
+        check(os.path.getmtime(core_dll) >= newest_core, "core assembly is fresh")
+        features_src = read(SRC + r"\core\TwaiKsFeatures.cs")
+        check("ActiveModsInLoadOrder" in features_src,
+              "the dependency check walks the list of mods the game actually loads")
+        check("GetActiveModWithIdentifier" not in features_src
+              and "AllModsActiveNoSuffix" not in features_src,
+              "no lookup that trusts ModMetaData.Active: a CamelCase id in ModsConfig makes it lie")
+    if os.path.isfile(feature_dll):
+        newest_feature = max(os.path.getmtime(p) for p in glob.glob(SRC + r"\nobility\*.cs"))
+        check(os.path.getmtime(feature_dll) >= newest_feature, "feature assembly is fresh")
+
+    massgrave_dll = os.path.join(MOD, MASSGRAVE_FOLDER.replace("/", "\\"),
+                                 "Assemblies", MASSGRAVE_DLL)
+    check(os.path.isfile(massgrave_dll), MASSGRAVE_DLL + " exists")
+    if os.path.isfile(massgrave_dll):
+        newest_massgrave = max(os.path.getmtime(p) for p in glob.glob(SRC + r"\massgrave\*.cs"))
+        check(os.path.getmtime(massgrave_dll) >= newest_massgrave,
+              "mass grave assembly is fresh")
+    massgrave_src = read(SRC + r"\massgrave\MassGraveFeature.cs")
+    check("using MassGraves" not in massgrave_src,
+          "the mass grave assembly does not reference MassGraves.dll")
+    check("MassGraves.Building_MassGrave" in massgrave_src,
+          "the mass grave is recognised by its thingClass name")
+    check("CompRottable" in massgrave_src and "TryDoDeteriorate" in massgrave_src,
+          "rot and environment deterioration are both patched")
+    features_src = read(SRC + r"\core\TwaiKsFeatures.cs")
+    check('id = "%s"' % MASSGRAVE_FEATURE_ID in features_src and MASSGRAVE_REQUIRE in features_src,
+          "the mass grave switch is registered with Core SK as its requirement")
+    settings_src = read(SRC + r"\core\TwaiKsSettings.cs")
+    check('case "%s":' % MASSGRAVE_FEATURE_ID in settings_src
+          and 'ref massgrave, "%s"' % MASSGRAVE_FEATURE_ID in settings_src,
+          "the mass grave switch is stored in the mod settings")
+    hardcore_src = read(SRC + r"\nobility\HardcoreBaseResourcePatch.cs")
+    check("DropResourcesWithDialog" in hardcore_src
+          and "BeginCallResourcesToCaravan" in hardcore_src
+          and "ShouldRandomize" in hardcore_src
+          and "baseBeginCallResources" not in hardcore_src,
+          "the base choose-dialog worker is hooked for random drops")
+    thrall_src = read(SRC + r"\nobility\RoyalTitlePermitWorker_DropVampireThralls.cs")
+    check("GuestStatus.Slave" in thrall_src
+          and "PawnKindDefOf.SanguophageThrall" in thrall_src
+          and "XenotypeDefOf.Baseliner" in thrall_src
+          and "SkillDefOf.Shooting" in thrall_src and "SkillDefOf.Melee" in thrall_src
+          and "AddHediff" in thrall_src and "GetBrain" in thrall_src,
+          "the thrall worker makes human slaves with combat skills and the brain hediff")
+    rebellion_src = read(SRC + r"\nobility\ThrallRebellionPatch.cs")
+    thrall_util_src = read(SRC + r"\nobility\ThrallUtility.cs")
+    alerts_src = read(SRC + r"\nobility\ThrallAlertsPatch.cs")
+    check("CanParticipateInSlaveRebellion" in rebellion_src
+          and "ThrallUtility.IsThrall" in rebellion_src
+          and "HasHediff" in thrall_util_src,
+          "the slave rebellion system is blocked for hypnotised thralls")
+    check("Alert_SlavesUnsuppressed" in alerts_src
+          and "Alert_SlavesUnattended" in alerts_src
+          and "RemoveAll" in alerts_src,
+          "the slave escape alerts ignore hypnotised thralls")
+    hypnosis_src = read(SRC + r"\nobility\RoyalTitlePermitWorker_SanguophageHypnosis.cs")
+    check("GuestStatus.Slave" in hypnosis_src
+          and "AddHediff" in hypnosis_src and "GetBrain" in hypnosis_src
+          and "ThrallUtility.IsThrall" in hypnosis_src and "!pawn.Faction.Hidden" in hypnosis_src,
+          "the hypnosis worker makes any human of another faction a slave")
+    check("float range = RangeClamped" not in hypnosis_src
+          and "float range = Range;" in hypnosis_src
+          and "GenDraw.DrawRadiusRing" in hypnosis_src,
+          "the hypnosis worker uses its own range instead of the -1 weather cap")
+    check("Notify_MemberCaptured" in hypnosis_src
+          and "MessageCapturingWillAngerFaction" in hypnosis_src
+          and "AngersFaction" in hypnosis_src,
+          "neutral and allied factions are warned and angered like a capture")
+    comp_src = read(SRC + r"\nobility\HediffComp_CombatHypnosis.cs")
+    check("CompShouldRemove" in comp_src and "GetCaravan" in comp_src
+          and "SlaveFaction" in comp_src
+          and "TryGainMemory" in comp_src and "RemoveMemory" in comp_src,
+          "the combat hypnosis comp counts down and hands the pawn back")
+    check("TryAffectGoodwillWith" not in comp_src
+          and "ReturnToFaction" not in comp_src
+          and comp_src.count("ReleaseFromColony();") == 1,
+          "the hypnosis end never touches faction relations or a prisoner")
+    approval_src = read(SRC + r"\nobility\SanguophageApprovalComponent.cs")
+    check("GameComponent" in approval_src and "Scribe_Values.Look" in approval_src
+          and "Award" in approval_src and "Join" in approval_src
+          and "RankAt" in approval_src and "invited" in approval_src,
+          "the approval scale is a saved GameComponent with ranks and awarding")
+    approval_patch_src = read(SRC + r"\nobility\SanguophageApprovalPatches.cs")
+    check("AvailableForPawn" in approval_patch_src
+          and "FormBasicPermitInfo" in approval_patch_src
+          and "MainButtonVisiblePostfix" in approval_patch_src,
+          "the approval scale gates permits, annotates the card and adds the bottom-bar button")
+    check("NobilityFeature.Enabled" in approval_patch_src
+          and "ModsConfig.BiotechActive" in approval_patch_src,
+          "the approval patches obey the feature switch and Biotech")
+    check("OnPostTitleChanged" in approval_patch_src and "Acolyte" in approval_patch_src
+          and "SendInvitation" in approval_patch_src,
+          "the first Acolyte title sends the invitation letter")
+    butler_src = read(SRC + r"\nobility\ButlerCommentPatch.cs")
+    check("TwaiKsButlerComment" in butler_src and "Sanguophages" in butler_src
+          and "selectedPermit" in butler_src and '"DropComment"' in butler_src,
+          "the butler of Archduke Corvinus Nightblood replaces the caterer on his cards")
+    check("SetCategoryButton" in approval_patch_src,
+          "the Sanguophages tab is hidden in the category menu until the colony joins")
+    letter_src = read(SRC + r"\nobility\ChoiceLetter_SanguophageInvitation.cs")
+    check("ChoiceLetter" in letter_src and "Join()" in letter_src
+          and "ClearInvitation" in letter_src and "Option_Postpone" in letter_src,
+          "the invitation is a choice letter that can be postponed or refused")
+
+
+    print("\n[feature enabled]")
+    root = run_scenario(True)
+    for name in REMOVALS:
+        check(node_of(root, name) is None, "removed " + name)
+    for name in MERGED_REMOVALS:
+        check(node_of(root, name) is None, "merged away " + name)
+    for name, expected in (("ApparelBasicSetDrop", 5), ("ApparelAdvancedSetDrop", 5),
+                           ("ApparelEliteSetDrop", 2), ("SeedsAllSetDrop", 53)):
+        permit = node_of(root, name)
+        if permit is None:
+            check(False, name + " exists")
+            continue
+        check(len(set_entries(permit)) == expected,
+              "%s: %d selectable sets (want %d)" % (name, len(set_entries(permit)), expected))
+        check(permit.findtext("workerClass") == WORKER, name + " uses the feature worker")
+        check(extension_of(permit) is not None, name + " carries " + EXT_CLASS)
+    seeds = node_of(root, "SeedsAllSetDrop")
+    check(extension_of(seeds) is not None
+          and extension_of(seeds).findtext("containsOverride") == SEEDS_CONTAINS_KEY,
+          "seeds permit carries the %s override" % SEEDS_CONTAINS_KEY)
+
+    for name, (count, title, points, cooldown, honor, override) in WEAPON_PERMITS.items():
+        permit = node_of(root, name)
+        if permit is None:
+            check(False, name + " exists")
+            continue
+        check(permit.findtext("workerClass") == WORKER, name + " uses the feature worker")
+        check(permit.findtext("minTitle") == title, "%s: title %s" % (name, title))
+        check(permit.findtext("permitPointCost") == points,
+              "%s: costs %s permit points" % (name, points))
+        check(permit.findtext("cooldownDays") == cooldown,
+              "%s: %s days between drops" % (name, cooldown))
+        royal_aid = permit.find("royalAid")
+        check(royal_aid is not None and royal_aid.findtext("favorCost") == honor,
+              "%s: honor cost %s" % (name, honor))
+        ext = extension_of(permit)
+        check(ext is not None, name + " carries " + EXT_CLASS)
+        check(ext is not None and ext.findtext("containsOverride") == override,
+              "%s: card override is %s" % (name, override))
+        sets = set_entries(permit)
+        check(len(sets) == count, "%s: %d weapon options (want %d)" % (name, len(sets), count))
+        things, bad = [], []
+        for set_li in sets:
+            items = set_li.find("items")
+            entries = items.findall("li") if items is not None else []
+            if len(entries) != 1:
+                bad.append("a set is not a single weapon")
+                continue
+            item = entries[0]
+            things.append(item.findtext("thing"))
+            if item.findtext("quality") != "Good" or item.findtext("qualityType") != "Specific":
+                bad.append(str(item.findtext("thing")))
+            ammo = item.findtext("ammoCount")
+            if not ammo or int(ammo) <= 0:
+                bad.append(str(item.findtext("thing")) + " (no ammo)")
+        check(not bad, name + ": every option is one Good weapon with ammo"
+              + ("" if not bad else " (bad: %s)" % sorted(set(bad))[:5]))
+        check(len(things) == len(set(things)), name + ": no duplicate weapons")
+    check(node_of(root, "RangedPermitTitle") is not None,
+          "the Ranged category header is kept")
+
+    # The assembly centres every card in one column, so only the row separates
+    # them: two permits on one row would be drawn on top of each other and the
+    # lower one could not be clicked.
+    for category in ("Apparel", "Ranged", "Turrets", "Ammunition", "Colonists", "Animals", "Melee"):
+        rows = []
+        for permit_def in root.findall("RoyalTitlePermitDef"):
+            if extension_of(permit_def) is None:
+                continue
+            for li in permit_def.find("modExtensions").findall("li"):
+                if (li.get("Class") == "NobilityExpanded.PermitExtensionList"
+                        and li.findtext("category") == category):
+                    rows.append(li.findtext("row"))
+        check(len(rows) > 1 and len(rows) == len(set(rows)),
+              "%s permits use separate rows %s" % (category, sorted(rows)))
+
+    for name, (title, points, cooldown, honor, prerequisite, items) in BALANCED_ARMOR.items():
+        permit = node_of(root, name)
+        if permit is None:
+            check(False, name + " exists")
+            continue
+        check(permit.get("ParentName") == "DropResourcesUpdated",
+              name + ": drops with the base worker (no picker)")
+        check(permit.find("workerClass") is None, name + ": worker is not overridden")
+        check(permit.findtext("minTitle") == title, "%s: title %s" % (name, title))
+        check(permit.findtext("permitPointCost") == points,
+              "%s: costs %s permit points" % (name, points))
+        check(permit.findtext("cooldownDays") == cooldown,
+              "%s: %s days between drops" % (name, cooldown))
+        royal_aid = permit.find("royalAid")
+        check(royal_aid is not None and royal_aid.findtext("favorCost") == honor,
+              "%s: honor cost %s" % (name, honor))
+        check(permit.findtext("prerequisite") == prerequisite,
+              "%s: prerequisite %s" % (name, prerequisite or "none"))
+        ext = permit.find("modExtensions/li")
+        check(ext is not None and ext.get("Class") == "NobilityExpanded.PermitExtensionList"
+              and ext.findtext("category") == "Armor",
+              name + ": Armor category extension")
+        markers = [li for li in permit.find("modExtensions").findall("li")
+                   if (li.get("Class") or "").endswith("PermitCardItemsExtension")]
+        check(bool(markers), name + ": card text marker (shows the material)")
+        data = ext.find("itemData") if ext is not None else None
+        entries = data.findall("li") if data is not None else []
+        pairs = [(i.findtext("thing"), i.findtext("stuff")) for i in entries]
+        check(pairs == items, "%s: fixed pack %s" % (name, pairs))
+
+    # ---- Sanguophage privilege (the patch itself lives in the Biotech sub-folder)
+    permit = node_of(root, "SanguophageImplant")
+    check(permit is not None, "SanguophageImplant exists")
+    if permit is not None:
+        check(permit.get("ParentName") == "DropResourcesUpdated",
+              "SanguophageImplant: drop-permit parent")
+        check(permit.findtext("workerClass") == SANGUOPHAGE_WORKER,
+              "SanguophageImplant uses the sanguophage worker")
+        check(permit.findtext("minTitle") == "Acolyte",
+              "SanguophageImplant: title Acolyte, like conventional tools")
+        check(permit.find("permitPointCost") is None,
+              "SanguophageImplant: costs no permit points, like conventional tools")
+        check(permit.findtext("cooldownDays") == "17",
+              "SanguophageImplant: 17 days between uses, like conventional tools")
+        royal_aid = permit.find("royalAid")
+        check(royal_aid is not None and royal_aid.findtext("favorCost") == "2",
+              "SanguophageImplant: honor cost 2, like conventional tools")
+        check(permit.findtext("usableOnWorldMap") == "false",
+              "SanguophageImplant: map only (a world pawn cannot be targeted)")
+        pel = permit.find("modExtensions/li")
+        check(pel is not None and pel.findtext("category") == SANGUOPHAGE_CATEGORY
+              and pel.findtext("row") == "1" and pel.findtext("column") == "0",
+              "SanguophageImplant: Sanguophages category cell (0, 1)")
+        rank_req = extension_class_of(permit, RANK_REQUIREMENT_CLASS)
+        check(rank_req is not None and rank_req.findtext("minRank") == "TwaiKsSanguophageInitiate",
+              "SanguophageImplant: requires the initiate rank")
+        markers = [li for li in permit.find("modExtensions").findall("li")
+                   if (li.get("Class") or "").endswith("PermitCardItemsExtension")]
+        check(len(markers) == 1
+              and markers[0].findtext("containsOverride") == "HMCContainsSanguophage",
+              "SanguophageImplant: card override is HMCContainsSanguophage")
+
+
+    # ---- Sanguophage thralls (Biotech sub-folder): a pair of hypnotised slaves
+    permit = node_of(root, "VampireThrallsDrop")
+    check(permit is not None, "VampireThrallsDrop exists")
+    if permit is not None:
+        check(permit.get("ParentName") == "DropAnimals",
+              "VampireThrallsDrop: drop-pod parent (map only)")
+        check(permit.findtext("workerClass") == THRALL_WORKER,
+              "VampireThrallsDrop uses the thrall worker")
+        check(permit.findtext("minTitle") == "Praetor",
+              "VampireThrallsDrop: title Praetor, like ordinary colonists")
+        check(permit.findtext("permitPointCost") == "2",
+              "VampireThrallsDrop: costs 2 permit points, like ordinary colonists")
+        check(permit.findtext("cooldownDays") == "30",
+              "VampireThrallsDrop: 30 days between calls, like ordinary colonists")
+        royal_aid = permit.find("royalAid")
+        check(royal_aid is not None and royal_aid.findtext("favorCost") == "10",
+              "VampireThrallsDrop: honor cost 10, like ordinary colonists")
+        pel = extension_class_of(permit, "NobilityExpanded.PermitExtensionList")
+        check(pel is not None and pel.findtext("type") == "Permit"
+              and pel.findtext("category") == SANGUOPHAGE_CATEGORY
+              and pel.findtext("row") == "3" and pel.findtext("column") == "0",
+              "VampireThrallsDrop: Sanguophages cell (0, 3)")
+        rank_req = extension_class_of(permit, RANK_REQUIREMENT_CLASS)
+        check(rank_req is not None and rank_req.findtext("minRank") == "TwaiKsSanguophageFollower",
+              "VampireThrallsDrop: requires the follower rank")
+        thralls = extension_class_of(permit, THRALL_EXT_CLASS)
+        check(thralls is not None
+              and thralls.findtext("count") == "2"
+              and thralls.findtext("minCombatSkill") == "10"
+              and thralls.findtext("maxCombatSkill") == "20"
+              and thralls.findtext("hediff") == THRALL_HEDIFF,
+              "VampireThrallsDrop: two thralls, combat skills 10..20, hypnosis")
+        card = extension_class_of(permit, "TwaiKs.Nobility.PermitCardItemsExtension")
+        check(card is not None and card.findtext("containsOverride") == THRALL_CONTAINS_KEY,
+              "VampireThrallsDrop: card override is " + THRALL_CONTAINS_KEY)
+        check(extension_of(permit) is None,
+              "VampireThrallsDrop is a plain drop, not a picker")
+
+    hediff = node_of_tag(root, "HediffDef", THRALL_HEDIFF)
+    check(hediff is not None, THRALL_HEDIFF + " exists")
+    if hediff is not None:
+        check(hediff.findtext("isBad") == "true", THRALL_HEDIFF + ": is a bad hediff")
+        check(hediff.findtext("everCurableByItem") == "false",
+              THRALL_HEDIFF + ": cannot be cured by items")
+        check(hediff.findtext("keepOnBodyPartRestoration") == "true",
+              THRALL_HEDIFF + ": survives body part restoration")
+        work = hediff.find("stages/li/statFactors/WorkSpeedGlobal")
+        check(work is not None and work.text == "0.3",
+              THRALL_HEDIFF + ": WorkSpeedGlobal x0.3")
+        combat = (hediff.findall("stages/li/statFactors/ShootingAccuracyPawn")
+                  + hediff.findall("stages/li/statFactors/MeleeHitChance"))
+        check(not combat, THRALL_HEDIFF + ": combat stats are untouched")
+
+    # ---- Sanguophage combat hypnosis (Biotech sub-folder): one enemy -> thrall
+    permit = node_of(root, "SanguophageHypnosis")
+    check(permit is not None, "SanguophageHypnosis exists")
+    if permit is not None:
+        check(permit.get("ParentName") == "DropResourcesUpdated",
+              "SanguophageHypnosis: targeted parent")
+        check(permit.findtext("workerClass") == HYPNOSIS_WORKER,
+              "SanguophageHypnosis uses the hypnosis worker")
+        check(permit.findtext("minTitle") == "Knight",
+              "SanguophageHypnosis: title Knight, like drone strike")
+        check(permit.findtext("permitPointCost") == "1",
+              "SanguophageHypnosis: costs 1 permit point, like drone strike")
+        check(permit.findtext("cooldownDays") == "18",
+              "SanguophageHypnosis: 18 days between calls, like drone strike")
+        royal_aid = permit.find("royalAid")
+        check(royal_aid is not None and royal_aid.findtext("favorCost") == "3",
+              "SanguophageHypnosis: honor cost 3, like drone strike")
+        check(royal_aid is not None and royal_aid.findtext("targetingRange") == "64.9",
+              "SanguophageHypnosis: 64.9 tile range, like drone strike")
+        pel = extension_class_of(permit, "NobilityExpanded.PermitExtensionList")
+        check(pel is not None and pel.findtext("type") == "Permit"
+              and pel.findtext("category") == SANGUOPHAGE_CATEGORY
+              and pel.findtext("row") == "4" and pel.findtext("column") == "0",
+              "SanguophageHypnosis: Sanguophages cell (0, 4)")
+        rank_req = extension_class_of(permit, RANK_REQUIREMENT_CLASS)
+        check(rank_req is not None and rank_req.findtext("minRank") == "TwaiKsSanguophageOneOfUs",
+              "SanguophageHypnosis: requires the one-of-us rank")
+        ext = extension_class_of(permit, HYPNOSIS_EXT_CLASS)
+        check(ext is not None and ext.findtext("hediff") == HYPNOSIS_HEDIFF,
+              "SanguophageHypnosis: carries " + HYPNOSIS_HEDIFF)
+        card = extension_class_of(permit, "TwaiKs.Nobility.PermitCardItemsExtension")
+        check(card is not None and card.findtext("containsOverride") == HYPNOSIS_CONTAINS_KEY,
+              "SanguophageHypnosis: card override is " + HYPNOSIS_CONTAINS_KEY)
+        check(extension_of(permit) is None,
+              "SanguophageHypnosis is a targeted permit, not a picker")
+
+    hediff = node_of_tag(root, "HediffDef", HYPNOSIS_HEDIFF)
+    check(hediff is not None, HYPNOSIS_HEDIFF + " exists")
+    if hediff is not None:
+        check(hediff.findtext("isBad") == "true", HYPNOSIS_HEDIFF + ": is a bad hediff")
+        check(hediff.findtext("hediffClass") == "HediffWithComps",
+              HYPNOSIS_HEDIFF + ": uses the comp class")
+        check(hediff.findtext("initialSeverity") == "0.5",
+              HYPNOSIS_HEDIFF + ": starts in the hypnosis stage")
+        check(hediff.findtext("everCurableByItem") == "false",
+              HYPNOSIS_HEDIFF + ": cannot be cured by items")
+        comp = hediff.find("comps/li")
+        check(comp is not None
+              and comp.get("Class") == "TwaiKs.Nobility.HediffCompProperties_CombatHypnosis"
+              and comp.findtext("hypnosisDays") == "3"
+              and comp.findtext("crashHours") == "12"
+              and comp.findtext("thought") == HYPNOSIS_THOUGHT,
+              HYPNOSIS_HEDIFF + ": 3 days of hypnosis, 12 h crash, mood thought")
+        stages = hediff.findall("stages/li")
+        check(len(stages) == 2
+              and stages[0].findtext("painFactor") == "0.5"
+              and stages[1].findtext("minSeverity") == "1"
+              and stages[1].findtext("capMods/li/capacity") == "Consciousness"
+              and stages[1].findtext("capMods/li/setMax") == "0.01",
+              HYPNOSIS_HEDIFF + ": half pain, then unconsciousness")
+        work = hediff.findall("stages/li/statFactors/WorkSpeedGlobal")
+        check(not work, HYPNOSIS_HEDIFF + ": work speed is untouched")
+
+    thought = node_of_tag(root, "ThoughtDef", HYPNOSIS_THOUGHT)
+    check(thought is not None, HYPNOSIS_THOUGHT + " exists")
+    if thought is not None:
+        check(thought.findtext("thoughtClass") == "Thought_Memory",
+              HYPNOSIS_THOUGHT + ": is a memory thought")
+        check(thought.findtext("stages/li/baseMoodEffect") == "100",
+              HYPNOSIS_THOUGHT + ": +100 mood")
+
+    # ---- The sanguophages' approval scale (Biotech sub-folder)
+    categories = resolve(root, 'Defs/NobilityExpanded.RoyaltyPermitCategoryTableDef'
+                         '[defName="PermitCategoryTable"]/categories')
+    category_names = [li.text for li in categories.findall("li")] if categories is not None else []
+    check(SANGUOPHAGE_CATEGORY in category_names,
+          "the Sanguophages category is listed in PermitCategoryTable")
+    for def_name, min_points, order in SANGUOPHAGE_RANKS:
+        rank = node_of_tag(root, "TwaiKs.Nobility.SanguophageRankDef", def_name)
+        check(rank is not None, def_name + " exists")
+        if rank is not None:
+            check(rank.findtext("minPoints") == min_points and rank.findtext("order") == order,
+                  "%s: %s approval, order %s" % (def_name, min_points, order))
+
+    button = node_of_tag(root, "MainButtonDef", "TwaiKsSanguophageApproval")
+    check(button is not None, "the approval scale button exists")
+    if button is not None:
+        check(button.findtext("tabWindowClass") == SANGUOPHAGE_MAIN_TAB,
+              "the button opens the approval scale tab")
+        check(button.findtext("iconPath") == SANGUOPHAGE_BUTTON_ICON,
+              "the button uses the bloodfeeder icon")
+        check(button.findtext("minimized") == "true"
+              and button.findtext("validWithoutMap") == "true",
+              "the button is a compact icon available without a map")
+
+    # ---- The sanguophages' sacrifice (Ideology sub-folder)
+    for tag, def_name in (("RitualBehaviorDef", SANGUOPHAGE_RITUAL_BEHAVIOR),
+                          ("RitualOutcomeEffectDef", SANGUOPHAGE_RITUAL_OUTCOME),
+                          ("RitualPatternDef", SANGUOPHAGE_RITUAL_PATTERN),
+                          ("PreceptDef", SANGUOPHAGE_RITUAL_PRECEPT)):
+        check(node_of_tag(root, tag, def_name) is not None,
+              "%s %s exists" % (tag, def_name))
+    outcome = node_of_tag(root, "RitualOutcomeEffectDef", SANGUOPHAGE_RITUAL_OUTCOME)
+    if outcome is not None:
+        check(outcome.findtext("workerClass") == SANGUOPHAGE_RITUAL_WORKER,
+              "the sacrifice pays approval through our outcome worker")
+    behavior = node_of_tag(root, "RitualBehaviorDef", SANGUOPHAGE_RITUAL_BEHAVIOR)
+    if behavior is not None:
+        roles = {li.findtext("id") for li in behavior.findall("roles/li")}
+        check("prisoner" in roles,
+              "the sacrifice has the prisoner role (the cutter is inherited)")
+        stages = behavior.findall("stages/li")
+        check(len(stages) == 4,
+              "the sacrifice has four stages (%d)" % len(stages))
+        duties = {li.findtext("dutyDef") for li in behavior.findall("stages/li/roleBehaviors/li")}
+        check("Sacrifice" in duties,
+              "the sacrifice actually kills the prisoner (Sacrifice duty)")
+    pattern = node_of_tag(root, "RitualPatternDef", SANGUOPHAGE_RITUAL_PATTERN)
+    if pattern is not None:
+        check(pattern.findtext("ritualBehavior") == SANGUOPHAGE_RITUAL_BEHAVIOR
+              and pattern.findtext("ritualOutcomeEffect") == SANGUOPHAGE_RITUAL_OUTCOME,
+              "the ritual pattern points at our behaviour and outcome")
+    precept = node_of_tag(root, "PreceptDef", SANGUOPHAGE_RITUAL_PRECEPT)
+    if precept is not None:
+        check(precept.findtext("ritualPatternBase") == SANGUOPHAGE_RITUAL_PATTERN,
+              "the precept uses the sacrifice pattern")
+        check(precept.findtext("selectionWeight") == "0",
+              "the precept is never generated on its own, only added by us")
+
+    # ---- The village raid (Core patch)
+    village_faction = node_of_tag(root, "FactionDef", VILLAGE_FACTION)
+    check(village_faction is not None, "the one-off village faction exists")
+    if village_faction is not None:
+        check(village_faction.findtext("requiredCountAtGameStart") == "0"
+              and village_faction.findtext("settlementGenerationWeight") == "0",
+              "the village faction is never generated with the world")
+    village_site = node_of_tag(root, "SitePartDef", VILLAGE_SITE)
+    check(village_site is not None, "the village site part exists")
+    if village_site is not None:
+        check(village_site.findtext("minThreatPoints") == "40",
+              "the village is small enough for two or three villagers")
+    village_gen = node_of_tag(root, "GenStepDef", VILLAGE_SITE)
+    check(village_gen is not None, "the village map generation step exists")
+    if village_gen is not None:
+        check(village_gen.findtext("linkWithSite") == VILLAGE_SITE
+              and village_gen.find("genStep") is not None,
+              "the village step is linked to its site part")
+        size = village_gen.findtext("genStep/size")
+        check(size is not None and int(size) >= 12,
+              "the village rect is big enough for SymbolResolver_Settlement (%s)" % size)
+
+    # Every Sanguophages card is centred by the assembly, so the rows must differ.
+    approval_rows = []
+    for permit_def in root.findall("RoyalTitlePermitDef"):
+        pel = extension_class_of(permit_def, "NobilityExpanded.PermitExtensionList")
+        if (pel is not None and pel.findtext("category") == SANGUOPHAGE_CATEGORY
+                and pel.findtext("type") == "Permit"):
+            approval_rows.append(pel.findtext("row"))
+    check(sorted(approval_rows) == ["1", "2", "3", "4"],
+          "Sanguophages permits use rows 1..4 (%s)" % sorted(approval_rows))
+
+    # The dark plate above the cards, like ColonistsPermitTitle.
+    header = node_of(root, "SanguophagesPermitTitle")
+    check(header is not None, "the Sanguophages category plate exists")
+    if header is not None:
+        plate = extension_class_of(header, "NobilityExpanded.PermitExtensionList")
+        check(plate is not None and plate.findtext("type") == "Title"
+              and plate.findtext("category") == SANGUOPHAGE_CATEGORY
+              and plate.findtext("row") == "0",
+              "the Sanguophages plate is a Title on row 0")
+
+    # The base mod's hemogen packs move into the tab and ask for the initiate
+    # rank; their own requirements stay untouched.
+    hemogen = node_of(root, "VampiresFoodDrop")
+    check(hemogen is not None, "VampiresFoodDrop exists")
+    if hemogen is not None:
+        cell = extension_class_of(hemogen, "NobilityExpanded.PermitExtensionList")
+        check(cell is not None and cell.findtext("category") == SANGUOPHAGE_CATEGORY
+              and cell.findtext("row") == "2",
+              "hemogen packs sit in the Sanguophages tab, row 2")
+        check(hemogen.findtext("minTitle") == "Acolyte"
+              and hemogen.findtext("permitPointCost") == "1"
+              and hemogen.findtext("cooldownDays") == "10"
+              and hemogen.find("royalAid") is not None
+              and hemogen.find("royalAid").findtext("favorCost") == "6",
+              "hemogen packs keep the base mod's requirements")
+        rank_req = extension_class_of(hemogen, RANK_REQUIREMENT_CLASS)
+        check(rank_req is not None
+              and rank_req.findtext("minRank") == "TwaiKsSanguophageInitiate",
+              "hemogen packs require the initiate rank")
+
+    # Every Colonists card is centred by the assembly, so the rows must differ.
+    colonist_rows = []
+    for permit_def in root.findall("RoyalTitlePermitDef"):
+        pel = extension_class_of(permit_def, "NobilityExpanded.PermitExtensionList")
+        if (pel is not None and pel.findtext("category") == "Colonists"
+                and pel.findtext("type") == "Permit"):
+            colonist_rows.append(pel.findtext("row"))
+    check(len(colonist_rows) == len(set(colonist_rows)),
+          "Colonists permits use separate rows %s" % sorted(colonist_rows))
+
+
+    # This category keeps the base two-column grid (our picking permits are not
+    # here, nothing is centred), so a reused cell would overlap just as badly.
+    cells = []
+    for permit_def in root.findall("RoyalTitlePermitDef"):
+        extensions = permit_def.find("modExtensions")
+        if extensions is None:
+            continue
+        for li in extensions.findall("li"):
+            if (li.get("Class") == "NobilityExpanded.PermitExtensionList"
+                    and li.findtext("category") == "Armor"):
+                cells.append((li.findtext("row"), li.findtext("column")))
+    check(len(cells) == len(set(cells)),
+          "Armor permits use separate grid cells (%d cards)" % len(cells))
+
+    armor_rows = {
+        "BalancedArmorDrop": "6", "BalancedArmorDropPlus": "6",
+        "AccessoriesPermitSmallTitle": "7",
+        "SoldierAccessoriesAltDrop": "8", "SoldierAccessoriesDrop": "8",
+        "ShieldBeltDrop": "9",
+        "ShieldHeavyBeltDrop": "10",
+        "ShieldRangedBeltDrop": "11", "ShieldQRBeltDrop": "11",
+    }
+    for name, row in armor_rows.items():
+        permit = node_of(root, name)
+        ext = permit.find("modExtensions/li") if permit is not None else None
+        got = ext.findtext("row") if ext is not None else None
+        check(got == row, "%s sits on row %s (got %s)" % (name, row, got))
+
+    for name, spec in MERGED.items():
+        category, row, parent, title, points, cooldown, honor, count, override, prerequisite = spec
+        permit = node_of(root, name)
+        if permit is None:
+            check(False, name + " exists")
+            continue
+        check(permit.get("ParentName") == parent, "%s: parent %s" % (name, parent))
+        check(permit.findtext("workerClass") == WORKER, name + " uses the feature worker")
+        check(permit.findtext("minTitle") == title, "%s: title %s" % (name, title))
+        check(permit.findtext("permitPointCost") == points,
+              "%s: costs %s permit points" % (name, points))
+        check(permit.findtext("cooldownDays") == cooldown,
+              "%s: %s days between drops" % (name, cooldown))
+        royal_aid = permit.find("royalAid")
+        check(royal_aid is not None and royal_aid.findtext("favorCost") == honor,
+              "%s: honor cost %s" % (name, honor))
+        check(permit.findtext("prerequisite") == prerequisite,
+              "%s: prerequisite %s" % (name, prerequisite or "none"))
+        pel = permit.find("modExtensions/li")
+        check(pel is not None and pel.findtext("category") == category
+              and pel.findtext("row") == row,
+              "%s: %s category, row %s" % (name, category, row))
+        ext = extension_of(permit)
+        if override:
+            check(ext is not None and ext.findtext("containsOverride") == override,
+                  "%s: card override is %s" % (name, override))
+        else:
+            check(ext is not None and ext.findtext("containsOverride") is None
+                  and ext.findtext("listOptions") == "true",
+                  name + ": card lists the options one per line")
+        sets = set_entries(permit)
+        check(len(sets) == count, "%s: %d options (want %d)" % (name, len(sets), count))
+        bad, seen = [], []
+        for set_li in sets:
+            pawn = set_li.find("pawn")
+            items_node = set_li.find("items")
+            if pawn is not None:
+                key = "%s:%s" % (pawn.findtext("pawn"), pawn.findtext("genderInfo") or "")
+            elif items_node is not None:
+                entries = items_node.findall("li")
+                if len(entries) != 1:
+                    bad.append("a set is not a single item")
+                    continue
+                key = entries[0].findtext("thing")
+            else:
+                bad.append("option has neither pawn nor items")
+                continue
+            if not key:
+                bad.append("option without a def")
+            elif key in seen:
+                bad.append("duplicate " + str(key))
+            seen.append(key)
+        check(not bad, name + ": every option is one item or one pawn"
+              + ("" if not bad else " (bad: %s)" % bad[:4]))
+
+    turret_bad = []
+    for name in ("TurretsMedievalSetDrop", "TurretsStandardSetDrop", "TurretsArtillerySetDrop",
+                 "TurretsAutoSetDrop", "TurretsAdvancedSetDrop"):
+        for li in set_entries(node_of(root, name)):
+            item = li.find("items/li")
+            if (item is None or item.findtext("isTurret") != "true"
+                    or int(item.findtext("ammoCount") or 0) <= 0):
+                turret_bad.append(name)
+    check(not turret_bad, "turret options are minified turrets with ammo")
+
+    header = node_of(root, "TurretsPermitTitle")
+    header_pel = header.find("modExtensions/li") if header is not None else None
+    check(header is not None and header_pel is not None
+          and header_pel.findtext("type") == "Title"
+          and header_pel.findtext("category") == "Turrets"
+          and header_pel.findtext("row") == "0",
+          "Turrets keeps its title plate at the top")
+    found_ammo = {}
+    for name in ("TurretsMedievalSetDrop", "TurretsStandardSetDrop", "TurretsArtillerySetDrop",
+                 "TurretsAutoSetDrop", "TurretsAdvancedSetDrop"):
+        for li in set_entries(node_of(root, name)):
+            item = li.find("items/li")
+            if item is not None:
+                found_ammo[item.findtext("thing")] = item.findtext("ammoCount")
+    for thing, ammo in TURRET_AMMO.items():
+        check(found_ammo.get(thing) == ammo,
+              "%s comes with %s rounds (got %s)" % (thing, ammo, found_ammo.get(thing)))
+
+    civilian = {li.findtext("items/li/thing") for li in set_entries(node_of(root, "AmmoCivilianSetDrop"))}
+    military = {li.findtext("items/li/thing") for li in set_entries(node_of(root, "AmmoMilitarySetDrop"))}
+    british = {"Ammo_303British_FMJ", "Ammo_303British_AP", "Ammo_303British_HP"}
+    check(british <= civilian, ".303 British moved into civilian calibers")
+    check(not (british & military), ".303 British no longer in military calibers")
+
+    regular_permit = node_of(root, "AnimalsRegularSetDrop")
+    check(regular_permit is not None and regular_permit.findtext("label") == "basic animals",
+          "animals permit is called basic animals")
+    regular_desc = regular_permit.findtext("description") if regular_permit is not None else ""
+    check("farm" not in regular_desc and "basic animal" in regular_desc,
+          "basic animals description says basic, not farm")
+
+    for name, (column, row, title, points, cooldown, honor, count, override) in RESOURCE_MERGES.items():
+        permit = node_of(root, name)
+        if permit is None:
+            check(False, name + " exists")
+            continue
+        check(permit.get("ParentName") == "DropOutfitTitle",
+              name + ": feature worker/parent")
+        check(permit.findtext("workerClass") == WORKER, name + " uses the feature worker")
+        check(permit.findtext("minTitle") == title, "%s: title %s" % (name, title))
+        check(permit.findtext("permitPointCost") == points,
+              "%s: costs %s permit points" % (name, points))
+        check(permit.findtext("cooldownDays") == cooldown,
+              "%s: %s days between drops" % (name, cooldown))
+        royal_aid = permit.find("royalAid")
+        check(royal_aid is not None and royal_aid.findtext("favorCost") == honor,
+              "%s: honor cost %s" % (name, honor))
+        pel = permit.find("modExtensions/li")
+        check(pel is not None and pel.findtext("category") == "Resources"
+              and pel.findtext("column") == column and pel.findtext("row") == row,
+              "%s: Resources cell (%s, %s)" % (name, column, row))
+        ext = extension_of(permit)
+        check(ext is not None and ext.findtext("containsOverride") == override,
+              "%s: card override is %s" % (name, override))
+        sets = set_entries(permit)
+        check(len(sets) == count, "%s: %d options (want %d)" % (name, len(sets), count))
+        check(all(li.find("items") is not None for li in sets),
+              name + ": every option carries items")
+
+    for def_name, changes in COUNT_CHANGES.items():
+        permit = node_of(root, def_name)
+        data = permit.find("modExtensions/li/itemData") if permit is not None else None
+        found = {}
+        if data is not None:
+            for entry in data.findall("li"):
+                found[entry.findtext("thing")] = entry.findtext("count")
+        for thing, count in changes.items():
+            check(found.get(thing) == count,
+                  "%s: %s x%s (got %s)" % (def_name, thing, count, found.get(thing)))
+
+    regular = {li.findtext("pawn/pawn"): li.findtext("pawn/count")
+               for li in set_entries(node_of(root, "AnimalsRegularSetDrop"))}
+    check(regular.get("Megasloth") == "1", "regular animals: one megasloth")
+    check(regular.get("Megabadger") == "1", "regular animals: one megabadger")
+    check("SmilodonPop" not in regular, "regular animals: no sabretooth tiger")
+    check("Cow" in regular and "Chicken" in regular and "Bear_Grizzly" in regular,
+          "regular animals: milk, egg and war beasts included")
+    elite = {li.findtext("pawn/pawn"): li.findtext("pawn/count")
+             for li in set_entries(node_of(root, "AnimalsEliteSetDrop"))}
+    check(elite.get("SmilodonPop") == "2", "elite animals: a pair of sabretooth tigers")
+    check("Thrumbo" in elite and "Terramorph" in elite, "elite animals: mythical and exotic")
+    highmate = sorted(li.findtext("pawn/genderInfo")
+                      for li in set_entries(node_of(root, "ColonistHighmateSetDrop")))
+    check(highmate == ["Female", "Male"], "highmate options: female and male")
+    colonist_keys = {li.findtext("key") for li in set_entries(node_of(root, "ColonistsSetDrop"))}
+    check(None not in colonist_keys and len(colonist_keys) == 12,
+          "colonist options carry keyed names (%d)" % len(colonist_keys))
+
+    print("\n[vfe empire]")
+    vfe_root = run_scenario(True, with_vfe=True)
+    for name, title in (("BalancedArmorDrop", "Margrave"),
+                        ("BalancedArmorDropPlus", "Consul")):
+        permit = node_of(vfe_root, name)
+        check(permit is not None and permit.findtext("minTitle") == title,
+              "%s: title %s with VFE Empire" % (name, title))
+
+    picker_patches = "".join(read(p) for p in feature_files
+                             if os.path.basename(p) != "20_BalancedArmor.xml")
+    check("<itemData>" not in picker_patches,
+          "picker permits carry no itemData (the base mod would draw it twice)")
+    all_defs = "".join(read(p) for p in feature_files)
+    check("Contains:" not in all_defs, "descriptions do not repeat the card's Contains block")
+
+    print("\n[feature disabled]")
+    off_root = run_scenario(False)
+    check(all(node_of(off_root, name) is not None for name in REMOVALS),
+          "switched off: base permits are untouched")
+    check(all(node_of(off_root, name) is not None for name in MERGED_REMOVALS),
+          "switched off: merged base permits are untouched")
+    check(all(node_of(off_root, name) is None
+              for name in ["ApparelBasicSetDrop", "ApparelAdvancedSetDrop",
+                           "ApparelEliteSetDrop", "SeedsAllSetDrop"]
+              + list(WEAPON_PERMITS) + list(BALANCED_ARMOR)
+              + [name for name in MERGED if name != "PetAnimalDrop"]  # exists in the base mod
+              + list(RESOURCE_MERGES)
+              + ["SanguophageImplant", "VampireThrallsDrop", "SanguophageHypnosis"]),
+          "switched off: none of the TwaiKs permits are added")
+    check(node_of_tag(off_root, "HediffDef", THRALL_HEDIFF) is None,
+          "switched off: the thrall hypnosis is not added")
+    check(node_of_tag(off_root, "HediffDef", HYPNOSIS_HEDIFF) is None,
+          "switched off: the combat hypnosis is not added")
+    check(node_of_tag(off_root, "ThoughtDef", HYPNOSIS_THOUGHT) is None,
+          "switched off: the combat hypnosis thought is not added")
+    check(node_of_tag(off_root, "TwaiKs.Nobility.SanguophageRankDef",
+                      "TwaiKsSanguophageInitiate") is None,
+          "switched off: no approval ranks are added")
+    check(node_of_tag(off_root, "MainButtonDef", "TwaiKsSanguophageApproval") is None,
+          "switched off: no approval scale button is added")
+    check(node_of_tag(off_root, "PreceptDef", SANGUOPHAGE_RITUAL_PRECEPT) is None,
+          "switched off: no sacrifice ritual is added")
+    check(node_of_tag(off_root, "SitePartDef", VILLAGE_SITE) is None
+          and node_of_tag(off_root, "FactionDef", VILLAGE_FACTION) is None,
+          "switched off: no village is added")
+    off_categories = resolve(off_root, 'Defs/NobilityExpanded.RoyaltyPermitCategoryTableDef'
+                              '[defName="PermitCategoryTable"]/categories')
+    off_names = [li.text for li in off_categories.findall("li")] if off_categories is not None else []
+    check(SANGUOPHAGE_CATEGORY not in off_names,
+          "switched off: the category table is untouched")
+
+    print("\n[night grass (odyssey)]")
+    nightgrass_file = os.path.join(MOD, NIGHTGRASS_FOLDER.replace("/", "\\"),
+                                   "Patches", NIGHTGRASS_PATCH)
+    check(os.path.isfile(nightgrass_file), "night grass patch exists")
+    if os.path.isfile(ODYSSEY_PLANTS):
+        original = nightgrass_document()
+        plant = node_of_tag(original, "ThingDef", NIGHTGRASS_PLANT)
+        check(plant is not None, "Plant_Nightgrass is present in the installed Odyssey")
+        plant_node = plant.find("plant") if plant is not None else None
+        check(plant_node is not None and plant_node.find("harvestedThingDef") is None,
+              "the DLC plant has no harvest fields (cutting it drops nothing)")
+        on_plant = node_of_tag(run_nightgrass_scenario(True), "ThingDef",
+                               NIGHTGRASS_PLANT).find("plant")
+        check(on_plant.findtext("harvestedThingDef") == NIGHTGRASS_THING,
+              "enabled: cutting night grass yields " + NIGHTGRASS_THING)
+        check(on_plant.findtext("harvestYield") == NIGHTGRASS_YIELD,
+              "enabled: %s per plant, same as ordinary grass" % NIGHTGRASS_YIELD)
+        check(on_plant.findtext("harvestTag") == "Standard",
+              "enabled: harvest tag Standard, like ordinary grass")
+        check(on_plant.findtext("harvestMinGrowth") == NIGHTGRASS_MIN_GROWTH,
+              "enabled: harvest from %s growth, like ordinary grass" % NIGHTGRASS_MIN_GROWTH)
+        check(on_plant.findtext("harvestWork") == "40" and on_plant.findtext("growDays") == "5.0",
+              "the DLC growth and harvest work stay untouched")
+        off_plant = node_of_tag(run_nightgrass_scenario(False), "ThingDef",
+                                NIGHTGRASS_PLANT).find("plant")
+        check(off_plant.find("harvestedThingDef") is None,
+              "switched off: night grass keeps the DLC values")
+    else:
+        print("  skip the Odyssey plant checks: " + ODYSSEY_PLANTS + " not found")
+
+    print("\n[willowgill (odyssey + wood you please)]")
+    willowgill_file = os.path.join(MOD, WILLOWGILL_FOLDER.replace("/", "\\"),
+                                   "Patches", WILLOWGILL_PATCH)
+    check(os.path.isfile(willowgill_file), "willowgill patch exists")
+    if os.path.isfile(ODYSSEY_PLANTS):
+        original = willowgill_document()
+        plant = node_of_tag(original, "ThingDef", WILLOWGILL_PLANT)
+        check(plant is not None, "Plant_Willowgill is present in the installed Odyssey")
+        plant_node = plant.find("plant") if plant is not None else None
+        check(plant_node is not None and plant_node.find("harvestedThingDef") is None,
+              "the DLC mushroom has no harvest fields (cutting it drops nothing)")
+        willow = willow_tree_fields()
+        on_plant = node_of_tag(run_willowgill_scenario(True), "ThingDef",
+                               WILLOWGILL_PLANT).find("plant")
+        check(on_plant.findtext("harvestedThingDef") == (willow["harvestedThingDef"] or WILLOWGILL_THING),
+              "enabled: chopping willowgill yields " + WILLOWGILL_THING)
+        check(on_plant.findtext("harvestYield") == (willow["harvestYield"] or "20"),
+              "enabled: %s logs, exactly what a plain willow tree gives"
+              % on_plant.findtext("harvestYield"))
+        check(on_plant.findtext("harvestTag") == (willow["harvestTag"] or "Wood"),
+              "enabled: tag %s, so the chop-wood order designates it (IsTree)"
+              % on_plant.findtext("harvestTag"))
+        check(on_plant.findtext("harvestMinGrowth") == (willow["harvestMinGrowth"] or "0.4"),
+              "enabled: grown from %s, same as the tree"
+              % on_plant.findtext("harvestMinGrowth"))
+        check(on_plant.findtext("harvestFailable") == (willow["harvestFailable"] or "false"),
+              "enabled: harvest cannot fail, same as the tree")
+        off_plant = node_of_tag(run_willowgill_scenario(False), "ThingDef",
+                                WILLOWGILL_PLANT).find("plant")
+        check(off_plant.find("harvestedThingDef") is None
+              and off_plant.find("harvestTag") is None,
+              "switched off: willowgill keeps the DLC values")
+    else:
+        print("  skip the Odyssey mushroom checks: " + ODYSSEY_PLANTS + " not found")
+
+    print("\n[riven boards (wood you please)]")
+    riven_file = os.path.join(MOD, RIVEN_FOLDER.replace("/", "\\"), "Patches", RIVEN_PATCH)
+    check(os.path.isfile(riven_file), "riven board patch exists")
+    sources = plywood_source_recipes()
+    check(len(sources) == len(PLYWOOD_CLONES), "both plywood-from-planks recipes are in the mod")
+    on_root = run_riven_scenario(True)
+    off_root = run_riven_scenario(False)
+    for source, def_name in PLYWOOD_CLONES.items():
+        recipe = node_of_tag(on_root, "RecipeDef", def_name)
+        check(recipe is not None, def_name + " exists when enabled")
+        if recipe is None:
+            continue
+        source_values = sources.get(source, {})
+        check(recipe.findtext("workAmount") == (source_values.get("workAmount") or "500"),
+              "%s: %s work, the same as %s" % (def_name, recipe.findtext("workAmount"), source))
+        check(recipe.findtext("ingredients/li/count") == (source_values.get("count") or "15"),
+              "%s: %s riven boards per batch" % (def_name, recipe.findtext("ingredients/li/count")))
+        check(recipe.findtext("ingredients/li/filter/thingDefs/li") == RIVEN_THING,
+              def_name + ": only riven boards go in")
+        output = recipe.findtext("products/%s" % PLYWOOD_THING)
+        check(output == (source_values.get("output") or "15")
+              and output == recipe.findtext("ingredients/li/count"),
+              "%s: %s plywood out, one board for one sheet" % (def_name, output))
+        check(recipe.find("recipeUsers") is None,
+              def_name + ": no recipeUsers, the workbench recipe list is patched instead")
+        users = plywood_users(source)
+        check(bool(users), "%s: the export still lists the workbench of %s" % (def_name, source))
+        for workbench in users:
+            listed = recipe_list(on_root, workbench)
+            check(def_name in listed, "%s: listed on %s" % (def_name, workbench))
+            check(def_name not in recipe_list(off_root, workbench),
+                  "%s: %s untouched when switched off" % (def_name, workbench))
+        check(node_of_tag(off_root, "RecipeDef", def_name) is None,
+              def_name + " is gone when switched off")
+
+    print("\n[no base mod]")
+    check(feature_files and all("\\Features\\" in p for p in feature_files),
+          "every feature patch lives in a LoadFolders-gated feature folder")
+    print("  the feature DLL sits in the same gated folder, so with the base mod absent")
+    print("  neither the XML nor the assembly is loaded")
+
+    print("\n[translations]")
+    for lang in ("English", "Russian"):
+        keys = keyed_keys(MOD + r"\Languages\%s\Keyed\TwaiKs.xml" % lang)
+        check({"TwaiKs_Settings_Header", "TwaiKs_Feature_Nobility_Label",
+               "TwaiKs_Feature_Nightgrass_Label", "TwaiKs_Feature_Nightgrass_Desc",
+               "TwaiKs_Feature_MassGrave_Label", "TwaiKs_Feature_MassGrave_Desc",
+               "TwaiKs_Feature_Willowgill_Label", "TwaiKs_Feature_Willowgill_Desc",
+               "TwaiKs_Feature_RivenPlywood_Label", "TwaiKs_Feature_RivenPlywood_Desc",
+               "TwaiKs_SaveWarning", "TwaiKs_RestartHint",
+               "TwaiKs_Settings_Hardcore", "TwaiKs_Settings_Hardcore_Desc",
+               "TwaiKs_Settings_Mercy", "TwaiKs_Settings_Mercy_Desc"} <= keys,
+              lang + ": core settings strings")
+        feature_keys = keyed_keys(MOD + r"\Features\NobilityExpanded\Languages\%s\Keyed\Rebalanced.xml" % lang)
+        check(SEEDS_CONTAINS_KEY in feature_keys, lang + ": " + SEEDS_CONTAINS_KEY)
+        card_keys = {spec[5] for spec in WEAPON_PERMITS.values()}
+        comment_keys = {"DropComment_" + name for name in WEAPON_PERMITS}
+        comment_keys |= {"DropComment_" + name for name in BALANCED_ARMOR}
+        check(card_keys <= feature_keys, lang + ": weapon card overrides")
+        check(comment_keys <= feature_keys, lang + ": weapon and armor courtier comments")
+        check({"HMCPickSet", "HMCPickAmmo"} <= feature_keys, lang + ": picker strings")
+        check({"HMCContainsSanguophage", "TwaiKsSanguophageMessage"} <= feature_keys,
+              lang + ": sanguophage card override and message")
+        check(THRALL_CONTAINS_KEY in feature_keys, lang + ": " + THRALL_CONTAINS_KEY)
+        check({HYPNOSIS_CONTAINS_KEY, "TwaiKsHypnosisMessage", "TwaiKsHypnosisCrash",
+               "TwaiKsHypnosisInvalidTarget"} <= feature_keys,
+              lang + ": hypnosis card override and messages")
+        check({"PermitCategory_Sanguophages", "TwaiKsSanguophageJoined",
+               "TwaiKsButlerComment", "DropComment_VampiresFoodDrop",
+               "TwaiKsSanguophageRankUp", "TwaiKsSanguophageRankRequirement",
+               "TwaiKsSanguophageApprovalTitle", "TwaiKsSanguophageApprovalNotJoined",
+               "TwaiKsSanguophageApprovalRank",
+               "TwaiKsSanguophageApprovalNoRank", "TwaiKsSanguophageApprovalPoints",
+               "TwaiKsSanguophageApprovalNext", "TwaiKsSanguophageApprovalMaxRank",
+               "TwaiKsSanguophageApprovalRanks", "TwaiKsSanguophageApprovalRankCurrent",
+               "TwaiKsSanguophageInvitationLabel", "TwaiKsSanguophageInvitationTitle",
+               "TwaiKsSanguophageInvitationText", "TwaiKsSanguophageInvitationAccept",
+               "TwaiKsSanguophageInvitationRefuse", "TwaiKsSanguophageApprovalNoPawn"}
+              <= feature_keys, lang + ": approval scale and invitation strings")
+        check({"TwaiKsSanguophageRitualAdded", "TwaiKsSanguophageRitualNotAdded",
+               "TwaiKsSanguophageRitualSelectTarget", "TwaiKsSanguophageAltarAdded",
+               "TwaiKsSanguophageAltarNotAdded",
+               "TwaiKsSanguophageSacrificeOutcome",
+               "TwaiKsVillageRaidAlreadyRunning", "TwaiKsVillageRaidQuestName",
+               "TwaiKsVillageRaidQuestDesc",
+               "TwaiKsVillageRaidSpawnedLabel", "TwaiKsVillageRaidSpawnedText",
+               "TwaiKsVillageRaidDoneLabel", "TwaiKsVillageRaidDoneText",
+               "TwaiKsVillageRaidNoSpot"} <= feature_keys,
+              lang + ": sacrifice and village raid strings")
+
+        merged_overrides = {spec[8] for spec in MERGED.values() if spec[8]}
+        merged_overrides |= {spec[7] for spec in RESOURCE_MERGES.values()}
+        merged_comments = {"DropComment_" + name for name in list(MERGED) + list(RESOURCE_MERGES)}
+        merged_comments.discard("DropComment_PetAnimalDrop")  # the base mod already has it
+        check(merged_overrides <= feature_keys, lang + ": merged card overrides")
+        rebalanced = read(MOD + r"\Features\NobilityExpanded\Languages\%s\Keyed\Rebalanced.xml" % lang)
+        for key, bullets_wanted in (("HMCAmmoCivilianContains", 5), ("HMCAmmoMilitaryContains", 16),
+                                    ("HMCAmmoExplosiveContains", 13), ("HMCAmmoAdvancedContains", 6)):
+            found = re.search(r"<%s>(.*?)</%s>" % (key, key), rebalanced, re.S)
+            value = found.group(1) if found else ""
+            bullets = [line for line in value.splitlines() if line.strip()]
+            check(len(bullets) == bullets_wanted,
+                  "%s: %s lists %d calibers on their own lines (got %d)"
+                  % (lang, key, bullets_wanted, len(bullets)))
+        check("HMCMeleeBasicContains" not in rebalanced and "HMCMeleeAdvancedContains" not in rebalanced,
+              lang + ": no melee override, the card lists the weapons itself")
+        check(merged_comments <= feature_keys, lang + ": merged courtier comments")
+        set_keys = set()
+        for name in list(MERGED) + ["ApparelBasicSetDrop", "ApparelAdvancedSetDrop",
+                                    "ApparelEliteSetDrop"]:
+            permit = node_of(root, name)
+            if permit is None:
+                continue
+            for set_li in set_entries(permit):
+                key = set_li.findtext("key")
+                if key:
+                    set_keys.add(key)
+        missing = sorted(key for key in set_keys if ("HMCSet_%s_Label" % key) not in feature_keys)
+        check(not missing, lang + ": every set name present" + ("" if not missing else " (missing %s)" % missing))
+
+    hediff_ru = (MOD + r"\Features\NobilityExpanded\Biotech\Languages\Russian"
+                 r"\DefInjected\HediffDef\TwaiKs.xml")
+    check(os.path.isfile(hediff_ru),
+          "the Russian thrall hediff translation lives in the Biotech-gated folder")
+    if os.path.isfile(hediff_ru):
+        check(THRALL_HEDIFF + ".label" in keyed_keys(hediff_ru),
+              "Russian label for " + THRALL_HEDIFF)
+        check(HYPNOSIS_HEDIFF + ".label" in keyed_keys(hediff_ru)
+              and HYPNOSIS_HEDIFF + ".stages.1.label" in keyed_keys(hediff_ru),
+              "Russian labels for " + HYPNOSIS_HEDIFF + " and its crash stage")
+    thought_ru = (MOD + r"\Features\NobilityExpanded\Biotech\Languages\Russian"
+                  r"\DefInjected\ThoughtDef\TwaiKs.xml")
+    check(os.path.isfile(thought_ru),
+          "the Russian mood thought translation lives in the Biotech-gated folder")
+    if os.path.isfile(thought_ru):
+        check(HYPNOSIS_THOUGHT + ".stages.0.label" in keyed_keys(thought_ru),
+              "Russian stage label for " + HYPNOSIS_THOUGHT)
+    rank_ru = (MOD + r"\Features\NobilityExpanded\Biotech\Languages\Russian"
+               r"\DefInjected\SanguophageRankDef\TwaiKs.xml")
+    check(os.path.isfile(rank_ru),
+          "the Russian rank translations live in the Biotech-gated folder")
+    if os.path.isfile(rank_ru):
+        rank_keys = keyed_keys(rank_ru)
+        for def_name, _, _ in SANGUOPHAGE_RANKS:
+            check(def_name + ".label" in rank_keys and def_name + ".description" in rank_keys,
+                  "Russian rank text for " + def_name)
+    button_ru = (MOD + r"\Features\NobilityExpanded\Biotech\Languages\Russian"
+                 r"\DefInjected\MainButtonDef\TwaiKs.xml")
+    check(os.path.isfile(button_ru),
+          "the Russian bottom-bar button translation lives in the Biotech-gated folder")
+    if os.path.isfile(button_ru):
+        check("TwaiKsSanguophageApproval.label" in keyed_keys(button_ru)
+              and "TwaiKsSanguophageApproval.description" in keyed_keys(button_ru),
+              "Russian label and tooltip for the approval scale button")
+
+    ritual_ru = (MOD + r"\Features\NobilityExpanded\Ideology\Languages\Russian\DefInjected")
+    for tag, def_name, wanted in (
+            ("RitualBehaviorDef", SANGUOPHAGE_RITUAL_BEHAVIOR, ("label", "letterTitle")),
+            ("RitualOutcomeEffectDef", SANGUOPHAGE_RITUAL_OUTCOME, ("description",)),
+            ("RitualPatternDef", SANGUOPHAGE_RITUAL_PATTERN,
+             ("shortDescOverride", "descOverride")),
+            ("PreceptDef", SANGUOPHAGE_RITUAL_PRECEPT, ("label", "description"))):
+        path = ritual_ru + "\\" + tag + r"\TwaiKs.xml"
+        check(os.path.isfile(path),
+              "Russian text of %s lives in the Ideology-gated folder" % tag)
+        if os.path.isfile(path):
+            keys = keyed_keys(path)
+            check(all("%s.%s" % (def_name, field) in keys for field in wanted),
+                  "Russian %s text for %s" % (tag, def_name))
+    village_ru = MOD + r"\Features\NobilityExpanded\Languages\Russian\DefInjected"
+    for tag, def_name in (("FactionDef", VILLAGE_FACTION), ("SitePartDef", VILLAGE_SITE)):
+        path = village_ru + "\\" + tag + r"\TwaiKs.xml"
+        check(os.path.isfile(path), "Russian text of %s lives in the feature folder" % tag)
+        if os.path.isfile(path):
+            keys = keyed_keys(path)
+            check("%s.label" % def_name in keys and "%s.description" % def_name in keys,
+                  "Russian %s text for %s" % (tag, def_name))
+
+    riven_ru = (MOD + r"\Features\RivenPlywood\Languages\Russian\DefInjected"
+                r"\RecipeDef\TwaiKs.xml")
+    check(os.path.isfile(riven_ru),
+          "the Russian riven board text lives in the Wood You Please-gated folder")
+    if os.path.isfile(riven_ru):
+        keys = keyed_keys(riven_ru)
+        check(all("%s.%s" % (def_name, field) in keys
+                  for def_name in PLYWOOD_CLONES.values()
+                  for field in ("label", "description", "jobString")),
+              "Russian label, description and job string for both riven board recipes")
+
+    print("\nFAILURES:", len(failures))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+

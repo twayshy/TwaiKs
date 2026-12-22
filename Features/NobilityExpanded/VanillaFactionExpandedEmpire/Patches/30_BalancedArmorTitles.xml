@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- VFE Empire raises ultra armor titles; keep balanced armor in line -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="BalancedArmorDrop"]/minTitle</xpath>
+                <value>
+                    <minTitle>Margrave</minTitle>
+                </value>
+            </li>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="BalancedArmorDropPlus"]/minTitle</xpath>
+                <value>
+                    <minTitle>Consul</minTitle>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

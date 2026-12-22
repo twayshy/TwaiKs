@@ -1,0 +1,195 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+    <!-- Set picker dialog -->
+    <HMCPickSet>Choose what is to be delivered:</HMCPickSet>
+    <HMCPickAmmo>{0} rounds of ammo</HMCPickAmmo>
+    <HMCNothingChosen>Nothing chosen.</HMCNothingChosen>
+    <HMCSeedsContainsAll>all seed types</HMCSeedsContainsAll>
+
+    <!-- Weapon permits: one line instead of a hundred options on the card -->
+    <HMCWeaponsEntertainmentContains>a bow, crossbow or pistol of your choice, good quality, ammo included</HMCWeaponsEntertainmentContains>
+    <HMCWeaponsHuntingContains>an SMG, shotgun or Lee-Enfield rifle of your choice, good quality, ammo included</HMCWeaponsHuntingContains>
+    <HMCWeaponsWarContains>a rifle, sniper rifle, machine gun or grenade launcher of your choice, good quality, ammo included</HMCWeaponsWarContains>
+    <HMCWeaponsFuturisticContains>a blaster, laser rifle, plasmer or charge rifle of your choice, good quality, ammo included</HMCWeaponsFuturisticContains>
+
+    <!-- Set names -->
+    <HMCSet_Smith_Label>smith outfit</HMCSet_Smith_Label>
+    <HMCSet_Smith_Desc>Work gloves, welding helmet, smith apron, basic shirt and a backpack.</HMCSet_Smith_Desc>
+    <HMCSet_Farmer_Label>farmer outfit</HMCSet_Farmer_Label>
+    <HMCSet_Farmer_Desc>Tactical gloves, jeans, apron, basic shirt and a backpack.</HMCSet_Farmer_Desc>
+    <HMCSet_Simple_Label>simple outfit</HMCSet_Simple_Label>
+    <HMCSet_Simple_Desc>Simple cap, pants, shoes, basic shirt, backpack and work gloves.</HMCSet_Simple_Desc>
+    <HMCSet_Slave_Label>slave outfit</HMCSet_Slave_Label>
+    <HMCSet_Slave_Desc>Bonnet, body strap, shoes, backpack and a collar.</HMCSet_Slave_Desc>
+    <HMCSet_Baby_Label>baby clothes</HMCSet_Baby_Label>
+    <HMCSet_Baby_Desc>Kid shirt, kid pants, kid helmet and a kid backpack.</HMCSet_Baby_Desc>
+    <HMCSet_Chef_Label>chef outfit</HMCSet_Chef_Label>
+    <HMCSet_Chef_Desc>Chef jacket, gloves, improved chef hat and a cook apron.</HMCSet_Chef_Desc>
+    <HMCSet_Medic_Label>medic outfit</HMCSet_Medic_Label>
+    <HMCSet_Medic_Desc>Doctor brocade, pincer gloves, surgeon hat and a medical apron.</HMCSet_Medic_Desc>
+    <HMCSet_Miner_Label>miner outfit</HMCSet_Miner_Label>
+    <HMCSet_Miner_Desc>Work gloves, work trousers, mining helmet, mining vest and a backpack.</HMCSet_Miner_Desc>
+    <HMCSet_Constructor_Label>constructor outfit</HMCSet_Constructor_Label>
+    <HMCSet_Constructor_Desc>Tactical gloves, work trousers, apron, basic shirt and a backpack.</HMCSet_Constructor_Desc>
+    <HMCSet_Hazmat_Label>hazmat outfit</HMCSet_Hazmat_Label>
+    <HMCSet_Hazmat_Desc>Hazard helmet and vest for work in radioactive environments.</HMCSet_Hazmat_Desc>
+    <HMCSet_Royal_Label>royal outfit</HMCSet_Royal_Label>
+    <HMCSet_Royal_Desc>Ruffle shirt, royal vest, corset, royal robe and a crown.</HMCSet_Royal_Desc>
+    <HMCSet_Psychic_Label>psychic outfit</HMCSet_Psychic_Label>
+    <HMCSet_Psychic_Desc>Psyfocus helmet, shirt, vest and robe.</HMCSet_Psychic_Desc>
+
+    <!-- Courtier comments -->
+    <DropComment_ApparelBasicSetDrop>Plain working clothes. Do not expect velvet for this price, but it will keep hands and back safe.</DropComment_ApparelBasicSetDrop>
+    <DropComment_ApparelAdvancedSetDrop>Clothes for those who actually work. Tell us what you command and we will pick something.</DropComment_ApparelAdvancedSetDrop>
+    <DropComment_ApparelEliteSetDrop>For your high station. Fabrics worthy of a court and quality you will not be ashamed of.</DropComment_ApparelEliteSetDrop>
+    <DropComment_RangedEntertainmentDrop>Something to hunt rabbits with, or to show off at the range. Pick whatever suits your mood.</DropComment_RangedEntertainmentDrop>
+    <DropComment_RangedHuntingDrop>For hunting and for keeping your own hide whole. A practical choice, as requested.</DropComment_RangedHuntingDrop>
+    <DropComment_RangedWarDrop>Weapons for a real war. There are no toys in this crate.</DropComment_RangedWarDrop>
+    <DropComment_RangedFuturisticDrop>Things that hum and glow. Do try not to melt your own feet.</DropComment_RangedFuturisticDrop>
+    <DropComment_BalancedArmorDrop>A certain eccentric count, twai, insisted that his soldiers should be able to do fine work in full plate instead of handing the job to the serfs like any sensible noble. Here it is: armour that does not get in the way of the hands.</DropComment_BalancedArmorDrop>
+    <DropComment_BalancedArmorDropPlus>The same odd notion, only the count found better alloys for it. His soldiers now grumble that the plate is too light to feel heroic.</DropComment_BalancedArmorDropPlus>
+    <!-- The base mod ships no English name for the Colonists tab -->
+    <PermitCategory_Colonists>Colonists</PermitCategory_Colonists>
+
+    <!-- Merged permit groups: one card line instead of long item lists -->
+    <HMCTurretsMedievalContains>a ballista or a catapult of your choice, ammo included</HMCTurretsMedievalContains>
+    <HMCTurretsStandardContains>a machine gun or anti-tank system of your choice, ammo included</HMCTurretsStandardContains>
+    <HMCTurretsArtilleryContains>a mortar or an artillery piece of your choice, ammo included</HMCTurretsArtilleryContains>
+    <HMCTurretsAutoContains>an automatic turret of your choice, ammo included</HMCTurretsAutoContains>
+    <HMCTurretsAdvancedContains>a heavy missile system or a high-tech turret of your choice, ammo included</HMCTurretsAdvancedContains>
+    <HMCAmmoCivilianContains>9x19mm Parabellum
+.45 ACP
+7.62x25mm TT
+12 gauge
+.303 British</HMCAmmoCivilianContains>
+    <HMCAmmoMilitaryContains>5.56x45mm NATO
+5x50mm caseless
+5.45x39mm
+9x39mm
+4.73x33mm caseless
+7.62x39mm
+7.62x51mm NATO
+7.62x54mmR
+12.7x55mm
+.50 BMG
+14.5x114mm
+.338 LM
+.408 CT
+.700 NE
+20x102mm
+30x173mm</HMCAmmoMilitaryContains>
+    <HMCAmmoExplosiveContains>30x29mm grenades
+40x46mm grenades
+25x40mm grenades
+RPG-7 rockets
+SPG-9 rockets
+130mm rockets
+30x64mm fuel
+80x256mm fuel
+110x384mm fuel
+81mm mortar shells
+90mm shells
+120mm shells
+155mm shells</HMCAmmoExplosiveContains>
+    <HMCAmmoAdvancedContains>6x24mm charged
+gauss
+blaster
+plasma
+charged laser
+rail ray</HMCAmmoAdvancedContains>
+    <HMCColonistsRegularContains>a colonist of any speciality except a highmate</HMCColonistsRegularContains>
+    <HMCColonistHighmateContains>a highmate, male or female</HMCColonistHighmateContains>
+    <HMCAnimalsPetsContains>any pet from the list</HMCAnimalsPetsContains>
+    <HMCAnimalsRegularContains>any farm animal from the list</HMCAnimalsRegularContains>
+    <HMCAnimalsEliteContains>any exotic or mythical beast from the list</HMCAnimalsEliteContains>
+    <HMCResourcesMedicineFoodContains>any food or medicine from the list</HMCResourcesMedicineFoodContains>
+    <HMCResourcesConstructionContains>any wood or building block from the list</HMCResourcesConstructionContains>
+    <HMCResourcesTextilesContains>any cloth, wool or leather from the list</HMCResourcesTextilesContains>
+    <HMCResourcesProductionContains>any chemical or component from the list</HMCResourcesProductionContains>
+
+    <!-- Colonist options -->
+    <HMCSet_ColonistShooting_Label>gunner</HMCSet_ColonistShooting_Label>
+    <HMCSet_ColonistMelee_Label>swordsman</HMCSet_ColonistMelee_Label>
+    <HMCSet_ColonistConstruction_Label>builder</HMCSet_ColonistConstruction_Label>
+    <HMCSet_ColonistMining_Label>miner</HMCSet_ColonistMining_Label>
+    <HMCSet_ColonistCooking_Label>chef</HMCSet_ColonistCooking_Label>
+    <HMCSet_ColonistPlants_Label>farmer</HMCSet_ColonistPlants_Label>
+    <HMCSet_ColonistAnimals_Label>rancher</HMCSet_ColonistAnimals_Label>
+    <HMCSet_ColonistCrafting_Label>crafter</HMCSet_ColonistCrafting_Label>
+    <HMCSet_ColonistMedicine_Label>medic</HMCSet_ColonistMedicine_Label>
+    <HMCSet_ColonistSocial_Label>diplomat</HMCSet_ColonistSocial_Label>
+    <HMCSet_ColonistIntellectual_Label>scientist</HMCSet_ColonistIntellectual_Label>
+    <HMCSet_ColonistArtistic_Label>artist</HMCSet_ColonistArtistic_Label>
+    <HMCSet_HighmateFemale_Label>highmate (female)</HMCSet_HighmateFemale_Label>
+    <HMCSet_HighmateMale_Label>highmate (male)</HMCSet_HighmateMale_Label>
+    <!-- Courtier comments for merged groups -->
+    <DropComment_SeedsAllSetDrop>Seeds, your grace? A whole garden in one crate. Do try not to plant them upside down.</DropComment_SeedsAllSetDrop>
+    <DropComment_TurretsMedievalSetDrop>A ballista or a catapult? Are you putting on a theatre production?</DropComment_TurretsMedievalSetDrop>
+    <DropComment_TurretsStandardSetDrop>Reliable and boring, just like a proper defence line.</DropComment_TurretsStandardSetDrop>
+    <DropComment_TurretsArtillerySetDrop>Artillery. The answer to any argument, delivered from a safe distance.</DropComment_TurretsArtillerySetDrop>
+    <DropComment_TurretsAutoSetDrop>Iron that shoots without asking questions. Splendid.</DropComment_TurretsAutoSetDrop>
+    <DropComment_TurretsAdvancedSetDrop>Missiles and light. The future has arrived, and it is loud.</DropComment_TurretsAdvancedSetDrop>
+    <DropComment_AmmoCivilianSetDrop>Pistol and shotgun rounds. Small things, but they end arguments too.</DropComment_AmmoCivilianSetDrop>
+    <DropComment_AmmoMilitarySetDrop>Cartridges for real rifles. No, we will not tell you which crate is which.</DropComment_AmmoMilitarySetDrop>
+    <DropComment_AmmoExplosiveSetDrop>Things that go boom. Please read the labels, your grace.</DropComment_AmmoExplosiveSetDrop>
+    <DropComment_AmmoAdvancedSetDrop>Charged and energy rounds. They glow, and they are picky about their owner.</DropComment_AmmoAdvancedSetDrop>
+    <DropComment_ColonistsSetDrop>A specialist for your colony. They ask for a bed, not a throne.</DropComment_ColonistsSetDrop>
+    <DropComment_ColonistHighmateSetDrop>A highmate. Charming, aromatic and utterly capable of stealing your court's attention.</DropComment_ColonistHighmateSetDrop>
+    <DropComment_AnimalsRegularSetDrop>Farm animals. They work, they feed you and they do not complain.</DropComment_AnimalsRegularSetDrop>
+    <DropComment_AnimalsEliteSetDrop>Exotic and mythical beasts. Do keep them away from the furniture.</DropComment_AnimalsEliteSetDrop>
+    <DropComment_ResourcesMedicineFoodDrop>Food and medicine in one crate. A curious combination, but a practical one.</DropComment_ResourcesMedicineFoodDrop>
+    <DropComment_ResourcesConstructionDrop>Wood and blocks. Not glamorous, but nothing gets built without them.</DropComment_ResourcesConstructionDrop>
+    <DropComment_ResourcesTextilesDrop>Cloth, wool and leather. Choose what your tailors will ruin today.</DropComment_ResourcesTextilesDrop>
+    <DropComment_ResourcesProductionDrop>Chemicals and components. The unglamorous heart of any industry.</DropComment_ResourcesProductionDrop>
+    <DropComment_MeleeBasicSetDrop>A blade of honest steel. Pick a shape and get to work.</DropComment_MeleeBasicSetDrop>
+    <DropComment_MeleeAdvancedSetDrop>Better steel, better edge. Your old blade will be jealous.</DropComment_MeleeAdvancedSetDrop>
+    <HMCContainsSanguophage>a sanguophage xenogerm for one pawn</HMCContainsSanguophage>
+    <TwaiKsSanguophageMessage>The Empire has taken its price: {PAWN_nameDef} is now a sanguophage and will spend the next days in a xenogermination coma.</TwaiKsSanguophageMessage>
+    <TwaiKsSanguophageNoBiotech>Sanguophages do not exist without Biotech.</TwaiKsSanguophageNoBiotech>
+    <DropComment_SanguophageImplant>The physician left a vial of his Grace's old blood in my pantry, and I have been dusting around it for a week. Take it. Do try not to set the carpet on fire - ash is a misery to sweep out of wool.</DropComment_SanguophageImplant>
+    <TwaiKsThrallsContains>two hypnotised thralls (slaves): combat skills 10+, work at a third of the speed, cannot rebel</TwaiKsThrallsContains>
+    <DropComment_VampireThrallsDrop>Two more servants, collared and in the livery that is to say, none. They will fight for you, they will not steal the silver, and they will not polish anything quickly. I have lowered my expectations accordingly.</DropComment_VampireThrallsDrop>
+    <TwaiKsHypnosisContains>one human of another faction under combat hypnosis for three days: pain x50%, +100 mood, cannot rebel</TwaiKsHypnosisContains>
+    <TwaiKsHypnosisMessage>{NOBLE_nameDef} puts {PAWN_nameDef} under combat hypnosis: for three days the pawn fights for the colony.</TwaiKsHypnosisMessage>
+    <TwaiKsHypnosisCrash>{PAWN_nameDef} collapses as the hypnosis fades - unconscious for twelve hours. Long enough to take a prisoner.</TwaiKsHypnosisCrash>
+    <TwaiKsHypnosisInvalidTarget>Only a human of another faction can be chosen - not a slave, a prisoner, a pawn of a hidden faction or someone who is already hypnotised.</TwaiKsHypnosisInvalidTarget>
+    <DropComment_SanguophageHypnosis>His Grace never raises his voice, and neither do I. One quiet word in the right ear, and for three days your enemy will hold the door for you. Afterwards he will remember his own name and none of his manners - I would not invite him back.</DropComment_SanguophageHypnosis>
+    <DropComment_VampiresFoodDrop>Ten packs from the household stores, and not one of them paid for. His Grace calls it a donation; I call it a cellar I would rather not open again. Mind where you spill them.</DropComment_VampiresFoodDrop>
+    <TwaiKsButlerComment>A note from the butler of Archduke Corvinus Nightblood:</TwaiKsButlerComment>
+    <PermitCategory_Sanguophages>Sanguophages</PermitCategory_Sanguophages>
+    <TwaiKsSanguophageJoined>The colony has been brought into the sanguophages' circle.</TwaiKsSanguophageJoined>
+    <TwaiKsSanguophageInvitationLabel>An invitation</TwaiKsSanguophageInvitationLabel>
+    <TwaiKsSanguophageInvitationTitle>The sanguophages' invitation</TwaiKsSanguophageInvitationTitle>
+    <TwaiKsSanguophageInvitationText>A letter arrives without a seal. Someone inside the Empire - someone who does not sleep and does not eat - has noticed your name. The sanguophages offer the colony a place in their circle: their approval opens privileges the throne will never grant. Accept, and the Sanguophages tab will appear among your permits.</TwaiKsSanguophageInvitationText>
+    <TwaiKsSanguophageInvitationAccept>Accept</TwaiKsSanguophageInvitationAccept>
+    <TwaiKsSanguophageInvitationRefuse>Refuse</TwaiKsSanguophageInvitationRefuse>
+    <TwaiKsSanguophageApprovalNoPawn>No colonist is selected for the invitation.</TwaiKsSanguophageApprovalNoPawn>
+    <TwaiKsSanguophageApprovalNotJoined>This colony has not been brought into the sanguophages' circle yet.</TwaiKsSanguophageApprovalNotJoined>
+    <TwaiKsSanguophageRitualAdded>The sanguophages' sacrifice has been added to the colony's ideoligion.</TwaiKsSanguophageRitualAdded>
+    <TwaiKsSanguophageRitualNotAdded>The sacrifice is already in the ideoligion, or there is no ideoligion to add it to (Ideology is required).</TwaiKsSanguophageRitualNotAdded>
+    <TwaiKsSanguophageRitualSelectTarget>Select an altar or a ritual spot first, then run this again.</TwaiKsSanguophageRitualSelectTarget>
+    <TwaiKsSanguophageAltarAdded>The ideoligion now has an altar. Build it, then the sacrifice can be started.</TwaiKsSanguophageAltarAdded>
+    <TwaiKsSanguophageAltarNotAdded>The ideoligion already has an altar, or there is no ideoligion.</TwaiKsSanguophageAltarNotAdded>
+    <TwaiKsSanguophageSacrificeOutcome>The butler wipes the blade, glances at the altar and writes in the ledger: +{0} approval from the circle.</TwaiKsSanguophageSacrificeOutcome>
+    <TwaiKsVillageRaidAlreadyRunning>The circle already has a village for you.</TwaiKsVillageRaidAlreadyRunning>
+    <TwaiKsVillageRaidQuestName>The sanguophages' village</TwaiKsVillageRaidQuestName>
+    <TwaiKsVillageRaidQuestDesc>The butler of Archduke Corvinus Nightblood sends his regards, and a deed. A village of tribals a little way off answers to nobody: no banner, no master, no witnesses worth the name. The circle wants the place empty by morning. Go, break a few heads, and do not burn anything carrying the estate's crest - his Grace counts such favours personally, in approval rather than in coin.</TwaiKsVillageRaidQuestDesc>
+    <TwaiKsVillageRaidSpawnedLabel>The village is marked</TwaiKsVillageRaidSpawnedLabel>
+    <TwaiKsVillageRaidSpawnedText>{0}: a handful of tribals armed with knives and clubs. Kill them, knock them down or make them run - the circle only needs the place empty.</TwaiKsVillageRaidSpawnedText>
+    <TwaiKsVillageRaidDoneLabel>The village is gone</TwaiKsVillageRaidDoneLabel>
+    <TwaiKsVillageRaidDoneText>The butler sees the smoke from the window and marks it down without a word. The circle's approval: +{0}.</TwaiKsVillageRaidDoneText>
+    <TwaiKsVillageRaidNoSpot>There is no free tile near the colony for a village.</TwaiKsVillageRaidNoSpot>
+    <TwaiKsSanguophageRankUp>The sanguophages have raised the colony to {0}.</TwaiKsSanguophageRankUp>
+    <TwaiKsSanguophageRankRequirement>Requires sanguophage approval: {0}</TwaiKsSanguophageRankRequirement>
+    <TwaiKsSanguophageApprovalTitle>The sanguophages' approval</TwaiKsSanguophageApprovalTitle>
+    <TwaiKsSanguophageApprovalRank>Your rank: {0}</TwaiKsSanguophageApprovalRank>
+    <TwaiKsSanguophageApprovalNoRank>uninitiated</TwaiKsSanguophageApprovalNoRank>
+    <TwaiKsSanguophageApprovalPoints>Approval: {0}</TwaiKsSanguophageApprovalPoints>
+    <TwaiKsSanguophageApprovalNext>{0} more approval until {1}</TwaiKsSanguophageApprovalNext>
+    <TwaiKsSanguophageApprovalMaxRank>You stand as high as a mortal can.</TwaiKsSanguophageApprovalMaxRank>
+    <TwaiKsSanguophageApprovalRanks>Ranks</TwaiKsSanguophageApprovalRanks>
+    <TwaiKsSanguophageApprovalRankCurrent>current</TwaiKsSanguophageApprovalRankCurrent>
+
+
+</LanguageData>

@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Extra seeds from Ideology -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>Defs/RoyalTitlePermitDef[defName="SeedsAllSetDrop"]/modExtensions/li[@Class="TwaiKs.Nobility.ApparelSetExtension"]/sets</xpath>
+                <value>
+                    <li>
+                        <items>
+                            <li>
+                                <thing>Seed_Nutrifungus</thing>
+                                <count>75</count>
+                            </li>
+                        </items>
+                    </li>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>
