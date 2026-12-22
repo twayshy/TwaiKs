@@ -2147,19 +2147,19 @@ ABOUT = """<?xml version="1.0" encoding="utf-8"?>
     <supportedVersions>
         <li>1.7</li>
     </supportedVersions>
-    <description>Twai's tweaks, kept under one roof.
+    <description>TwaiKs: набор патчей для HSK с уклоном в HMC Nobility Expanded.
 
-Every feature can be switched on or off in Options - Mod options - TwaiKs. A feature that needs another mod stays unavailable and does nothing until that mod is active, so TwaiKs can sit in a mod list that does not have it.
+Ребаланс привилегий: ресурсные выдачи увеличены (редкие металлы больше не проигрывают стали), в драгоценные металлы добавлен кремний x200. Патроны, турели, оружие, часть ресурсов, семена, животные и одежда выдаются одним пакетом с выбором награды, колонисты - одной кнопкой (отдельно только ангелы/highmate). Турели требуют более высокого титула. Новый сет брони, новый сет одежды в планах. Требует HMC Nobility Expanded и Royalty.
 
-Nobility Expanded: replaces the twelve apparel permits with three grouped ones (basic, advanced, elite), the twenty random ranged weapon permits with four permits that let you pick the exact weapon, folds the ten seed permits into one, adds a picker and puts a balanced armor pair (plus its upgraded version) into the Armor sets. With Biotech it also adds a sanguophage privilege that turns one pawn into a sanguophage, a thrall privilege that drops a pair of hypnotised slave fighters: strong in combat, slow at work, unable to rebel, and a combat-hypnosis privilege that turns one enemy into a thrall for three days before he goes back to his own faction. Requires HMC Nobility Expanded and Royalty.
+С Biotech: тайное общество вампиров внутри империи - шкала одобрения сангвофагов с отдельной вкладкой и кнопкой в нижней панели, жертвенный ритуал (Ideology), квест одинокой деревни и три привилегии: обращение в сангвофага, пара порабощённых бойцов и боевой гипноз на три дня.
 
-Night grass: the grass-like fungus of the Glowforest (Odyssey) can be cut for hay, exactly like ordinary grass - 3 hay per fully grown plant. Requires Odyssey.
+Vile's Wood You Please: ивожабра (Willowgill) при срубке даёт ивовую древесину, а колотые доски превращаются в фанеру 1 к 1 на древообрабатывающих станках.
 
-Mass graves: bodies dropped into a mass grave keep their rot progress frozen and the apparel they wear no longer deteriorates. Requires Core SK / Hardcore SK.
+Без посторонних аддонов: братские могилы Core SK снова не дают трупам гнить и одежде портиться; ночная трава Odyssey даёт сено.
 
-Willowgill: the Glowforest mushroom (Odyssey) can be cut for willow logs, exactly as many as a plain willow tree gives. Requires Odyssey and Vile's Wood You Please, which defines the willow log.
+Все функции отключаются в Настройки - Настройки модов - TwaiKs; там же Hardcore mode и Lord have mercy (Господи помилуй) для случайных наград. Включать мод в середине игры безопасно, выключать функции, добавляющие дефы, - только на новом сейве.
 
-Riven boards: a 1:1 plywood recipe, the same work and the same counts as the mod's plywood-from-planks recipe, on every workbench that has it. In that mod riven boards are what vanilla calls wood logs and plywood is what vanilla calls planks. Requires Vile's Wood You Please.
+TwaiKs is a set of patches for HMC Nobility Expanded and Vile's Wood You Please: grouped picker-based permits with revised numbers, harder-to-get turrets, a new armor set, a sanguophage secret society with an approval scale, a sacrifice ritual, a village quest and three privileges, plus willowgill wood and a 1:1 plywood recipe. Two standalone fixes need no extra mods: mass graves keep bodies from rotting, night grass can be cut for hay. Every feature has its own switch in Options - Mod options - TwaiKs.
 
 https://github.com/twayshy/TwaiKs
 
