@@ -1,6 +1,3 @@
-# Keep the working copy and the GitHub ZIP consistent on every platform.
-* text=auto eol=crlf
-*.dll binary
-*.png binary
-*.py text eol=lf
-*.ps1 text eol=crlf
+# Store every file exactly as it is: no line-ending conversion, so the repository,
+# the release ZIP and the installed mod hold identical bytes.
+* -text
