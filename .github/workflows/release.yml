@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pack TwaiKs.zip
+        run: |
+          mkdir -p TwaiKs
+          cp -r About Assemblies Features Languages LoadFolders.xml README.md LICENSE TwaiKs/
+          zip -r TwaiKs.zip TwaiKs
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: TwaiKs.zip
+          name: TwaiKs ${{ github.ref_name }}
+          body: |
+            Скачать `TwaiKs.zip`, распаковать в папку `Mods` игры — внутри уже папка `TwaiKs`.
+            Подробности и требования — в README.

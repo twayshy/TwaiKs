@@ -72,12 +72,20 @@ QoL и увеличения разнообразия при игре с Nobility
 
 ## Установка
 
-1. На странице репозитория нажать **Code → Download ZIP**.
-2. Распаковать архив: внутри лежит одна папка вида `TwaiKs-main`.
-3. Переименовать её в `TwaiKs` и положить в папку `Mods` игры
-   (`…\steamapps\common\RimWorld\Mods`).
-4. Включить в списке модов: после HSK, HMC Nobility Expanded и Vile's Wood You
+1. Открыть **Releases** и скачать `TwaiKs.zip` — в архиве уже лежит папка `TwaiKs`.
+2. Распаковать архив в папку `Mods` игры (`…\steamapps\common\RimWorld\Mods`):
+   должно получиться `Mods\TwaiKs\About\About.xml`.
+3. Включить в списке модов: после HSK, HMC Nobility Expanded и Vile's Wood You
    Please. Harmony обязателен.
+
+Если качать через **Code → Download ZIP**, папка внутри будет `TwaiKs-main`.
+Переименовывать её не нужно: RimWorld узнаёт мод по `About.xml` и `packageId`, а
+не по имени папки (проверено по коду `ModLister`: он просто перебирает папки
+первого уровня в `Mods`). Переименование нужно только чтобы не путать две копии —
+и не забывай удалять старую, иначе игра увидит два мода с одним `packageId`.
+
+Класть мод нужно именно `Mods\TwaiKs\...`, а не глубже (`Mods\что-то\TwaiKs\...`):
+вложенные папки RimWorld не сканирует.
 
 ## Требования
 

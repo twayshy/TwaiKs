@@ -10,5 +10,8 @@ obj/
 __pycache__/
 *.pyc
 
+# Local build artefacts
+dist/
+
 # Local logs
 *.log
