@@ -85,6 +85,16 @@ namespace TwaiKs
                 // started may leave a bill that points at a recipe that is gone.
                 breaksSave = true,
             },
+            new TwaiKsFeature
+            {
+                id = "ceairburst",
+                labelKey = "TwaiKs_Feature_CEAirburst_Label",
+                descKey = "TwaiKs_Feature_CEAirburst_Desc",
+                requires = new[] { "CETeam.CombatExtended" },
+                // One field of an existing projectile def is filled in when it is
+                // missing; nothing is added or removed, so switching it off is safe.
+                breaksSave = false,
+            },
         };
 
         public static TwaiKsFeature ById(string id)

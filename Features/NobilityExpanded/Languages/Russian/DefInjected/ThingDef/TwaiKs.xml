@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <TwaiKsAutodoc.label>капсула автодока</TwaiKsAutodoc.label>
+    <TwaiKsAutodoc.description>Имперский полевой автодок: одноразовая капсула, которая за три часа залечивает раны и убирает болезни, даже серьёзные. Потерянную конечность или разрушенный орган она не восстанавливает. Отправьте поселенца внутрь через контекстное меню капсулы; она выпустит его излеченным и отключится через двенадцать часов после сброса.</TwaiKsAutodoc.description>
+
+    <TwaiKsImperialCyberShuttle.label>имперский медицинский челнок</TwaiKsImperialCyberShuttle.label>
+    <TwaiKsImperialCyberShuttle.description>Имперский челнок кибернетической клиники. Отправьте на него одного поселенца через контекстное меню: клиника вылечит его от всех болезней, включая хронические, установит обещанный кибернетический протез, а челнок вернёт его домой.</TwaiKsImperialCyberShuttle.description>
+
+</LanguageData>

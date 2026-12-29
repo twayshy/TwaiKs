@@ -21,5 +21,63 @@
     <TwaiKs_Feature_Willowgill_Desc>Срезка виллоугилла — гриба Светолесья (Odyssey) — даёт ивовые брёвна: ровно столько же, сколько даёт обычная ива. Требует Odyssey и Vile's Wood You Please.</TwaiKs_Feature_Willowgill_Desc>
     <TwaiKs_Feature_RivenPlywood_Label>Колотые доски: фанера 1 к 1</TwaiKs_Feature_RivenPlywood_Label>
     <TwaiKs_Feature_RivenPlywood_Desc>Добавляет рецепт, превращающий колотые доски в фанеру один к одному, на каждом верстаке, где есть рецепт мода «фанера из досок»: та же работа и те же количества — 15 к 15 вручную и 30 к 30 на пилораме. Требует Vile's Wood You Please.</TwaiKs_Feature_RivenPlywood_Desc>
+    <TwaiKs_Feature_CEAirburst_Label>Combat Extended: авиабурст бьёт по земле</TwaiKs_Feature_CEAirburst_Label>
+    <TwaiKs_Feature_CEAirburst_Desc>Снаряды с воздушным подрывом — 155-мм гаубичный и 81/120-мм миномётные — срабатывали высоко над целью, и осколки уходили поверх всего, что под точкой подрыва: центр оставался безопасным. Теперь они взрываются чуть выше головы (2.5 клетки) с конусом осколков вниз: земля под подрывом и вокруг него накрывается. Требует Combat Extended.</TwaiKs_Feature_CEAirburst_Desc>
+    <TwaiKsAutodocContains>капсула автодока x1</TwaiKsAutodocContains>
+    <TwaiKsEnterAutodoc>Войти в автодок</TwaiKsEnterAutodoc>
+    <TwaiKsAutodocHealedMessage>{0} выходит из автодока: раны закрыты, болезни ушли.</TwaiKsAutodocHealedMessage>
+    <TwaiKsAutodocShutdownMessage>Капсула автодока отключилась и растворилась.</TwaiKsAutodocShutdownMessage>
+    <TwaiKsAutodocShuttingDown>капсула уже отключается</TwaiKsAutodocShuttingDown>
+    <TwaiKsAutodocLifetime>Отключится через {0} ч</TwaiKsAutodocLifetime>
+    <TwaiKsAutodocTreating>Лечение {0}: осталось {1} ч</TwaiKsAutodocTreating>
+    <TwaiKsAutodocMissing>описание капсулы автодока отсутствует</TwaiKsAutodocMissing>
+    <TwaiKsAutodocNoRoom>капсула не может приземлиться: клетка занята</TwaiKsAutodocNoRoom>
+    <TwaiKsAutodocOccupied>внутри уже есть пациент</TwaiKsAutodocOccupied>
+    <TwaiKsCyberClinicContains>имперский клинический рейс x1</TwaiKsCyberClinicContains>
+    <TwaiKsCyberChoosePart>Какую часть тела должна заменить клиника?</TwaiKsCyberChoosePart>
+    <TwaiKsCyberNoParts>В этой сборке нет доступных кибернетических протезов</TwaiKsCyberNoParts>
+    <TwaiKsCyberPartDescription>Устанавливает {1} в выбранную часть ({0}). Если эта часть была потеряна, протез восстанавливает её; остальные потерянные части остаются потерянными.</TwaiKsCyberPartDescription>
+    <TwaiKsCyberPartLabel>{0} ({1})</TwaiKsCyberPartLabel>
+    <TwaiKsCyberSideLeft>слева</TwaiKsCyberSideLeft>
+    <TwaiKsCyberSideRight>справа</TwaiKsCyberSideRight>
+    <TwaiKsCyberPartArm>рука</TwaiKsCyberPartArm>
+    <TwaiKsCyberPartLeg>нога</TwaiKsCyberPartLeg>
+    <TwaiKsCyberPartHand>кисть</TwaiKsCyberPartHand>
+    <TwaiKsCyberPartFoot>стопа</TwaiKsCyberPartFoot>
+    <TwaiKsCyberPartEye>глаз</TwaiKsCyberPartEye>
+    <TwaiKsCyberPartEar>ухо</TwaiKsCyberPartEar>
+    <TwaiKsCyberPartSpine>позвоночник</TwaiKsCyberPartSpine>
+    <TwaiKsCyberPartStomach>желудок</TwaiKsCyberPartStomach>
+    <TwaiKsCyberPartHeart>сердце</TwaiKsCyberPartHeart>
+    <TwaiKsCyberPartLung>легкое</TwaiKsCyberPartLung>
+    <TwaiKsCyberPartKidney>почка</TwaiKsCyberPartKidney>
+    <TwaiKsCyberPartLiver>печень</TwaiKsCyberPartLiver>
+    <TwaiKsCyberPartJaw>челюсть</TwaiKsCyberPartJaw>
+    <TwaiKsCyberPartTongue>язык</TwaiKsCyberPartTongue>
+    <TwaiKsCyberHomeOnly>челнок летает только в вашу колонию</TwaiKsCyberHomeOnly>
+    <TwaiKsCyberMissing>описание имперского медицинского челнока отсутствует</TwaiKsCyberMissing>
+    <TwaiKsCyberNoPartChosen>часть тела не выбрана</TwaiKsCyberNoPartChosen>
+    <TwaiKsCyberOutOfRange>челнок не может приземлиться так далеко</TwaiKsCyberOutOfRange>
+    <TwaiKsCyberArrived>Имперский медицинский челнок приземлился. Отправьте на него одного поселенца через контекстное меню.</TwaiKsCyberArrived>
+    <TwaiKsCyberEnter>Отправить на имперском медицинском челноке</TwaiKsCyberEnter>
+    <TwaiKsCyberOccupied>на борту уже есть пациент</TwaiKsCyberOccupied>
+    <TwaiKsCyberReturning>этот челнок возвращает пациента домой</TwaiKsCyberReturning>
+    <TwaiKsCyberColonistOnly>можно отправить только поселенца колонии</TwaiKsCyberColonistOnly>
+    <TwaiKsCyberUnconscious>поселенец мертв</TwaiKsCyberUnconscious>
+    <TwaiKsCyberInMentalState>поселенец в состоянии психического срыва</TwaiKsCyberInMentalState>
+    <TwaiKsCyberIncapacitated>поселенец не может идти сам; прикажите кого-нибудь донести его на борту</TwaiKsCyberIncapacitated>
+    <TwaiKsCyberNoSuchPart>у этой пешки нет такой части тела</TwaiKsCyberNoSuchPart>
+    <TwaiKsCyberAlreadyImplanted>в этой части уже установлен {0}</TwaiKsCyberAlreadyImplanted>
+    <TwaiKsCyberParentMissing>родительская часть ({0}) отсутствует</TwaiKsCyberParentMissing>
+    <TwaiKsCyberCovered>кибернетический протез выше в этой конечности уже закрывает {0}</TwaiKsCyberCovered>
+    <TwaiKsCyberPromised>Обещано: {0} ({1})</TwaiKsCyberPromised>
+    <TwaiKsCyberWaiting>ждёт поселенца</TwaiKsCyberWaiting>
+    <TwaiKsCyberDeparting>отправление через {0} с</TwaiKsCyberDeparting>
+    <TwaiKsCyberAway>находится в имперской клинике</TwaiKsCyberAway>
+    <TwaiKsCyberDurationHours>{0} ч</TwaiKsCyberDurationHours>
+    <TwaiKsCyberDurationDays>{0} д</TwaiKsCyberDurationDays>
+    <TwaiKsCyberDeparted>{0} отправляется в имперскую клинику. Челнок вернётся через {1}.</TwaiKsCyberDeparted>
+    <TwaiKsCyberReturned>{0} возвращается из имперской клиники с установленным протезом: {1}.</TwaiKsCyberReturned>
+    <TwaiKsCyberReturnedCured>{0} возвращается из имперской клиники излеченным.</TwaiKsCyberReturnedCured>
 
 </LanguageData>

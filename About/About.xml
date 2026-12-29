@@ -15,9 +15,11 @@ Vile's Wood You Please: ивожабра (Willowgill) при срубке даё
 
 Без посторонних аддонов: братские могилы Core SK снова не дают трупам гнить и одежде портиться; ночная трава Odyssey даёт сено.
 
+Combat Extended: снаряды с воздушным подрывом (Airburst) - 155-мм гаубичный и 81/120-мм миномётные - снова бьют по земле под собой: взрыватель срабатывает на 2.5 клетки высоты (4.4 м, выше стен), осколки идут конусом вниз и накрывают как центр, так и округу, а не уносятся поверх всех за карту.
+
 Все функции отключаются в Настройки - Настройки модов - TwaiKs; там же Hardcore mode и Lord have mercy (Господи помилуй) для случайных наград. Включать мод в середине игры безопасно, выключать функции, добавляющие дефы, - только на новом сейве.
 
-TwaiKs is a set of patches for HMC Nobility Expanded and Vile's Wood You Please: grouped picker-based permits with revised numbers, harder-to-get turrets, a new armor set, a sanguophage secret society with an approval scale, a sacrifice ritual, a village quest and three privileges, plus willowgill wood and a 1:1 plywood recipe. Two standalone fixes need no extra mods: mass graves keep bodies from rotting, night grass can be cut for hay. Every feature has its own switch in Options - Mod options - TwaiKs.
+TwaiKs is a set of patches for HMC Nobility Expanded and Vile's Wood You Please: grouped picker-based permits with revised numbers, harder-to-get turrets, a new armor set, a sanguophage secret society with an approval scale, a sacrifice ritual, a village quest and three privileges, plus willowgill wood and a 1:1 plywood recipe. Three standalone fixes need no extra mods: mass graves keep bodies from rotting, night grass can be cut for hay, and the Combat Extended airburst shells (155mm / 81mm / 120mm) burst low and cover the ground under themselves instead of throwing their shards over it. Every feature has its own switch in Options - Mod options - TwaiKs.
 
 https://github.com/twayshy/TwaiKs
 

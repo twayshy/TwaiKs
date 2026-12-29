@@ -21,5 +21,63 @@
     <TwaiKs_Feature_Willowgill_Desc>Cutting willowgill, the Glowforest mushroom (Odyssey), gives willow logs: exactly as many as a plain willow tree gives. Requires Odyssey and Vile's Wood You Please.</TwaiKs_Feature_Willowgill_Desc>
     <TwaiKs_Feature_RivenPlywood_Label>Riven boards: plywood 1:1</TwaiKs_Feature_RivenPlywood_Label>
     <TwaiKs_Feature_RivenPlywood_Desc>Adds a recipe turning riven boards into plywood one for one, on every workbench that has the mod's make-plywood-from-planks recipe: same work and same counts, 15 to 15 by hand and 30 to 30 at the sawmill. Requires Vile's Wood You Please.</TwaiKs_Feature_RivenPlywood_Desc>
+    <TwaiKs_Feature_CEAirburst_Label>Combat Extended: airburst shells hit the ground</TwaiKs_Feature_CEAirburst_Label>
+    <TwaiKs_Feature_CEAirburst_Desc>Airburst shells of the 155mm howitzer and of the 81mm and 120mm mortars burst high above the target, so the shards passed over everything under the burst and the centre stayed safe. This bursts them just above head height (2.5 cells) with a downward fragment cone: the shards now cover the ground under and around the burst. Requires Combat Extended.</TwaiKs_Feature_CEAirburst_Desc>
+    <TwaiKsAutodocContains>autodoc capsule x1</TwaiKsAutodocContains>
+    <TwaiKsEnterAutodoc>Enter the autodoc</TwaiKsEnterAutodoc>
+    <TwaiKsAutodocHealedMessage>{0} leaves the autodoc: wounds closed, diseases gone.</TwaiKsAutodocHealedMessage>
+    <TwaiKsAutodocShutdownMessage>The autodoc capsule has shut down and dissolved.</TwaiKsAutodocShutdownMessage>
+    <TwaiKsAutodocShuttingDown>the capsule is already shutting down</TwaiKsAutodocShuttingDown>
+    <TwaiKsAutodocLifetime>Shuts down in {0} h</TwaiKsAutodocLifetime>
+    <TwaiKsAutodocTreating>Treating {0}: {1} h left</TwaiKsAutodocTreating>
+    <TwaiKsAutodocMissing>the autodoc capsule definition is missing</TwaiKsAutodocMissing>
+    <TwaiKsAutodocNoRoom>the capsule cannot land here: the cell is blocked</TwaiKsAutodocNoRoom>
+    <TwaiKsAutodocOccupied>a patient is already inside</TwaiKsAutodocOccupied>
+    <TwaiKsCyberClinicContains>imperial clinic flight x1</TwaiKsCyberClinicContains>
+    <TwaiKsCyberChoosePart>Which body part should the clinic replace?</TwaiKsCyberChoosePart>
+    <TwaiKsCyberNoParts>No cybernetic prosthesis is available in this build</TwaiKsCyberNoParts>
+    <TwaiKsCyberPartDescription>Installs {1} in the selected part ({0}). If that part was lost, the prosthesis restores it; other lost parts stay lost.</TwaiKsCyberPartDescription>
+    <TwaiKsCyberPartLabel>{1} {0}</TwaiKsCyberPartLabel>
+    <TwaiKsCyberSideLeft>left</TwaiKsCyberSideLeft>
+    <TwaiKsCyberSideRight>right</TwaiKsCyberSideRight>
+    <TwaiKsCyberPartArm>arm</TwaiKsCyberPartArm>
+    <TwaiKsCyberPartLeg>leg</TwaiKsCyberPartLeg>
+    <TwaiKsCyberPartHand>hand</TwaiKsCyberPartHand>
+    <TwaiKsCyberPartFoot>foot</TwaiKsCyberPartFoot>
+    <TwaiKsCyberPartEye>eye</TwaiKsCyberPartEye>
+    <TwaiKsCyberPartEar>ear</TwaiKsCyberPartEar>
+    <TwaiKsCyberPartSpine>spine</TwaiKsCyberPartSpine>
+    <TwaiKsCyberPartStomach>stomach</TwaiKsCyberPartStomach>
+    <TwaiKsCyberPartHeart>heart</TwaiKsCyberPartHeart>
+    <TwaiKsCyberPartLung>lung</TwaiKsCyberPartLung>
+    <TwaiKsCyberPartKidney>kidney</TwaiKsCyberPartKidney>
+    <TwaiKsCyberPartLiver>liver</TwaiKsCyberPartLiver>
+    <TwaiKsCyberPartJaw>jaw</TwaiKsCyberPartJaw>
+    <TwaiKsCyberPartTongue>tongue</TwaiKsCyberPartTongue>
+    <TwaiKsCyberHomeOnly>the shuttle only flies to your colony</TwaiKsCyberHomeOnly>
+    <TwaiKsCyberMissing>the imperial medical shuttle definition is missing</TwaiKsCyberMissing>
+    <TwaiKsCyberNoPartChosen>no body part was chosen</TwaiKsCyberNoPartChosen>
+    <TwaiKsCyberOutOfRange>the shuttle cannot land that far away</TwaiKsCyberOutOfRange>
+    <TwaiKsCyberArrived>An imperial medical shuttle has landed. Send one colonist aboard through its right-click menu.</TwaiKsCyberArrived>
+    <TwaiKsCyberEnter>Send aboard the imperial medical shuttle</TwaiKsCyberEnter>
+    <TwaiKsCyberOccupied>a patient is already aboard</TwaiKsCyberOccupied>
+    <TwaiKsCyberReturning>this shuttle is bringing a patient home</TwaiKsCyberReturning>
+    <TwaiKsCyberColonistOnly>only a colonist of the colony may be sent</TwaiKsCyberColonistOnly>
+    <TwaiKsCyberUnconscious>the colonist is dead</TwaiKsCyberUnconscious>
+    <TwaiKsCyberInMentalState>the colonist is in a mental state</TwaiKsCyberInMentalState>
+    <TwaiKsCyberIncapacitated>the colonist cannot walk; order someone to carry them aboard</TwaiKsCyberIncapacitated>
+    <TwaiKsCyberNoSuchPart>this pawn has no such body part</TwaiKsCyberNoSuchPart>
+    <TwaiKsCyberAlreadyImplanted>this part already has {0}</TwaiKsCyberAlreadyImplanted>
+    <TwaiKsCyberParentMissing>the parent part ({0}) is missing</TwaiKsCyberParentMissing>
+    <TwaiKsCyberCovered>a cybernetic implant higher in this limb already covers {0}</TwaiKsCyberCovered>
+    <TwaiKsCyberPromised>Promised: {0} ({1})</TwaiKsCyberPromised>
+    <TwaiKsCyberWaiting>waiting for a colonist</TwaiKsCyberWaiting>
+    <TwaiKsCyberDeparting>departing in {0} s</TwaiKsCyberDeparting>
+    <TwaiKsCyberAway>away at the imperial clinic</TwaiKsCyberAway>
+    <TwaiKsCyberDurationHours>{0} h</TwaiKsCyberDurationHours>
+    <TwaiKsCyberDurationDays>{0} d</TwaiKsCyberDurationDays>
+    <TwaiKsCyberDeparted>{0} leaves for the imperial clinic. The shuttle will return in {1}.</TwaiKsCyberDeparted>
+    <TwaiKsCyberReturned>{0} returns from the imperial clinic, fitted with {1}.</TwaiKsCyberReturned>
+    <TwaiKsCyberReturnedCured>{0} returns from the imperial clinic, cured.</TwaiKsCyberReturnedCured>
 
 </LanguageData>

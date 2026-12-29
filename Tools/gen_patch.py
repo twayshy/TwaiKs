@@ -97,6 +97,26 @@ PLYWOOD_USERS_FALLBACK = {
 }
 RIVEN_DESC_EN = ("Cut riven boards into thin sheets and glue them into plywood, one board for "
                  "one sheet. Exactly as much work as making plywood from planks.")
+# Sixth feature: Combat Extended airburst shells. Their fuses burst high above
+# the target (12 cells for the 155mm, 8 for the 81/120mm mortars) and CE spreads
+# the shards from that single point. Geometry: a shard launched downward only
+# passes through the column under the burst if it is almost vertical, so with a
+# 12-cell burst only ~0.2% of the shards can hit a pawn standing right under it -
+# the centre is safe while the rim is shredded. Core SK also drops the 155mm
+# fragment cone, which makes the shards leave almost horizontally and land
+# 97-130 cells away. The feature bursts the shells just above head height
+# (2.5 cells = 4.4 m, still above CE's 2-cell walls) and points the cone down:
+# the shards then cover the ground under the burst instead of flying over it.
+AIRBURST_ROOT = "Features/CEAirburst"
+AIRBURST_FEATURE_ID = "ceairburst"
+CE_PACKAGE = "CETeam.CombatExtended"
+# (defName, burst height in cells, fragment cone in degrees). The height is the
+# key number: the centre coverage falls as the square of the burst height.
+AIRBURST_SHELLS = (
+    ("Bullet_155mmHowitzerShell_HE_HFuzed", "2.5", "-90~-10"),
+    ("Bullet_81mmMortarShell_HE_HFuzed", "2.5", "-90~-20"),
+    ("Bullet_120mmMortarShell_HE_HFuzed", "2.5", "-90~-20"),
+)
 WORKER_CLASS = "TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet"
 # One-shot privilege: turns a chosen pawn into a Biotech sanguophage. Lives in
 # the Biotech sub-folder, so without the DLC the permit (and cross-refs to the
@@ -151,6 +171,71 @@ HYPNOSIS_THOUGHT_TEXT = (
 )
 EXT_CLASS = "TwaiKs.Nobility.ApparelSetExtension"
 CARD_ITEMS_CLASS = "TwaiKs.Nobility.PermitCardItemsExtension"
+# The autodoc: a one-use healing capsule dropped through a supply pod. It stays
+# for twelve hours, a pawn ordered inside is cured in three hours and let out,
+# and the capsule destroys itself quietly once empty. The def lives in the core
+# patch folder: neither the capsule nor its permit needs a DLC.
+AUTODOC_WORKER = "TwaiKs.Nobility.RoyalTitlePermitWorker_DropAutodoc"
+AUTODOC_BUILDING = "TwaiKsAutodoc"
+AUTODOC_CONTAINS_KEY = "TwaiKsAutodocContains"
+# Requirements copied from the medicine/food resource order: Knight, 1 permit
+# point, 14 days between drops, 7 honor. The layout cell is (0, 10), the free
+# row under the base mod's resource permits (row 9 is the vampiric food pack,
+# which we move to the Sanguophages tab with Biotech).
+AUTODOC_VALUES = ("Knight", "1", "14", "7", "0", "10")
+AUTODOC_THEME = "Resources"
+AUTODOC_BUILDING_TEXT = (
+    "autodoc capsule",
+    "An imperial field autodoc: a single-use capsule that heals wounds and cures diseases, "
+    "even serious ones, in three hours. It cannot regrow a lost limb or a destroyed organ. "
+    "Order a colonist inside through its right-click menu; the capsule lets them out cured "
+    "and shuts itself down twelve hours after the drop.",
+    "капсула автодока",
+    "Имперский полевой автодок: одноразовая капсула, которая за три часа залечивает раны и "
+    "убирает болезни, даже серьёзные. Потерянную конечность или разрушенный орган она не "
+    "восстанавливает. Отправьте поселенца внутрь через контекстное меню капсулы; она "
+    "выпустит его излеченным и отключится через двенадцать часов после сброса.",
+)
+
+# The imperial cybernetic clinic: a medical shuttle takes one colonist away,
+# cures every disease (chronic ones included) and fits a bionic prosthesis in
+# the body part chosen before the flight; lost parts other than that one stay
+# lost. The shuttle is a spawn-only building from the Prosthetics category, so
+# the permit lives next to the base mod's prosthetic orders.
+CYBER_CLINIC_WORKER = "TwaiKs.Nobility.RoyalTitlePermitWorker_CyberClinic"
+CYBER_CLINIC_SHUTTLE = "TwaiKsImperialCyberShuttle"
+CYBER_CLINIC_CONTAINS_KEY = "TwaiKsCyberClinicContains"
+# Requirements copied from the base mod's CyberneticProsthetic drop (Count,
+# 6 permit points, 45 days, 10 honor). The free cell is (column 1, row 3),
+# right under the cybernetic drop and above the Combat category title.
+CYBER_CLINIC_VALUES = ("Count", "6", "45", "10", "1", "3")
+CYBER_CLINIC_THEME = "Prosthetics"
+# Development duration: two hours. Release duration: two days.
+CYBER_CLINIC_AWAY_EN = "two hours"
+CYBER_CLINIC_AWAY_RU = "два часа"
+CYBER_CLINIC_TEXT = (
+    "imperial cybernetic clinic",
+    "Request an imperial medical shuttle. Choose a standard body part to be replaced by a "
+    "cybernetic prosthesis, then send one colonist aboard. The clinic cures every disease, "
+    "chronic ones included, and fits the prosthesis, restoring that part if it was lost; "
+    "other missing parts stay missing. The colonist is away for " + CYBER_CLINIC_AWAY_EN + ".",
+    "имперская кибернетическая клиника",
+    "Запрос имперского медицинского челнока. Выберите стандартную часть тела, которую заменит "
+    "кибернетический протез, затем отправьте на челноке одного поселенца. Клиника лечит все "
+    "болезни, включая хронические, и устанавливает протез, восстанавливая эту часть, если она "
+    "была потеряна; остальные потерянные части остаются потерянными. Поселенец отсутствует "
+    + CYBER_CLINIC_AWAY_RU + ".",
+)
+CYBER_CLINIC_BUILDING_TEXT = (
+    "imperial medical shuttle",
+    "An imperial shuttle of the cybernetic clinic. Order one colonist aboard through its "
+    "right-click menu: the clinic will cure them of every disease, chronic ones included, "
+    "and fit the promised cybernetic prosthesis, and the shuttle will bring them home.",
+    "имперский медицинский челнок",
+    "Имперский челнок кибернетической клиники. Отправьте на него одного поселенца через "
+    "контекстное меню: клиника вылечит его от всех болезней, включая хронические, установит "
+    "обещанный кибернетический протез, а челнок вернёт его домой.",
+)
 
 # The sanguophages' approval scale. Ranks work like imperial titles: the def
 # carries the approval it needs (minPoints) and its position (order). A permit
@@ -462,6 +547,19 @@ PERMIT_TEXT = {
         "продвинутое холодное оружие",
         "Запрос доставки продвинутого холодного оружия. Конкретное оружие выбирается при вызове.",
     ),
+    "AutodocDrop": (
+        "autodoc capsule",
+        "Request a single-use autodoc capsule. It is dropped from orbit, works for twelve hours "
+        "and then quietly shuts down and dissolves; a colonist ordered inside is cured of wounds "
+        "and diseases in three hours and let out. Lost limbs and destroyed organs are not "
+        "restored. Order the pawn inside by right-clicking the capsule.",
+        "капсула автодока",
+        "Запрос одноразовой капсулы автодока. Она сбрасывается с орбиты, работает двенадцать "
+        "часов, а затем тихо отключается и растворяется; поселенец внутри за три часа "
+        "излечивается от ран и болезней и выходит сам. Потерянные конечности и разрушенные "
+        "органы не восстанавливаются. Отправьте поселенца внутрь через контекстное меню капсулы.",
+    ),
+    "CyberClinic": CYBER_CLINIC_TEXT,
 }
 
 CORE_KEYS = {
@@ -505,6 +603,73 @@ CORE_KEYS = {
          "Adds a recipe turning riven boards into plywood one for one, on every workbench that has "
          "the mod's make-plywood-from-planks recipe: same work and same counts, 15 to 15 by hand and "
          "30 to 30 at the sawmill. Requires Vile's Wood You Please."),
+        ("TwaiKs_Feature_CEAirburst_Label", "Combat Extended: airburst shells hit the ground"),
+        ("TwaiKs_Feature_CEAirburst_Desc",
+         "Airburst shells of the 155mm howitzer and of the 81mm and 120mm mortars burst high above "
+         "the target, so the shards passed over everything under the burst and the centre stayed "
+         "safe. This bursts them just above head height (2.5 cells) with a downward fragment cone: "
+         "the shards now cover the ground under and around the burst. Requires Combat Extended."),
+        ("TwaiKsAutodocContains", "autodoc capsule x1"),
+        ("TwaiKsEnterAutodoc", "Enter the autodoc"),
+        ("TwaiKsAutodocHealedMessage", "{0} leaves the autodoc: wounds closed, diseases gone."),
+        ("TwaiKsAutodocShutdownMessage", "The autodoc capsule has shut down and dissolved."),
+        ("TwaiKsAutodocShuttingDown", "the capsule is already shutting down"),
+        ("TwaiKsAutodocLifetime", "Shuts down in {0} h"),
+        ("TwaiKsAutodocTreating", "Treating {0}: {1} h left"),
+        ("TwaiKsAutodocMissing", "the autodoc capsule definition is missing"),
+        ("TwaiKsAutodocNoRoom", "the capsule cannot land here: the cell is blocked"),
+        ("TwaiKsAutodocOccupied", "a patient is already inside"),
+        ("TwaiKsCyberClinicContains", "imperial clinic flight x1"),
+        ("TwaiKsCyberChoosePart", "Which body part should the clinic replace?"),
+        ("TwaiKsCyberNoParts", "No cybernetic prosthesis is available in this build"),
+        ("TwaiKsCyberPartDescription",
+         "Installs {1} in the selected part ({0}). If that part was lost, the prosthesis restores "
+         "it; other lost parts stay lost."),
+        ("TwaiKsCyberPartLabel", "{1} {0}"),
+        ("TwaiKsCyberSideLeft", "left"),
+        ("TwaiKsCyberSideRight", "right"),
+        ("TwaiKsCyberPartArm", "arm"),
+        ("TwaiKsCyberPartLeg", "leg"),
+        ("TwaiKsCyberPartHand", "hand"),
+        ("TwaiKsCyberPartFoot", "foot"),
+        ("TwaiKsCyberPartEye", "eye"),
+        ("TwaiKsCyberPartEar", "ear"),
+        ("TwaiKsCyberPartSpine", "spine"),
+        ("TwaiKsCyberPartStomach", "stomach"),
+        ("TwaiKsCyberPartHeart", "heart"),
+        ("TwaiKsCyberPartLung", "lung"),
+        ("TwaiKsCyberPartKidney", "kidney"),
+        ("TwaiKsCyberPartLiver", "liver"),
+        ("TwaiKsCyberPartJaw", "jaw"),
+        ("TwaiKsCyberPartTongue", "tongue"),
+        ("TwaiKsCyberHomeOnly", "the shuttle only flies to your colony"),
+        ("TwaiKsCyberMissing", "the imperial medical shuttle definition is missing"),
+        ("TwaiKsCyberNoPartChosen", "no body part was chosen"),
+        ("TwaiKsCyberOutOfRange", "the shuttle cannot land that far away"),
+        ("TwaiKsCyberArrived",
+         "An imperial medical shuttle has landed. Send one colonist aboard through its right-click menu."),
+        ("TwaiKsCyberEnter", "Send aboard the imperial medical shuttle"),
+        ("TwaiKsCyberOccupied", "a patient is already aboard"),
+        ("TwaiKsCyberReturning", "this shuttle is bringing a patient home"),
+        ("TwaiKsCyberColonistOnly", "only a colonist of the colony may be sent"),
+        ("TwaiKsCyberUnconscious", "the colonist is dead"),
+        ("TwaiKsCyberInMentalState", "the colonist is in a mental state"),
+        ("TwaiKsCyberIncapacitated",
+         "the colonist cannot walk; order someone to carry them aboard"),
+        ("TwaiKsCyberNoSuchPart", "this pawn has no such body part"),
+        ("TwaiKsCyberAlreadyImplanted", "this part already has {0}"),
+        ("TwaiKsCyberParentMissing", "the parent part ({0}) is missing"),
+        ("TwaiKsCyberCovered", "a cybernetic implant higher in this limb already covers {0}"),
+        ("TwaiKsCyberPromised", "Promised: {0} ({1})"),
+        ("TwaiKsCyberWaiting", "waiting for a colonist"),
+        ("TwaiKsCyberDeparting", "departing in {0} s"),
+        ("TwaiKsCyberAway", "away at the imperial clinic"),
+        ("TwaiKsCyberDurationHours", "{0} h"),
+        ("TwaiKsCyberDurationDays", "{0} d"),
+        ("TwaiKsCyberDeparted",
+         "{0} leaves for the imperial clinic. The shuttle will return in {1}."),
+        ("TwaiKsCyberReturned", "{0} returns from the imperial clinic, fitted with {1}."),
+        ("TwaiKsCyberReturnedCured", "{0} returns from the imperial clinic, cured."),
     ],
     "Russian": [
         ("TwaiKs_Settings_Header", "Функции"),
@@ -547,6 +712,75 @@ CORE_KEYS = {
          "Добавляет рецепт, превращающий колотые доски в фанеру один к одному, на каждом верстаке, "
          "где есть рецепт мода «фанера из досок»: та же работа и те же количества — 15 к 15 вручную "
          "и 30 к 30 на пилораме. Требует Vile's Wood You Please."),
+        ("TwaiKs_Feature_CEAirburst_Label", "Combat Extended: авиабурст бьёт по земле"),
+        ("TwaiKs_Feature_CEAirburst_Desc",
+         "Снаряды с воздушным подрывом — 155-мм гаубичный и 81/120-мм миномётные — срабатывали "
+         "высоко над целью, и осколки уходили поверх всего, что под точкой подрыва: центр оставался "
+         "безопасным. Теперь они взрываются чуть выше головы (2.5 клетки) с конусом осколков вниз: "
+         "земля под подрывом и вокруг него накрывается. Требует Combat Extended."),
+        ("TwaiKsAutodocContains", "капсула автодока x1"),
+        ("TwaiKsEnterAutodoc", "Войти в автодок"),
+        ("TwaiKsAutodocHealedMessage", "{0} выходит из автодока: раны закрыты, болезни ушли."),
+        ("TwaiKsAutodocShutdownMessage", "Капсула автодока отключилась и растворилась."),
+        ("TwaiKsAutodocShuttingDown", "капсула уже отключается"),
+        ("TwaiKsAutodocLifetime", "Отключится через {0} ч"),
+        ("TwaiKsAutodocTreating", "Лечение {0}: осталось {1} ч"),
+        ("TwaiKsAutodocMissing", "описание капсулы автодока отсутствует"),
+        ("TwaiKsAutodocNoRoom", "капсула не может приземлиться: клетка занята"),
+        ("TwaiKsAutodocOccupied", "внутри уже есть пациент"),
+        ("TwaiKsCyberClinicContains", "имперский клинический рейс x1"),
+        ("TwaiKsCyberChoosePart", "Какую часть тела должна заменить клиника?"),
+        ("TwaiKsCyberNoParts", "В этой сборке нет доступных кибернетических протезов"),
+        ("TwaiKsCyberPartDescription",
+         "Устанавливает {1} в выбранную часть ({0}). Если эта часть была потеряна, протез "
+         "восстанавливает её; остальные потерянные части остаются потерянными."),
+        ("TwaiKsCyberPartLabel", "{0} ({1})"),
+        ("TwaiKsCyberSideLeft", "слева"),
+        ("TwaiKsCyberSideRight", "справа"),
+        ("TwaiKsCyberPartArm", "рука"),
+        ("TwaiKsCyberPartLeg", "нога"),
+        ("TwaiKsCyberPartHand", "кисть"),
+        ("TwaiKsCyberPartFoot", "стопа"),
+        ("TwaiKsCyberPartEye", "глаз"),
+        ("TwaiKsCyberPartEar", "ухо"),
+        ("TwaiKsCyberPartSpine", "позвоночник"),
+        ("TwaiKsCyberPartStomach", "желудок"),
+        ("TwaiKsCyberPartHeart", "сердце"),
+        ("TwaiKsCyberPartLung", "легкое"),
+        ("TwaiKsCyberPartKidney", "почка"),
+        ("TwaiKsCyberPartLiver", "печень"),
+        ("TwaiKsCyberPartJaw", "челюсть"),
+        ("TwaiKsCyberPartTongue", "язык"),
+        ("TwaiKsCyberHomeOnly", "челнок летает только в вашу колонию"),
+        ("TwaiKsCyberMissing", "описание имперского медицинского челнока отсутствует"),
+        ("TwaiKsCyberNoPartChosen", "часть тела не выбрана"),
+        ("TwaiKsCyberOutOfRange", "челнок не может приземлиться так далеко"),
+        ("TwaiKsCyberArrived",
+         "Имперский медицинский челнок приземлился. Отправьте на него одного поселенца "
+         "через контекстное меню."),
+        ("TwaiKsCyberEnter", "Отправить на имперском медицинском челноке"),
+        ("TwaiKsCyberOccupied", "на борту уже есть пациент"),
+        ("TwaiKsCyberReturning", "этот челнок возвращает пациента домой"),
+        ("TwaiKsCyberColonistOnly", "можно отправить только поселенца колонии"),
+        ("TwaiKsCyberUnconscious", "поселенец мертв"),
+        ("TwaiKsCyberInMentalState", "поселенец в состоянии психического срыва"),
+        ("TwaiKsCyberIncapacitated",
+         "поселенец не может идти сам; прикажите кого-нибудь донести его на борту"),
+        ("TwaiKsCyberNoSuchPart", "у этой пешки нет такой части тела"),
+        ("TwaiKsCyberAlreadyImplanted", "в этой части уже установлен {0}"),
+        ("TwaiKsCyberParentMissing", "родительская часть ({0}) отсутствует"),
+        ("TwaiKsCyberCovered", "кибернетический протез выше в этой конечности уже закрывает {0}"),
+        ("TwaiKsCyberPromised", "Обещано: {0} ({1})"),
+        ("TwaiKsCyberWaiting", "ждёт поселенца"),
+        ("TwaiKsCyberDeparting", "отправление через {0} с"),
+        ("TwaiKsCyberAway", "находится в имперской клинике"),
+        ("TwaiKsCyberDurationHours", "{0} ч"),
+        ("TwaiKsCyberDurationDays", "{0} д"),
+        ("TwaiKsCyberDeparted",
+         "{0} отправляется в имперскую клинику. Челнок вернётся через {1}."),
+        ("TwaiKsCyberReturned",
+         "{0} возвращается из имперской клиники с установленным протезом: {1}."),
+        ("TwaiKsCyberReturnedCured", "{0} возвращается из имперской клиники излеченным."),
     ],
 }
 
@@ -565,6 +799,7 @@ STALE = (
     r"\Features\Nightgrass",
     r"\Features\Willowgill",
     r"\Features\RivenPlywood",
+    r"\Features\CEAirburst",
 )
 
 
@@ -1598,6 +1833,178 @@ def combat_hypnosis_thought_lines():
     ]
 
 
+def autodoc_permit_lines():
+    """The autodoc privilege: a targeted permit that drops one capsule.
+
+    Not a picker (the worker targets a cell), so the def is written by hand.
+    The requirements are copied from the medicine/food resource order; the
+    capsule lives in Resources so it sits next to that order, and the cell is
+    its own because every card in the category keeps the base two-column grid.
+    """
+    label_en, desc_en, _, _ = [esc(v) for v in PERMIT_TEXT["AutodocDrop"]]
+    title, cost, cooldown, favor, column, row = AUTODOC_VALUES
+    return [
+        '<RoyalTitlePermitDef ParentName="DropResourcesUpdated">',
+        "    <defName>AutodocDrop</defName>",
+        "    <label>%s</label>" % label_en,
+        "    <description>%s</description>" % desc_en,
+        "    <workerClass>%s</workerClass>" % AUTODOC_WORKER,
+        "    <minTitle>%s</minTitle>" % title,
+        "    <permitPointCost>%s</permitPointCost>" % cost,
+        "    <cooldownDays>%s</cooldownDays>" % cooldown,
+        "    <royalAid>",
+        "        <favorCost>%s</favorCost>" % favor,
+        "        <targetingRange>39.9</targetingRange>",
+        "    </royalAid>",
+        "    <usableOnWorldMap>false</usableOnWorldMap>",
+        "    <modExtensions>",
+        '        <li Class="NobilityExpanded.PermitExtensionList">',
+        "            <type>Permit</type>",
+        "            <category>%s</category>" % AUTODOC_THEME,
+        "            <column>%s</column>" % column,
+        "            <row>%s</row>" % row,
+        "        </li>",
+        '        <li Class="%s">' % CARD_ITEMS_CLASS,
+        "            <containsOverride>%s</containsOverride>" % AUTODOC_CONTAINS_KEY,
+        "        </li>",
+        "    </modExtensions>",
+        "</RoyalTitlePermitDef>",
+    ]
+
+
+def autodoc_building_lines():
+    """The capsule itself: a spawn-only cryptosleep casket with our class.
+
+    The vanilla casket texture, size and interaction cell are reused. The def
+    has no designation category, so it never appears in the architect menu;
+    isPlayerEjectable suppresses the vanilla "you will never get the pawn out"
+    confirmation in the enter job (the capsule ejects the pawn itself).
+    """
+    label_en, desc_en, _, _ = [esc(v) for v in AUTODOC_BUILDING_TEXT]
+    return [
+        '<ThingDef ParentName="BuildingBase">',
+        "    <defName>%s</defName>" % AUTODOC_BUILDING,
+        "    <thingClass>TwaiKs.Nobility.Building_Autodoc</thingClass>",
+        "    <label>%s</label>" % label_en,
+        "    <description>%s</description>" % desc_en,
+        "    <graphicData>",
+        "        <texPath>Things/Building/Ship/ShipCryptosleepCasket</texPath>",
+        "        <graphicClass>Graphic_Multi</graphicClass>",
+        "        <drawSize>(1.5,3)</drawSize>",
+        "    </graphicData>",
+        "    <size>(1,2)</size>",
+        "    <tickerType>Normal</tickerType>",
+        "    <passability>PassThroughOnly</passability>",
+        "    <blockWind>true</blockWind>",
+        "    <fillPercent>0.5</fillPercent>",
+        "    <canOverlapZones>false</canOverlapZones>",
+        "    <statBases>",
+        "        <MaxHitPoints>250</MaxHitPoints>",
+        "        <Flammability>1.0</Flammability>",
+        "    </statBases>",
+        "    <hasInteractionCell>true</hasInteractionCell>",
+        "    <interactionCellOffset>(1,0,0)</interactionCellOffset>",
+        "    <containedPawnsSelectable>true</containedPawnsSelectable>",
+        "    <selectable>true</selectable>",
+        "    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>",
+        "    <leaveResourcesWhenKilled>true</leaveResourcesWhenKilled>",
+        "    <filthLeaving>Filth_RubbleBuilding</filthLeaving>",
+        "    <defaultPlacingRot>North</defaultPlacingRot>",
+        "    <building>",
+        "        <destroySound>BuildingDestroyed_Metal_Small</destroySound>",
+        "        <isPlayerEjectable>true</isPlayerEjectable>",
+        "    </building>",
+        "</ThingDef>",
+    ]
+
+
+def cyber_clinic_permit_lines():
+    """The cybernetic clinic privilege: choose a part, call a medical shuttle."""
+    label_en, desc_en, _, _ = [esc(v) for v in CYBER_CLINIC_TEXT]
+    title, cost, cooldown, favor, column, row = CYBER_CLINIC_VALUES
+    return [
+        '<RoyalTitlePermitDef ParentName="DropResourcesUpdated">',
+        "    <defName>CyberClinic</defName>",
+        "    <label>%s</label>" % label_en,
+        "    <description>%s</description>" % desc_en,
+        "    <workerClass>%s</workerClass>" % CYBER_CLINIC_WORKER,
+        "    <minTitle>%s</minTitle>" % title,
+        "    <permitPointCost>%s</permitPointCost>" % cost,
+        "    <cooldownDays>%s</cooldownDays>" % cooldown,
+        "    <royalAid>",
+        "        <favorCost>%s</favorCost>" % favor,
+        "        <targetingRange>44.9</targetingRange>",
+        "    </royalAid>",
+        "    <usableOnWorldMap>false</usableOnWorldMap>",
+        "    <modExtensions>",
+        '        <li Class="NobilityExpanded.PermitExtensionList">',
+        "            <type>Permit</type>",
+        "            <category>%s</category>" % CYBER_CLINIC_THEME,
+        "            <column>%s</column>" % column,
+        "            <row>%s</row>" % row,
+        "        </li>",
+        '        <li Class="%s">' % CARD_ITEMS_CLASS,
+        "            <containsOverride>%s</containsOverride>" % CYBER_CLINIC_CONTAINS_KEY,
+        "        </li>",
+        "    </modExtensions>",
+        "</RoyalTitlePermitDef>",
+    ]
+
+
+def cyber_shuttle_lines():
+    """The shuttle itself: the vanilla imperial shuttle look, spawn-only.
+
+    It is a casket in code (one humanlike pawn, one at a time), but it is not
+    marked isCryptosleepCasket: pawns looking for a casket will never choose
+    it. The 5x3 footprint and the interaction cell are copied from the vanilla
+    Shuttle so the landing preview and the landing validator agree.
+    """
+    label_en, desc_en, _, _ = [esc(v) for v in CYBER_CLINIC_BUILDING_TEXT]
+    return [
+        '<ThingDef ParentName="BuildingBase">',
+        "    <defName>%s</defName>" % CYBER_CLINIC_SHUTTLE,
+        "    <thingClass>TwaiKs.Nobility.Building_ImperialCyberShuttle</thingClass>",
+        "    <label>%s</label>" % label_en,
+        "    <description>%s</description>" % desc_en,
+        "    <graphicData>",
+        "        <texPath>Things/Building/Misc/Shuttle</texPath>",
+        "        <graphicClass>Graphic_Single</graphicClass>",
+        "        <drawSize>(6,3)</drawSize>",
+        "        <color>(162,164,149)</color>",
+        "        <shadowData>",
+        "            <volume>(4.1, 1.0, 1.8)</volume>",
+        "            <offset>(0, 0, -0.1)</offset>",
+        "        </shadowData>",
+        "    </graphicData>",
+        "    <altitudeLayer>Building</altitudeLayer>",
+        "    <size>(5,3)</size>",
+        "    <tickerType>Normal</tickerType>",
+        "    <passability>Impassable</passability>",
+        "    <pathCost>50</pathCost>",
+        "    <fillPercent>1</fillPercent>",
+        "    <blockWind>true</blockWind>",
+        "    <preventDroppingThingsOn>true</preventDroppingThingsOn>",
+        "    <preventSkyfallersLandingOn>true</preventSkyfallersLandingOn>",
+        "    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>",
+        "    <hasInteractionCell>true</hasInteractionCell>",
+        "    <interactionCellOffset>(0, 0, -2)</interactionCellOffset>",
+        "    <selectable>true</selectable>",
+        "    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>",
+        "    <drawerType>RealtimeOnly</drawerType>",
+        "    <uiIconScale>1.4</uiIconScale>",
+        "    <statBases>",
+        "        <MaxHitPoints>1000</MaxHitPoints>",
+        "        <Flammability>0</Flammability>",
+        "    </statBases>",
+        "    <building>",
+        "        <claimable>false</claimable>",
+        "        <destroySound>BuildingDestroyed_Metal_Big</destroySound>",
+        "        <isPlayerEjectable>true</isPlayerEjectable>",
+        "    </building>",
+        "</ThingDef>",
+    ]
+
+
 def add_item_op(def_name, thing, count, indent=12):
     """Append one itemData entry to an existing base permit."""
     pad = " " * indent
@@ -1842,6 +2249,55 @@ def nightgrass_ops(indent=12):
         pad + "    </nomatch>",
         pad + "</li>",
     ]
+
+
+def airburst_ops(indent=12):
+    # Combat Extended bursts an airburst shell high above the target (12 cells
+    # for the 155mm, 8 for the 81/120mm mortars) and spreads every shard from
+    # that one point. A shard aimed downward only crosses the column under the
+    # burst when it is nearly vertical, so a high burst leaves a safe hole right
+    # under itself: at 12 cells only ~0.2% of the shards can hit a pawn standing
+    # there, at 2.5 cells it is ~12%. Core SK also replaces the whole fragments
+    # comp of the 155mm and drops its downward cone, which makes the shards
+    # leave almost horizontally and land 97-130 cells away.
+    # So the patch lowers the burst to 2.5 cells (4.4 m, above CE's 2-cell walls)
+    # and points the cone down; the radius stays at ~13 cells for the 155mm.
+    pad = " " * indent
+    out = []
+    for def_name, height, angle in AIRBURST_SHELLS:
+        projectile = 'Defs/ThingDef[defName="%s"]/projectile' % def_name
+        comp = ('Defs/ThingDef[defName="%s"]/comps/'
+                'li[@Class="CombatExtended.CompProperties_Fragments"]' % def_name)
+        # The burst height is set outright; the conditional keeps the patch
+        # harmless if another mod renamed or removed the field.
+        out += [
+            pad + '<li Class="PatchOperationConditional">',
+            pad + '    <xpath>%s/aimHeightOffset</xpath>' % projectile,
+            pad + '    <match Class="PatchOperationReplace">',
+            pad + '        <xpath>%s/aimHeightOffset</xpath>' % projectile,
+            pad + "        <value><aimHeightOffset>%s</aimHeightOffset></value>" % height,
+            pad + "    </match>",
+            pad + "</li>",
+        ]
+        # Core SK dropped the cone of the 155mm, so the field is replaced when it
+        # exists (the mortars still carry -90~-48) and added when it does not.
+        out += [
+            pad + '<li Class="PatchOperationConditional">',
+            pad + '    <xpath>%s</xpath>' % comp,
+            pad + '    <match Class="PatchOperationConditional">',
+            pad + '        <xpath>%s/fragAngleRange</xpath>' % comp,
+            pad + '        <match Class="PatchOperationReplace">',
+            pad + '            <xpath>%s/fragAngleRange</xpath>' % comp,
+            pad + "            <value><fragAngleRange>%s</fragAngleRange></value>" % angle,
+            pad + "        </match>",
+            pad + '        <nomatch Class="PatchOperationAdd">',
+            pad + '            <xpath>%s</xpath>' % comp,
+            pad + "            <value><fragAngleRange>%s</fragAngleRange></value>" % angle,
+            pad + "        </nomatch>",
+            pad + "    </match>",
+            pad + "</li>",
+        ]
+    return out
 
 
 _UNIFIED_TEXT = None
@@ -2157,9 +2613,11 @@ Vile's Wood You Please: ивожабра (Willowgill) при срубке даё
 
 Без посторонних аддонов: братские могилы Core SK снова не дают трупам гнить и одежде портиться; ночная трава Odyssey даёт сено.
 
+Combat Extended: снаряды с воздушным подрывом (Airburst) - 155-мм гаубичный и 81/120-мм миномётные - снова бьют по земле под собой: взрыватель срабатывает на 2.5 клетки высоты (4.4 м, выше стен), осколки идут конусом вниз и накрывают как центр, так и округу, а не уносятся поверх всех за карту.
+
 Все функции отключаются в Настройки - Настройки модов - TwaiKs; там же Hardcore mode и Lord have mercy (Господи помилуй) для случайных наград. Включать мод в середине игры безопасно, выключать функции, добавляющие дефы, - только на новом сейве.
 
-TwaiKs is a set of patches for HMC Nobility Expanded and Vile's Wood You Please: grouped picker-based permits with revised numbers, harder-to-get turrets, a new armor set, a sanguophage secret society with an approval scale, a sacrifice ritual, a village quest and three privileges, plus willowgill wood and a 1:1 plywood recipe. Two standalone fixes need no extra mods: mass graves keep bodies from rotting, night grass can be cut for hay. Every feature has its own switch in Options - Mod options - TwaiKs.
+TwaiKs is a set of patches for HMC Nobility Expanded and Vile's Wood You Please: grouped picker-based permits with revised numbers, harder-to-get turrets, a new armor set, a sanguophage secret society with an approval scale, a sacrifice ritual, a village quest and three privileges, plus willowgill wood and a 1:1 plywood recipe. Three standalone fixes need no extra mods: mass graves keep bodies from rotting, night grass can be cut for hay, and the Combat Extended airburst shells (155mm / 81mm / 120mm) burst low and cover the ground under themselves instead of throwing their shards over it. Every feature has its own switch in Options - Mod options - TwaiKs.
 
 https://github.com/twayshy/TwaiKs
 
@@ -2189,6 +2647,7 @@ LOADFOLDER_ENTRIES = """        <li>/</li>
         <li IfModActive="Ludeon.RimWorld.Odyssey">Features/Nightgrass</li>
         <li IfModActiveAll="Ludeon.RimWorld.Odyssey,ViTech.HCSKWood">Features/Willowgill</li>
         <li IfModActive="ViTech.HCSKWood">Features/RivenPlywood</li>
+        <li IfModActive="CETeam.CombatExtended">Features/CEAirburst</li>
         <li IfModActive="skyarkhangel.HSK">Features/MassGrave</li>
         <li IfModActiveAll="notfood.seedsplease,ludeon.rimworld.ideology">Features/NobilityExpanded/SeedsPleaseIdeology</li>
         <li IfModActiveAll="notfood.seedsplease,arpomo6.hmc.biomes">Features/NobilityExpanded/SeedsPleaseBiomes</li>
@@ -2203,8 +2662,9 @@ LOADFOLDERS = ('<?xml version="1.0" encoding="utf-8" ?>\n'
                '<!--\n'
                '  RimWorld reverses this list, so the last entry is applied first:\n'
                '  NobilityExpanded (defs) -> Biotech/SeedsPlease/... (patches that extend them)\n'
-               '  -> MassGrave (Core SK, assembly only) -> RivenPlywood and Willowgill\n'
-               '  (Vile\'s Wood You Please) -> Nightgrass (Odyssey) -> "/".\n'
+               '  -> MassGrave (Core SK, assembly only) -> CEAirburst (Combat Extended)\n'
+               '  -> RivenPlywood and Willowgill (Vile\'s Wood You Please) -> Nightgrass\n'
+               '  (Odyssey) -> "/".\n'
                '  A folder that is not loaded is not enumerated at all, so a missing base mod\n'
                '  disables the whole feature without a single error.\n'
                '-->\n'
@@ -2232,6 +2692,20 @@ def write_ru_definjected():
     lines.append("</LanguageData>")
     write(OUT + r"\Features\NobilityExpanded\Languages\Russian\DefInjected"
                 r"\RoyalTitlePermitDef\Rebalanced.xml", "\n".join(lines))
+
+
+def write_ru_thing_definjected():
+    """Russian labels/descriptions of our spawn-only buildings."""
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", ""]
+    for def_name, text in ((AUTODOC_BUILDING, AUTODOC_BUILDING_TEXT),
+                            (CYBER_CLINIC_SHUTTLE, CYBER_CLINIC_BUILDING_TEXT)):
+        _, _, label_ru, desc_ru = text
+        lines.append("    <%s.label>%s</%s.label>" % (def_name, esc(label_ru), def_name))
+        lines.append("    <%s.description>%s</%s.description>" % (def_name, esc(desc_ru), def_name))
+        lines.append("")
+    lines.append("</LanguageData>")
+    write(OUT + r"\Features\NobilityExpanded\Languages\Russian\DefInjected"
+                r"\ThingDef\TwaiKs.xml", "\n".join(lines))
 
 
 def write_ru_hediff_definjected():
@@ -2679,6 +3153,19 @@ def main():
                [replace_count_op("AdvToolDrop", "Tool_Multitool", 2),
                 replace_count_op("AdvToolDropPlus", "Tool_Multitool", 2)])
 
+    # The autodoc capsule: a spawn-only building and the permit that drops it.
+    write_gate(OUT + r"\Features\NobilityExpanded\Patches\96_Autodoc.xml",
+               "Autodoc capsule: a twelve-hour healing pod and the permit that drops it",
+               [add_def_op(autodoc_permit_lines()),
+                add_def_op(autodoc_building_lines())])
+
+    # The cybernetic clinic: a medical shuttle that takes a colonist away and
+    # brings them back cured, with the chosen bionic prosthesis fitted.
+    write_gate(OUT + r"\Features\NobilityExpanded\Patches\98_CyberClinic.xml",
+               "Imperial cybernetic clinic: a medical shuttle and the part-replacing permit",
+               [add_def_op(cyber_clinic_permit_lines()),
+                add_def_op(cyber_shuttle_lines())])
+
     # ---- Melee: four pairs -> basic and advanced pickers
     melee_old = [n for n, p in melee.items()
                  if p["category"] == "Melee" and p["type"] == "Permit"]
@@ -2763,6 +3250,12 @@ def main():
                "plywood-from-planks recipes (folder gated by Vile's Wood You Please)",
                riven_plywood_ops(), RIVEN_FEATURE_ID)
 
+    write_gate(OUT + r"\Features\CEAirburst\Patches\10_CEAirburst.xml",
+               "The 155mm airburst of Combat Extended gets its downward fragment cone back: "
+               "another patch drops it, and without it the shards fly off the map "
+               "(folder gated by Combat Extended)",
+               [airburst_ops()], AIRBURST_FEATURE_ID)
+
     write(OUT + r"\About\About.xml", ABOUT)
     write(OUT + r"\LoadFolders.xml", LOADFOLDERS)
     write_core_keyed()
@@ -2773,6 +3266,7 @@ def main():
     write_ru_main_button_definjected()
     write_ru_ritual_definjected()
     write_ru_village_definjected()
+    write_ru_thing_definjected()
     write_ru_recipe_definjected()
 
     # keyed texts of the feature (set names, dialog strings, courtier comments)
@@ -2800,6 +3294,9 @@ def main():
           % (WILLOWGILL_THING, willow_values()["yield"], willow_values()["tag"],
              willow_values()["minGrowth"], WILLOW_TREE, WILLOWGILL_FEATURE_ID))
     print("riven boards: %s -> %s, feature %s" % (RIVEN_THING, PLYWOOD_THING, RIVEN_FEATURE_ID))
+    print("airburst: %s shells burst at %s cells with cone %s (feature %s)"
+          % (len(AIRBURST_SHELLS), "/".join(sorted({h for _, h, _ in AIRBURST_SHELLS})),
+             "/".join(sorted({a for _, _, a in AIRBURST_SHELLS})), AIRBURST_FEATURE_ID))
     recipes = parse_plywood_recipes()
     users = plywood_users()
     for source, def_name in PLYWOOD_SOURCES.items():

@@ -2,8 +2,9 @@
 <!--
   RimWorld reverses this list, so the last entry is applied first:
   NobilityExpanded (defs) -> Biotech/SeedsPlease/... (patches that extend them)
-  -> MassGrave (Core SK, assembly only) -> RivenPlywood and Willowgill
-  (Vile's Wood You Please) -> Nightgrass (Odyssey) -> "/".
+  -> MassGrave (Core SK, assembly only) -> CEAirburst (Combat Extended)
+  -> RivenPlywood and Willowgill (Vile's Wood You Please) -> Nightgrass
+  (Odyssey) -> "/".
   A folder that is not loaded is not enumerated at all, so a missing base mod
   disables the whole feature without a single error.
 -->
@@ -13,6 +14,7 @@
         <li IfModActive="Ludeon.RimWorld.Odyssey">Features/Nightgrass</li>
         <li IfModActiveAll="Ludeon.RimWorld.Odyssey,ViTech.HCSKWood">Features/Willowgill</li>
         <li IfModActive="ViTech.HCSKWood">Features/RivenPlywood</li>
+        <li IfModActive="CETeam.CombatExtended">Features/CEAirburst</li>
         <li IfModActive="skyarkhangel.HSK">Features/MassGrave</li>
         <li IfModActiveAll="notfood.seedsplease,ludeon.rimworld.ideology">Features/NobilityExpanded/SeedsPleaseIdeology</li>
         <li IfModActiveAll="notfood.seedsplease,arpomo6.hmc.biomes">Features/NobilityExpanded/SeedsPleaseBiomes</li>

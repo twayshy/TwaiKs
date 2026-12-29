@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Autodoc capsule: a twelve-hour healing pod and the permit that drops it -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropResourcesUpdated">
+                        <defName>AutodocDrop</defName>
+                        <label>autodoc capsule</label>
+                        <description>Request a single-use autodoc capsule. It is dropped from orbit, works for twelve hours and then quietly shuts down and dissolves; a colonist ordered inside is cured of wounds and diseases in three hours and let out. Lost limbs and destroyed organs are not restored. Order the pawn inside by right-clicking the capsule.</description>
+                        <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_DropAutodoc</workerClass>
+                        <minTitle>Knight</minTitle>
+                        <permitPointCost>1</permitPointCost>
+                        <cooldownDays>14</cooldownDays>
+                        <royalAid>
+                            <favorCost>7</favorCost>
+                            <targetingRange>39.9</targetingRange>
+                        </royalAid>
+                        <usableOnWorldMap>false</usableOnWorldMap>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Resources</category>
+                                <column>0</column>
+                                <row>10</row>
+                            </li>
+                            <li Class="TwaiKs.Nobility.PermitCardItemsExtension">
+                                <containsOverride>TwaiKsAutodocContains</containsOverride>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <ThingDef ParentName="BuildingBase">
+                        <defName>TwaiKsAutodoc</defName>
+                        <thingClass>TwaiKs.Nobility.Building_Autodoc</thingClass>
+                        <label>autodoc capsule</label>
+                        <description>An imperial field autodoc: a single-use capsule that heals wounds and cures diseases, even serious ones, in three hours. It cannot regrow a lost limb or a destroyed organ. Order a colonist inside through its right-click menu; the capsule lets them out cured and shuts itself down twelve hours after the drop.</description>
+                        <graphicData>
+                            <texPath>Things/Building/Ship/ShipCryptosleepCasket</texPath>
+                            <graphicClass>Graphic_Multi</graphicClass>
+                            <drawSize>(1.5,3)</drawSize>
+                        </graphicData>
+                        <size>(1,2)</size>
+                        <tickerType>Normal</tickerType>
+                        <passability>PassThroughOnly</passability>
+                        <blockWind>true</blockWind>
+                        <fillPercent>0.5</fillPercent>
+                        <canOverlapZones>false</canOverlapZones>
+                        <statBases>
+                            <MaxHitPoints>250</MaxHitPoints>
+                            <Flammability>1.0</Flammability>
+                        </statBases>
+                        <hasInteractionCell>true</hasInteractionCell>
+                        <interactionCellOffset>(1,0,0)</interactionCellOffset>
+                        <containedPawnsSelectable>true</containedPawnsSelectable>
+                        <selectable>true</selectable>
+                        <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+                        <leaveResourcesWhenKilled>true</leaveResourcesWhenKilled>
+                        <filthLeaving>Filth_RubbleBuilding</filthLeaving>
+                        <defaultPlacingRot>North</defaultPlacingRot>
+                        <building>
+                            <destroySound>BuildingDestroyed_Metal_Small</destroySound>
+                            <isPlayerEjectable>true</isPlayerEjectable>
+                        </building>
+                    </ThingDef>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

@@ -23,6 +23,9 @@ namespace TwaiKs
         /// <summary>Vile's Wood You Please: riven boards turn into plywood one for one.</summary>
         public bool rivenplywood = true;
 
+        /// <summary>Combat Extended: the 155mm airburst keeps its downward fragment cone.</summary>
+        public bool ceairburst = true;
+
         /// <summary>Random drop instead of the picker in the weapon/turret/pawn/apparel categories.</summary>
         public bool hardcore = false;
 
@@ -43,6 +46,8 @@ namespace TwaiKs
                     return willowgill;
                 case "rivenplywood":
                     return rivenplywood;
+                case "ceairburst":
+                    return ceairburst;
                 default:
                     return true;
             }
@@ -67,6 +72,9 @@ namespace TwaiKs
                 case "rivenplywood":
                     rivenplywood = value;
                     break;
+                case "ceairburst":
+                    ceairburst = value;
+                    break;
             }
         }
 
@@ -78,6 +86,7 @@ namespace TwaiKs
             Scribe_Values.Look(ref massgrave, "massgrave", true);
             Scribe_Values.Look(ref willowgill, "willowgill", true);
             Scribe_Values.Look(ref rivenplywood, "rivenplywood", true);
+            Scribe_Values.Look(ref ceairburst, "ceairburst", true);
             Scribe_Values.Look(ref hardcore, "hardcore", false);
             Scribe_Values.Look(ref mercy, "mercy", false);
         }

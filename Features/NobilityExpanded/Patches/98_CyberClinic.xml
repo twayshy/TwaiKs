@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Imperial cybernetic clinic: a medical shuttle and the part-replacing permit -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nobility</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropResourcesUpdated">
+                        <defName>CyberClinic</defName>
+                        <label>imperial cybernetic clinic</label>
+                        <description>Request an imperial medical shuttle. Choose a standard body part to be replaced by a cybernetic prosthesis, then send one colonist aboard. The clinic cures every disease, chronic ones included, and fits the prosthesis, restoring that part if it was lost; other missing parts stay missing. The colonist is away for two hours.</description>
+                        <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_CyberClinic</workerClass>
+                        <minTitle>Count</minTitle>
+                        <permitPointCost>6</permitPointCost>
+                        <cooldownDays>45</cooldownDays>
+                        <royalAid>
+                            <favorCost>10</favorCost>
+                            <targetingRange>44.9</targetingRange>
+                        </royalAid>
+                        <usableOnWorldMap>false</usableOnWorldMap>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Prosthetics</category>
+                                <column>1</column>
+                                <row>3</row>
+                            </li>
+                            <li Class="TwaiKs.Nobility.PermitCardItemsExtension">
+                                <containsOverride>TwaiKsCyberClinicContains</containsOverride>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <ThingDef ParentName="BuildingBase">
+                        <defName>TwaiKsImperialCyberShuttle</defName>
+                        <thingClass>TwaiKs.Nobility.Building_ImperialCyberShuttle</thingClass>
+                        <label>imperial medical shuttle</label>
+                        <description>An imperial shuttle of the cybernetic clinic. Order one colonist aboard through its right-click menu: the clinic will cure them of every disease, chronic ones included, and fit the promised cybernetic prosthesis, and the shuttle will bring them home.</description>
+                        <graphicData>
+                            <texPath>Things/Building/Misc/Shuttle</texPath>
+                            <graphicClass>Graphic_Single</graphicClass>
+                            <drawSize>(6,3)</drawSize>
+                            <color>(162,164,149)</color>
+                            <shadowData>
+                                <volume>(4.1, 1.0, 1.8)</volume>
+                                <offset>(0, 0, -0.1)</offset>
+                            </shadowData>
+                        </graphicData>
+                        <altitudeLayer>Building</altitudeLayer>
+                        <size>(5,3)</size>
+                        <tickerType>Normal</tickerType>
+                        <passability>Impassable</passability>
+                        <pathCost>50</pathCost>
+                        <fillPercent>1</fillPercent>
+                        <blockWind>true</blockWind>
+                        <preventDroppingThingsOn>true</preventDroppingThingsOn>
+                        <preventSkyfallersLandingOn>true</preventSkyfallersLandingOn>
+                        <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+                        <hasInteractionCell>true</hasInteractionCell>
+                        <interactionCellOffset>(0, 0, -2)</interactionCellOffset>
+                        <selectable>true</selectable>
+                        <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+                        <drawerType>RealtimeOnly</drawerType>
+                        <uiIconScale>1.4</uiIconScale>
+                        <statBases>
+                            <MaxHitPoints>1000</MaxHitPoints>
+                            <Flammability>0</Flammability>
+                        </statBases>
+                        <building>
+                            <claimable>false</claimable>
+                            <destroySound>BuildingDestroyed_Metal_Big</destroySound>
+                            <isPlayerEjectable>true</isPlayerEjectable>
+                        </building>
+                    </ThingDef>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

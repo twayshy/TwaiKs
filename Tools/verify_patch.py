@@ -33,6 +33,20 @@ HYPNOSIS_EXT_CLASS = "TwaiKs.Nobility.HypnosisPermitExtension"
 HYPNOSIS_HEDIFF = "TwaiKs_CombatHypnosis"
 HYPNOSIS_THOUGHT = "TwaiKs_CombatHypnosisThought"
 HYPNOSIS_CONTAINS_KEY = "TwaiKsHypnosisContains"
+# The autodoc capsule: a spawn-only cryptosleep casket with our ticking class and
+# the permit that drops it. Requirements are copied from the medicine/food order.
+AUTODOC_WORKER = "TwaiKs.Nobility.RoyalTitlePermitWorker_DropAutodoc"
+AUTODOC_BUILDING = "TwaiKsAutodoc"
+AUTODOC_BUILDING_CLASS = "TwaiKs.Nobility.Building_Autodoc"
+AUTODOC_CONTAINS_KEY = "TwaiKsAutodocContains"
+AUTODOC_VALUES = ("Knight", "1", "14", "7", "0", "10")
+# The imperial cybernetic clinic: a medical shuttle and a permit that picks a
+# standard body part, cures every disease and fits the matching bionic part.
+CYBER_WORKER = "TwaiKs.Nobility.RoyalTitlePermitWorker_CyberClinic"
+CYBER_SHUTTLE = "TwaiKsImperialCyberShuttle"
+CYBER_SHUTTLE_CLASS = "TwaiKs.Nobility.Building_ImperialCyberShuttle"
+CYBER_CONTAINS_KEY = "TwaiKsCyberClinicContains"
+CYBER_VALUES = ("Count", "6", "45", "10", "1", "3")
 SANGUOPHAGE_CATEGORY = "Sanguophages"
 RANK_REQUIREMENT_CLASS = "TwaiKs.Nobility.SanguophageRankRequirement"
 SANGUOPHAGE_MAIN_TAB = "TwaiKs.Nobility.MainTabWindow_SanguophageApproval"
@@ -59,6 +73,7 @@ FEATURE_FOLDERS = {
     "Features/Nightgrass": "nightgrass",
     "Features/Willowgill": "willowgill",
     "Features/RivenPlywood": "rivenplywood",
+    "Features/CEAirburst": "ceairburst",
 }
 NIGHTGRASS_FOLDER = "Features/Nightgrass"
 NIGHTGRASS_PATCH = "10_Nightgrass.xml"
@@ -96,6 +111,27 @@ PLYWOOD_CLONES = {
     "SawPlanks_Plywood_Planks": "TwaiKsSawPlywoodFromRivenBoards",
     "MillPlanks_Plywood_Planks": "TwaiKsMillPlywoodFromRivenBoards",
 }
+# Sixth feature: Combat Extended airburst shells. Their fuses burst high above
+# the target (12 cells for the 155mm, 8 for the 81/120mm mortars), and a shard
+# leaving such a point only crosses the column under it when it is nearly
+# vertical - the centre is safe while the rim is shredded. Core SK also drops
+# the 155mm cone, which sends the shards almost horizontally. The feature bursts
+# the shells at 2.5 cells with a downward cone.
+AIRBURST_FOLDER = "Features/CEAirburst"
+AIRBURST_PATCH = "10_CEAirburst.xml"
+AIRBURST_FEATURE_ID = "ceairburst"
+CE_PACKAGE = "CETeam.CombatExtended"
+CE_MOD = (r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld"
+          r"\Mods\CombatExtended\Defs\Ammo\Shell")
+# (defName, CE file, burst height we set, cone we set, CE's own height, CE's cone)
+AIRBURST_SHELLS = (
+    ("Bullet_155mmHowitzerShell_HE_HFuzed", CE_MOD + r"\155mmHowitzer.xml",
+     "2.5", "-90~-10", "12", "-90~-40"),
+    ("Bullet_81mmMortarShell_HE_HFuzed", CE_MOD + r"\81mmMortar.xml",
+     "2.5", "-90~-20", "8", "-90~-48"),
+    ("Bullet_120mmMortarShell_HE_HFuzed", CE_MOD + r"\120mmMortar.xml",
+     "2.5", "-90~-20", "8", "-90~-48"),
+)
 ODYSSEY_PLANTS = (r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld"
                   r"\Data\Odyssey\Defs\ThingDefs_Plants\Plants_Wild.xml")
 SEEDS_CONTAINS_KEY = "HMCSeedsContainsAll"
@@ -427,7 +463,7 @@ def keyed_keys(path):
 def run_scenario(enabled, with_vfe=False):
     root = base_document()
     for folder in application_order():
-        if folder in (NIGHTGRASS_FOLDER, WILLOWGILL_FOLDER, RIVEN_FOLDER):
+        if folder in (NIGHTGRASS_FOLDER, WILLOWGILL_FOLDER, RIVEN_FOLDER, AIRBURST_FOLDER):
             continue
         if not with_vfe and folder.endswith("VanillaFactionExpandedEmpire"):
             continue
@@ -611,6 +647,55 @@ def run_riven_scenario(enabled):
                                RIVEN_PATCH, RIVEN_FEATURE_ID, enabled)
 
 
+def airburst_document(drop_angle=True):
+    """The real CE airburst projectiles, as this pack ships them.
+
+    The vanilla CE files carry the downward cones; Core SK replaces the whole
+    fragments comp of the 155mm, so the merged def has none. With drop_angle the
+    field is removed from every shell (the worst case), otherwise CE's own values
+    stay. None when Combat Extended is not installed.
+    """
+    if not all(os.path.isfile(path) for _, path, _, _, _, _ in AIRBURST_SHELLS):
+        return None
+    root = ET.Element("Defs")
+    for def_name, path, _, _, _, _ in AIRBURST_SHELLS:
+        node = None
+        for candidate in ET.parse(path).getroot().findall("ThingDef"):
+            if candidate.findtext("defName") == def_name:
+                node = candidate
+                break
+        if node is None:
+            return None
+        if drop_angle:
+            comp = node.find('comps/li[@Class="CombatExtended.CompProperties_Fragments"]')
+            if comp is None:
+                return None
+            angle = comp.find("fragAngleRange")
+            if angle is not None:
+                comp.remove(angle)
+        root.append(node)
+    return root
+
+
+def run_airburst_scenario(enabled, drop_angle=True):
+    root = airburst_document(drop_angle)
+    if root is None:
+        return None
+    return apply_feature_patch(root, AIRBURST_FOLDER, AIRBURST_PATCH,
+                               AIRBURST_FEATURE_ID, enabled)
+
+
+def airburst_values(root, def_name):
+    """(burst height, fragment cone) of one shell in the document."""
+    if root is None:
+        return None, None
+    height = resolve(root, 'Defs/ThingDef[defName="%s"]/projectile/aimHeightOffset' % def_name)
+    comp = resolve(root, 'Defs/ThingDef[defName="%s"]/comps/'
+                         'li[@Class="CombatExtended.CompProperties_Fragments"]' % def_name)
+    return (height.text if height is not None else None,
+            comp.findtext("fragAngleRange") if comp is not None else None)
+
+
 def plywood_source_recipes():
     """workAmount/count/product of the mod's own plywood-from-planks recipes."""
     result = {}
@@ -674,6 +759,8 @@ def main():
           "willowgill patch is gated by both Odyssey and Vile's Wood You Please")
     check('IfModActive="%s">%s<' % (WYP_PACKAGE, RIVEN_FOLDER) in folders_xml,
           "riven board recipes are gated by Vile's Wood You Please")
+    check('IfModActive="%s">%s<' % (CE_PACKAGE, AIRBURST_FOLDER) in folders_xml,
+          "the airburst patch is gated by Combat Extended")
     check('IfModActive="%s">%s<' % (MASSGRAVE_REQUIRE, MASSGRAVE_FOLDER) in folders_xml,
           "the mass grave assembly is gated by Core SK")
     check('IfModActiveAll="Ludeon.RimWorld.Biotech,Ludeon.RimWorld.Ideology">'
@@ -686,7 +773,7 @@ def main():
     check(order[-1] in ("/", "\\"), "root folder is applied last")
 
     feature_files = glob.glob(MOD + r"\Features\**\Patches\*.xml", recursive=True)
-    check(len(feature_files) == 26, "twenty-six gated patch files (%d found)" % len(feature_files))
+    check(len(feature_files) == 29, "twenty-nine gated patch files (%d found)" % len(feature_files))
     for path in feature_files:
         operations = ET.parse(path).getroot().findall("Operation")
         gated = len(operations) == 1 and (operations[0].get("Class") or "") == GATE_CLASS
@@ -699,6 +786,8 @@ def main():
           "no ungated Defs folder inside the willowgill feature")
     check(not os.path.isdir(MOD + r"\Features\RivenPlywood\Defs"),
           "no ungated Defs folder inside the riven board feature")
+    check(not os.path.isdir(MOD + r"\Features\CEAirburst\Defs"),
+          "no ungated Defs folder inside the airburst feature")
 
     print("\n[assemblies]")
     core_dll = MOD + r"\Assemblies\TwaiKs.Core.dll"
@@ -739,6 +828,11 @@ def main():
     check('case "%s":' % MASSGRAVE_FEATURE_ID in settings_src
           and 'ref massgrave, "%s"' % MASSGRAVE_FEATURE_ID in settings_src,
           "the mass grave switch is stored in the mod settings")
+    check('id = "%s"' % AIRBURST_FEATURE_ID in features_src and CE_PACKAGE in features_src,
+          "the airburst switch is registered with Combat Extended as its requirement")
+    check('case "%s":' % AIRBURST_FEATURE_ID in settings_src
+          and 'ref ceairburst, "%s"' % AIRBURST_FEATURE_ID in settings_src,
+          "the airburst switch is stored in the mod settings")
     hardcore_src = read(SRC + r"\nobility\HardcoreBaseResourcePatch.cs")
     check("DropResourcesWithDialog" in hardcore_src
           and "BeginCallResourcesToCaravan" in hardcore_src
@@ -785,6 +879,60 @@ def main():
           and "ReturnToFaction" not in comp_src
           and comp_src.count("ReleaseFromColony();") == 1,
           "the hypnosis end never touches faction relations or a prisoner")
+    autodoc_src = read(SRC + r"\nobility\Building_Autodoc.cs")
+    check("Building_CryptosleepCasket" in autodoc_src
+          and "HealthUtility.Cure" in autodoc_src
+          and "Hediff_MissingPart" in autodoc_src
+          and "GenDate.TicksPerHour * 3" in autodoc_src
+          and "GenDate.TicksPerHour * 12" in autodoc_src,
+          "the autodoc cures hediffs in three hours and lives for twelve")
+    check("DestroyMode.Vanish" in autodoc_src
+          and "PawnComponentsUtility.AddComponentsForSpawn" in autodoc_src
+          and "CryptosleepSickness" not in autodoc_src,
+          "the autodoc ejects without cryptosleep sickness and vanishes quietly")
+    autodoc_worker_src = read(SRC + r"\nobility\RoyalTitlePermitWorker_DropAutodoc.cs")
+    check("DropPodUtility.MakeDropPodAt" in autodoc_worker_src
+          and "spawnWipeMode = WipeMode.Vanish" in autodoc_worker_src
+          and "GenSpawn.CanSpawnAt" in autodoc_worker_src,
+          "the autodoc permit drops the building itself in a supply pod")
+    cyber_src = read(SRC + r"\nobility\CyberClinicUtility.cs")
+    check("Hediff_MissingPart" in cyber_src and "HealthUtility.Cure" in cyber_src
+          and "def.isBad" in cyber_src and "chronic" in cyber_src.lower()
+          and "GenDate.TicksPerHour * 2" in cyber_src,
+          "the cyber clinic cures everything but missing parts, chronic diseases included")
+    check("Hediff_AddedPart" in cyber_src and "BionicArm" in cyber_src
+          and "BionicHand" in cyber_src and "BionicKidney" in cyber_src,
+          "the clinic offers real bionics, both sides, and skips parts this build lacks")
+    shuttle_src = read(SRC + r"\nobility\Building_ImperialCyberShuttle.cs")
+    check("Building_CryptosleepCasket" in shuttle_src
+          and "JobDefOf.EnterCryptosleepCasket" in shuttle_src
+          and "CryptosleepSickness" not in shuttle_src
+          and "PawnComponentsUtility.AddComponentsForSpawn" not in shuttle_src,
+          "the shuttle reuses the casket entry job and ejects without sickness")
+    check("DestroyMode.Vanish" in shuttle_src
+          and "Shuttle_PawnExit" in shuttle_src
+          and "flightStarted" in shuttle_src
+          and "CanOpen => false" in shuttle_src,
+          "the shuttle takes off, cannot be opened by hand and vanishes when the flight is over")
+    clinic_src = read(SRC + r"\nobility\ImperialCyberClinicMapComponent.cs")
+    check("MapComponent" in clinic_src and "IThingHolder" in clinic_src
+          and "Scribe_Deep.Look" in clinic_src
+          and "TryTransferToContainer" in clinic_src
+          and "CellFinder.TryFindRandomCellNear" in clinic_src
+          and "ShuttleCanLandHere" in clinic_src,
+          "the clinic is a saved map component that brings the patient back")
+    cyber_worker_src = read(SRC + r"\nobility\RoyalTitlePermitWorker_CyberClinic.cs")
+    check("Dialog_ChooseCyberPart" in cyber_worker_src
+          and "DrawShuttleGhost" in cyber_worker_src
+          and "ShuttleCanLandHere" in cyber_worker_src
+          and "GenSpawn.Spawn" in cyber_worker_src,
+          "the clinic permit picks a part, previews the shuttle and lands it")
+    check("RoyalTitlePermitWorker_ChooseApparelSet.ShouldRandomize" in cyber_worker_src,
+          "the clinic respects hardcore/mercy randomisation")
+    ender_src = read(SRC + r"\nobility\CyberClinicGameEnderPatch.cs")
+    check("GameEnder" in ender_src and "CheckOrUpdateGameOver" in ender_src
+          and "AnyFreeColonistAway" in ender_src,
+          "a colony whose only colonist is at the clinic does not count as dead")
     approval_src = read(SRC + r"\nobility\SanguophageApprovalComponent.cs")
     check("GameComponent" in approval_src and "Scribe_Values.Look" in approval_src
           and "Award" in approval_src and "Join" in approval_src
@@ -1076,12 +1224,123 @@ def main():
         check(thought.findtext("stages/li/baseMoodEffect") == "100",
               HYPNOSIS_THOUGHT + ": +100 mood")
 
+    # ---- Autodoc capsule (core patch folder): a twelve-hour healing pod
+    permit = node_of(root, "AutodocDrop")
+    check(permit is not None, "AutodocDrop exists")
+    title, points, cooldown, honor, column, row = AUTODOC_VALUES
+    if permit is not None:
+        check(permit.get("ParentName") == "DropResourcesUpdated",
+              "AutodocDrop: targeted drop-permit parent")
+        check(permit.findtext("workerClass") == AUTODOC_WORKER,
+              "AutodocDrop uses the autodoc worker")
+        check(permit.findtext("minTitle") == title,
+              "AutodocDrop: title %s, like the medicine/food order" % title)
+        check(permit.findtext("permitPointCost") == points,
+              "AutodocDrop: costs %s permit point, like the medicine/food order" % points)
+        check(permit.findtext("cooldownDays") == cooldown,
+              "AutodocDrop: %s days between drops, like the medicine/food order" % cooldown)
+        royal_aid = permit.find("royalAid")
+        check(royal_aid is not None and royal_aid.findtext("favorCost") == honor,
+              "AutodocDrop: honor cost %s, like the medicine/food order" % honor)
+        check(royal_aid is not None and royal_aid.findtext("targetingRange") == "39.9",
+              "AutodocDrop: 39.9 tile drop range")
+        check(permit.findtext("usableOnWorldMap") == "false",
+              "AutodocDrop: map only (a world pawn cannot be dropped at)")
+        pel = extension_class_of(permit, "NobilityExpanded.PermitExtensionList")
+        check(pel is not None and pel.findtext("type") == "Permit"
+              and pel.findtext("category") == "Resources"
+              and pel.findtext("row") == row and pel.findtext("column") == column,
+              "AutodocDrop: Resources cell (%s, %s)" % (column, row))
+        card = extension_class_of(permit, "TwaiKs.Nobility.PermitCardItemsExtension")
+        check(card is not None and card.findtext("containsOverride") == AUTODOC_CONTAINS_KEY,
+              "AutodocDrop: card override is " + AUTODOC_CONTAINS_KEY)
+        check(extension_of(permit) is None,
+              "AutodocDrop is a targeted permit, not a picker")
+
+    capsule = node_of_tag(root, "ThingDef", AUTODOC_BUILDING)
+    check(capsule is not None, AUTODOC_BUILDING + " exists")
+    if capsule is not None:
+        check(capsule.findtext("thingClass") == AUTODOC_BUILDING_CLASS,
+              AUTODOC_BUILDING + ": uses our building class")
+        check(capsule.findtext("tickerType") == "Normal",
+              AUTODOC_BUILDING + ": ticks every frame (treatment and lifetime)")
+        check(capsule.findtext("size") == "(1,2)"
+              and capsule.findtext("defaultPlacingRot") == "North",
+              AUTODOC_BUILDING + ": 1x2 capsule placed north, like the casket")
+        check(capsule.findtext("hasInteractionCell") == "true"
+              and capsule.findtext("interactionCellOffset") == "(1,0,0)",
+              AUTODOC_BUILDING + ": pawns walk up to its side")
+        check(capsule.findtext("building/isPlayerEjectable") == "true",
+              AUTODOC_BUILDING + ": the enter job does not warn about a permanent casket")
+        check(capsule.find("designationCategory") is None,
+              AUTODOC_BUILDING + ": not buildable from the architect menu")
+        check(capsule.findtext("graphicData/texPath")
+              == "Things/Building/Ship/ShipCryptosleepCasket",
+              AUTODOC_BUILDING + ": reuses the vanilla casket art")
+
+    # ---- Imperial cybernetic clinic (Prosthetics): a part choice and a shuttle
+    permit = node_of(root, "CyberClinic")
+    check(permit is not None, "CyberClinic exists")
+    title, points, cooldown, honor, column, row = CYBER_VALUES
+    if permit is not None:
+        check(permit.get("ParentName") == "DropResourcesUpdated",
+              "CyberClinic: targeted drop-permit parent")
+        check(permit.findtext("workerClass") == CYBER_WORKER,
+              "CyberClinic uses the clinic worker")
+        check(permit.findtext("minTitle") == title,
+              "CyberClinic: title %s, like the cybernetic prosthetic drop" % title)
+        check(permit.findtext("permitPointCost") == points,
+              "CyberClinic: costs %s permit points" % points)
+        check(permit.findtext("cooldownDays") == cooldown,
+              "CyberClinic: %s days between flights" % cooldown)
+        royal_aid = permit.find("royalAid")
+        check(royal_aid is not None and royal_aid.findtext("favorCost") == honor,
+              "CyberClinic: honor cost %s" % honor)
+        check(royal_aid is not None and royal_aid.findtext("targetingRange") == "44.9",
+              "CyberClinic: 44.9 tile landing range, like the vanilla shuttle")
+        check(permit.findtext("usableOnWorldMap") == "false",
+              "CyberClinic: map only (a shuttle cannot land on the world map)")
+        pel = extension_class_of(permit, "NobilityExpanded.PermitExtensionList")
+        check(pel is not None and pel.findtext("type") == "Permit"
+              and pel.findtext("category") == "Prosthetics"
+              and pel.findtext("row") == row and pel.findtext("column") == column,
+              "CyberClinic: Prosthetics cell (%s, %s)" % (column, row))
+        card = extension_class_of(permit, "TwaiKs.Nobility.PermitCardItemsExtension")
+        check(card is not None and card.findtext("containsOverride") == CYBER_CONTAINS_KEY,
+              "CyberClinic: card override is " + CYBER_CONTAINS_KEY)
+        check(extension_of(permit) is None,
+              "CyberClinic is a targeted permit, not a picker")
+
+    shuttle = node_of_tag(root, "ThingDef", CYBER_SHUTTLE)
+    check(shuttle is not None, CYBER_SHUTTLE + " exists")
+    if shuttle is not None:
+        check(shuttle.findtext("thingClass") == CYBER_SHUTTLE_CLASS,
+              CYBER_SHUTTLE + ": uses our shuttle class")
+        check(shuttle.findtext("tickerType") == "Normal",
+              CYBER_SHUTTLE + ": ticks every frame (boarding and returning)")
+        check(shuttle.findtext("size") == "(5,3)"
+              and shuttle.findtext("terrainAffordanceNeeded") == "Light",
+              CYBER_SHUTTLE + ": 5x3, same footprint as the vanilla shuttle")
+        check(shuttle.findtext("hasInteractionCell") == "true"
+              and shuttle.findtext("interactionCellOffset") == "(0, 0, -2)",
+              CYBER_SHUTTLE + ": pawns walk up to its side")
+        check(shuttle.findtext("building/isPlayerEjectable") == "true",
+              CYBER_SHUTTLE + ": the enter job does not warn about a permanent casket")
+        check(shuttle.find("designationCategory") is None,
+              CYBER_SHUTTLE + ": not buildable from the architect menu")
+        check(shuttle.find("isCryptosleepCasket") is None,
+              CYBER_SHUTTLE + ": pawns do not mistake it for a real cryptosleep casket")
+        check(shuttle.findtext("graphicData/texPath") == "Things/Building/Misc/Shuttle",
+              CYBER_SHUTTLE + ": reuses the imperial shuttle art")
+
     # ---- The sanguophages' approval scale (Biotech sub-folder)
     categories = resolve(root, 'Defs/NobilityExpanded.RoyaltyPermitCategoryTableDef'
                          '[defName="PermitCategoryTable"]/categories')
     category_names = [li.text for li in categories.findall("li")] if categories is not None else []
     check(SANGUOPHAGE_CATEGORY in category_names,
           "the Sanguophages category is listed in PermitCategoryTable")
+    check("Prosthetics" in category_names,
+          "the Prosthetics category is listed in PermitCategoryTable")
     for def_name, min_points, order in SANGUOPHAGE_RANKS:
         rank = node_of_tag(root, "TwaiKs.Nobility.SanguophageRankDef", def_name)
         check(rank is not None, def_name + " exists")
@@ -1417,6 +1676,14 @@ def main():
               + list(RESOURCE_MERGES)
               + ["SanguophageImplant", "VampireThrallsDrop", "SanguophageHypnosis"]),
           "switched off: none of the TwaiKs permits are added")
+    check(node_of_tag(off_root, "ThingDef", AUTODOC_BUILDING) is None,
+          "switched off: no autodoc capsule is added")
+    check(node_of(off_root, "AutodocDrop") is None,
+          "switched off: no autodoc permit is added")
+    check(node_of(off_root, "CyberClinic") is None,
+          "switched off: no cyber clinic permit is added")
+    check(node_of_tag(off_root, "ThingDef", CYBER_SHUTTLE) is None,
+          "switched off: no imperial medical shuttle is added")
     check(node_of_tag(off_root, "HediffDef", THRALL_HEDIFF) is None,
           "switched off: the thrall hypnosis is not added")
     check(node_of_tag(off_root, "HediffDef", HYPNOSIS_HEDIFF) is None,
@@ -1539,6 +1806,26 @@ def main():
         check(node_of_tag(off_root, "RecipeDef", def_name) is None,
               def_name + " is gone when switched off")
 
+    print("\n[airburst]")
+    on_root = run_airburst_scenario(True)
+    if on_root is None:
+        print("  Combat Extended airburst shells not found, section skipped")
+    else:
+        off_root = run_airburst_scenario(False)
+        vanilla_root = run_airburst_scenario(True, drop_angle=False)
+        for def_name, _, height, angle, ce_height, _ in AIRBURST_SHELLS:
+            check(airburst_values(on_root, def_name) == (height, angle),
+                  "%s: bursts at %s cells with the downward cone %s when enabled"
+                  % (def_name, height, angle))
+            check(airburst_values(vanilla_root, def_name) == (height, angle),
+                  "%s: CE's own cone is replaced with the same values" % def_name)
+            check(airburst_values(off_root, def_name) == (ce_height, None),
+                  "%s: %s cells and no cone when switched off" % (def_name, ce_height))
+        body = thing_body(AIRBURST_SHELLS[0][0])
+        if body and "<aimHeightOffset>12</aimHeightOffset>" in body:
+            print("  note: the running game's export still bursts the 155mm at 12 cells,")
+            print("  so without the feature its centre stays safe")
+
     print("\n[no base mod]")
     check(feature_files and all("\\Features\\" in p for p in feature_files),
           "every feature patch lives in a LoadFolders-gated feature folder")
@@ -1553,10 +1840,33 @@ def main():
                "TwaiKs_Feature_MassGrave_Label", "TwaiKs_Feature_MassGrave_Desc",
                "TwaiKs_Feature_Willowgill_Label", "TwaiKs_Feature_Willowgill_Desc",
                "TwaiKs_Feature_RivenPlywood_Label", "TwaiKs_Feature_RivenPlywood_Desc",
+               "TwaiKs_Feature_CEAirburst_Label", "TwaiKs_Feature_CEAirburst_Desc",
                "TwaiKs_SaveWarning", "TwaiKs_RestartHint",
                "TwaiKs_Settings_Hardcore", "TwaiKs_Settings_Hardcore_Desc",
-               "TwaiKs_Settings_Mercy", "TwaiKs_Settings_Mercy_Desc"} <= keys,
-              lang + ": core settings strings")
+               "TwaiKs_Settings_Mercy", "TwaiKs_Settings_Mercy_Desc",
+               "TwaiKsAutodocContains", "TwaiKsEnterAutodoc",
+               "TwaiKsAutodocHealedMessage", "TwaiKsAutodocShutdownMessage",
+               "TwaiKsAutodocShuttingDown", "TwaiKsAutodocLifetime",
+               "TwaiKsAutodocTreating", "TwaiKsAutodocMissing",
+               "TwaiKsAutodocNoRoom", "TwaiKsAutodocOccupied",
+               "TwaiKsCyberClinicContains", "TwaiKsCyberChoosePart",
+               "TwaiKsCyberNoParts", "TwaiKsCyberPartDescription",
+               "TwaiKsCyberPartLabel", "TwaiKsCyberSideLeft", "TwaiKsCyberSideRight",
+               "TwaiKsCyberPartArm", "TwaiKsCyberPartLeg", "TwaiKsCyberPartHand",
+               "TwaiKsCyberPartFoot", "TwaiKsCyberPartEye", "TwaiKsCyberPartEar",
+               "TwaiKsCyberPartSpine", "TwaiKsCyberPartStomach",
+               "TwaiKsCyberPartHeart", "TwaiKsCyberPartLung", "TwaiKsCyberPartKidney",
+               "TwaiKsCyberPartLiver", "TwaiKsCyberPartJaw", "TwaiKsCyberPartTongue",
+               "TwaiKsCyberHomeOnly", "TwaiKsCyberMissing", "TwaiKsCyberNoPartChosen",
+               "TwaiKsCyberOutOfRange", "TwaiKsCyberArrived", "TwaiKsCyberEnter",
+               "TwaiKsCyberOccupied", "TwaiKsCyberReturning", "TwaiKsCyberColonistOnly",
+               "TwaiKsCyberUnconscious", "TwaiKsCyberInMentalState", "TwaiKsCyberIncapacitated", "TwaiKsCyberNoSuchPart",
+               "TwaiKsCyberAlreadyImplanted", "TwaiKsCyberParentMissing",
+               "TwaiKsCyberCovered", "TwaiKsCyberPromised", "TwaiKsCyberWaiting",
+               "TwaiKsCyberDeparting", "TwaiKsCyberAway", "TwaiKsCyberDurationHours",
+               "TwaiKsCyberDurationDays", "TwaiKsCyberDeparted", "TwaiKsCyberReturned",
+               "TwaiKsCyberReturnedCured"} <= keys,
+              lang + ": core settings strings and autodoc/cyber clinic strings")
         feature_keys = keyed_keys(MOD + r"\Features\NobilityExpanded\Languages\%s\Keyed\Rebalanced.xml" % lang)
         check(SEEDS_CONTAINS_KEY in feature_keys, lang + ": " + SEEDS_CONTAINS_KEY)
         card_keys = {spec[5] for spec in WEAPON_PERMITS.values()}
@@ -1681,6 +1991,27 @@ def main():
             keys = keyed_keys(path)
             check("%s.label" % def_name in keys and "%s.description" % def_name in keys,
                   "Russian %s text for %s" % (tag, def_name))
+
+    permit_ru = (MOD + r"\Features\NobilityExpanded\Languages\Russian\DefInjected"
+                 r"\RoyalTitlePermitDef\Rebalanced.xml")
+    check(os.path.isfile(permit_ru), "the Russian autodoc permit text lives in the feature folder")
+    if os.path.isfile(permit_ru):
+        permit_keys = keyed_keys(permit_ru)
+        check("AutodocDrop.label" in permit_keys and "AutodocDrop.description" in permit_keys,
+              "Russian label and description of the autodoc permit")
+        check("CyberClinic.label" in permit_keys and "CyberClinic.description" in permit_keys,
+              "Russian label and description of the cyber clinic permit")
+    thing_ru = (MOD + r"\Features\NobilityExpanded\Languages\Russian\DefInjected"
+                r"\ThingDef\TwaiKs.xml")
+    check(os.path.isfile(thing_ru), "the Russian autodoc capsule text lives in the feature folder")
+    if os.path.isfile(thing_ru):
+        thing_keys = keyed_keys(thing_ru)
+        check(AUTODOC_BUILDING + ".label" in thing_keys
+              and AUTODOC_BUILDING + ".description" in thing_keys,
+              "Russian label and description of the autodoc capsule")
+        check(CYBER_SHUTTLE + ".label" in thing_keys
+              and CYBER_SHUTTLE + ".description" in thing_keys,
+              "Russian label and description of the imperial medical shuttle")
 
     riven_ru = (MOD + r"\Features\RivenPlywood\Languages\Russian\DefInjected"
                 r"\RecipeDef\TwaiKs.xml")

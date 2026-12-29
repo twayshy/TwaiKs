@@ -1,0 +1,72 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- The 155mm airburst of Combat Extended gets its downward fragment cone back: another patch drops it, and without it the shards fly off the map (folder gated by Combat Extended) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>ceairburst</feature>
+        <operations>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/ThingDef[defName="Bullet_155mmHowitzerShell_HE_HFuzed"]/projectile/aimHeightOffset</xpath>
+                <match Class="PatchOperationReplace">
+                    <xpath>Defs/ThingDef[defName="Bullet_155mmHowitzerShell_HE_HFuzed"]/projectile/aimHeightOffset</xpath>
+                    <value><aimHeightOffset>2.5</aimHeightOffset></value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/ThingDef[defName="Bullet_155mmHowitzerShell_HE_HFuzed"]/comps/li[@Class="CombatExtended.CompProperties_Fragments"]</xpath>
+                <match Class="PatchOperationConditional">
+                    <xpath>Defs/ThingDef[defName="Bullet_155mmHowitzerShell_HE_HFuzed"]/comps/li[@Class="CombatExtended.CompProperties_Fragments"]/fragAngleRange</xpath>
+                    <match Class="PatchOperationReplace">
+                        <xpath>Defs/ThingDef[defName="Bullet_155mmHowitzerShell_HE_HFuzed"]/comps/li[@Class="CombatExtended.CompProperties_Fragments"]/fragAngleRange</xpath>
+                        <value><fragAngleRange>-90~-10</fragAngleRange></value>
+                    </match>
+                    <nomatch Class="PatchOperationAdd">
+                        <xpath>Defs/ThingDef[defName="Bullet_155mmHowitzerShell_HE_HFuzed"]/comps/li[@Class="CombatExtended.CompProperties_Fragments"]</xpath>
+                        <value><fragAngleRange>-90~-10</fragAngleRange></value>
+                    </nomatch>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/ThingDef[defName="Bullet_81mmMortarShell_HE_HFuzed"]/projectile/aimHeightOffset</xpath>
+                <match Class="PatchOperationReplace">
+                    <xpath>Defs/ThingDef[defName="Bullet_81mmMortarShell_HE_HFuzed"]/projectile/aimHeightOffset</xpath>
+                    <value><aimHeightOffset>2.5</aimHeightOffset></value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/ThingDef[defName="Bullet_81mmMortarShell_HE_HFuzed"]/comps/li[@Class="CombatExtended.CompProperties_Fragments"]</xpath>
+                <match Class="PatchOperationConditional">
+                    <xpath>Defs/ThingDef[defName="Bullet_81mmMortarShell_HE_HFuzed"]/comps/li[@Class="CombatExtended.CompProperties_Fragments"]/fragAngleRange</xpath>
+                    <match Class="PatchOperationReplace">
+                        <xpath>Defs/ThingDef[defName="Bullet_81mmMortarShell_HE_HFuzed"]/comps/li[@Class="CombatExtended.CompProperties_Fragments"]/fragAngleRange</xpath>
+                        <value><fragAngleRange>-90~-20</fragAngleRange></value>
+                    </match>
+                    <nomatch Class="PatchOperationAdd">
+                        <xpath>Defs/ThingDef[defName="Bullet_81mmMortarShell_HE_HFuzed"]/comps/li[@Class="CombatExtended.CompProperties_Fragments"]</xpath>
+                        <value><fragAngleRange>-90~-20</fragAngleRange></value>
+                    </nomatch>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/ThingDef[defName="Bullet_120mmMortarShell_HE_HFuzed"]/projectile/aimHeightOffset</xpath>
+                <match Class="PatchOperationReplace">
+                    <xpath>Defs/ThingDef[defName="Bullet_120mmMortarShell_HE_HFuzed"]/projectile/aimHeightOffset</xpath>
+                    <value><aimHeightOffset>2.5</aimHeightOffset></value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/ThingDef[defName="Bullet_120mmMortarShell_HE_HFuzed"]/comps/li[@Class="CombatExtended.CompProperties_Fragments"]</xpath>
+                <match Class="PatchOperationConditional">
+                    <xpath>Defs/ThingDef[defName="Bullet_120mmMortarShell_HE_HFuzed"]/comps/li[@Class="CombatExtended.CompProperties_Fragments"]/fragAngleRange</xpath>
+                    <match Class="PatchOperationReplace">
+                        <xpath>Defs/ThingDef[defName="Bullet_120mmMortarShell_HE_HFuzed"]/comps/li[@Class="CombatExtended.CompProperties_Fragments"]/fragAngleRange</xpath>
+                        <value><fragAngleRange>-90~-20</fragAngleRange></value>
+                    </match>
+                    <nomatch Class="PatchOperationAdd">
+                        <xpath>Defs/ThingDef[defName="Bullet_120mmMortarShell_HE_HFuzed"]/comps/li[@Class="CombatExtended.CompProperties_Fragments"]</xpath>
+                        <value><fragAngleRange>-90~-20</fragAngleRange></value>
+                    </nomatch>
+                </match>
+            </li>
+        </operations>
+    </Operation>
+</Patch>
