@@ -8,10 +8,10 @@
     <HMCSeedsContainsAll>all seed types</HMCSeedsContainsAll>
 
     <!-- Weapon permits: one line instead of a hundred options on the card -->
-    <HMCWeaponsEntertainmentContains>a bow, crossbow or pistol of your choice, good quality, ammo included</HMCWeaponsEntertainmentContains>
-    <HMCWeaponsHuntingContains>an SMG, shotgun or Lee-Enfield rifle of your choice, good quality, ammo included</HMCWeaponsHuntingContains>
-    <HMCWeaponsWarContains>a rifle, sniper rifle, machine gun or grenade launcher of your choice, good quality, ammo included</HMCWeaponsWarContains>
-    <HMCWeaponsFuturisticContains>a blaster, laser rifle, plasmer or charge rifle of your choice, good quality, ammo included</HMCWeaponsFuturisticContains>
+    <HMCWeaponsEntertainmentContains>one bow, crossbow or pistol, picked at random, good quality, ammo included</HMCWeaponsEntertainmentContains>
+    <HMCWeaponsHuntingContains>one SMG, shotgun or Lee-Enfield rifle, picked at random, good quality, ammo included</HMCWeaponsHuntingContains>
+    <HMCWeaponsWarContains>one rifle, sniper rifle, machine gun or grenade launcher, picked at random, good quality, ammo included</HMCWeaponsWarContains>
+    <HMCWeaponsFuturisticContains>one blaster, laser rifle, plasmer or charge rifle, picked at random, good quality, ammo included</HMCWeaponsFuturisticContains>
 
     <!-- Set names -->
     <HMCSet_Smith_Label>smith outfit</HMCSet_Smith_Label>
@@ -34,6 +34,10 @@
     <HMCSet_Constructor_Desc>Tactical gloves, work trousers, apron, basic shirt and a backpack.</HMCSet_Constructor_Desc>
     <HMCSet_Hazmat_Label>hazmat outfit</HMCSet_Hazmat_Label>
     <HMCSet_Hazmat_Desc>Hazard helmet and vest for work in radioactive environments.</HMCSet_Hazmat_Desc>
+    <HMCSet_AdvancedOutfit_Label>advanced outfit</HMCSet_AdvancedOutfit_Label>
+    <HMCSet_AdvancedOutfit_Desc>Scullery maid uniform, tourist hat, backpack, sunshades, spurred boots and oven mitts: plain cloth and leather, with steel frames for the shades.</HMCSet_AdvancedOutfit_Desc>
+    <HMCSet_WinterClothes_Label>winter clothes</HMCSet_WinterClothes_Label>
+    <HMCSet_WinterClothes_Desc>Long coat, fancy pants, leather gloves, tailcap and a button-down shirt: ordinary materials, cut neither for extreme heat nor for extreme cold.</HMCSet_WinterClothes_Desc>
     <HMCSet_Royal_Label>royal outfit</HMCSet_Royal_Label>
     <HMCSet_Royal_Desc>Ruffle shirt, royal vest, corset, royal robe and a crown.</HMCSet_Royal_Desc>
     <HMCSet_Psychic_Label>psychic outfit</HMCSet_Psychic_Label>
@@ -43,21 +47,21 @@
     <DropComment_ApparelBasicSetDrop>Plain working clothes. Do not expect velvet for this price, but it will keep hands and back safe.</DropComment_ApparelBasicSetDrop>
     <DropComment_ApparelAdvancedSetDrop>Clothes for those who actually work. Tell us what you command and we will pick something.</DropComment_ApparelAdvancedSetDrop>
     <DropComment_ApparelEliteSetDrop>For your high station. Fabrics worthy of a court and quality you will not be ashamed of.</DropComment_ApparelEliteSetDrop>
-    <DropComment_RangedEntertainmentDrop>Something to hunt rabbits with, or to show off at the range. Pick whatever suits your mood.</DropComment_RangedEntertainmentDrop>
-    <DropComment_RangedHuntingDrop>For hunting and for keeping your own hide whole. A practical choice, as requested.</DropComment_RangedHuntingDrop>
-    <DropComment_RangedWarDrop>Weapons for a real war. There are no toys in this crate.</DropComment_RangedWarDrop>
-    <DropComment_RangedFuturisticDrop>Things that hum and glow. Do try not to melt your own feet.</DropComment_RangedFuturisticDrop>
+    <DropComment_RangedEntertainmentDrop>Something to hunt rabbits with, or to show off at the range. The crate decides which one; complaining is not a permit.</DropComment_RangedEntertainmentDrop>
+    <DropComment_RangedHuntingDrop>For hunting and for keeping your own hide whole. The steward packs one of them and does not take requests.</DropComment_RangedHuntingDrop>
+    <DropComment_RangedWarDrop>Weapons for a real war. Which one you get is a matter of luck, not of taste.</DropComment_RangedWarDrop>
+    <DropComment_RangedFuturisticDrop>Things that hum and glow. The armoury picks one at random; do try not to melt your own feet.</DropComment_RangedFuturisticDrop>
     <DropComment_BalancedArmorDrop>A certain eccentric count, twai, insisted that his soldiers should be able to do fine work in full plate instead of handing the job to the serfs like any sensible noble. Here it is: armour that does not get in the way of the hands.</DropComment_BalancedArmorDrop>
     <DropComment_BalancedArmorDropPlus>The same odd notion, only the count found better alloys for it. His soldiers now grumble that the plate is too light to feel heroic.</DropComment_BalancedArmorDropPlus>
     <!-- The base mod ships no English name for the Colonists tab -->
     <PermitCategory_Colonists>Colonists</PermitCategory_Colonists>
 
     <!-- Merged permit groups: one card line instead of long item lists -->
-    <HMCTurretsMedievalContains>a ballista or a catapult of your choice, ammo included</HMCTurretsMedievalContains>
-    <HMCTurretsStandardContains>a machine gun or anti-tank system of your choice, ammo included</HMCTurretsStandardContains>
-    <HMCTurretsArtilleryContains>a mortar or an artillery piece of your choice, ammo included</HMCTurretsArtilleryContains>
-    <HMCTurretsAutoContains>an automatic turret of your choice, ammo included</HMCTurretsAutoContains>
-    <HMCTurretsAdvancedContains>a heavy missile system or a high-tech turret of your choice, ammo included</HMCTurretsAdvancedContains>
+    <HMCTurretsMedievalContains>a ballista or a catapult, picked at random, ammo included</HMCTurretsMedievalContains>
+    <HMCTurretsStandardContains>one machine gun, picked at random, ammo included</HMCTurretsStandardContains>
+    <HMCTurretsArtilleryContains>a mortar or an artillery piece, picked at random, ammo included</HMCTurretsArtilleryContains>
+    <HMCTurretsAutoContains>an automatic turret, picked at random, ammo included</HMCTurretsAutoContains>
+    <HMCTurretsAdvancedContains>a heavy missile system or a high-tech turret, picked at random, ammo included</HMCTurretsAdvancedContains>
     <HMCAmmoCivilianContains>9x19mm Parabellum
 .45 ACP
 7.62x25mm TT
@@ -142,6 +146,7 @@ rail ray</HMCAmmoAdvancedContains>
     <DropComment_ResourcesConstructionDrop>Wood and blocks. Not glamorous, but nothing gets built without them.</DropComment_ResourcesConstructionDrop>
     <DropComment_ResourcesTextilesDrop>Cloth, wool and leather. Choose what your tailors will ruin today.</DropComment_ResourcesTextilesDrop>
     <DropComment_ResourcesProductionDrop>Chemicals and components. The unglamorous heart of any industry.</DropComment_ResourcesProductionDrop>
+    <DropComment_ResourcesPreciousDrop>Ores for the vault and the metals smelted from them, in one crate. Count it yourself, your grace - I am not paid enough to trust either of us.</DropComment_ResourcesPreciousDrop>
     <DropComment_MeleeBasicSetDrop>A blade of honest steel. Pick a shape and get to work.</DropComment_MeleeBasicSetDrop>
     <DropComment_MeleeAdvancedSetDrop>Better steel, better edge. Your old blade will be jealous.</DropComment_MeleeAdvancedSetDrop>
     <HMCContainsSanguophage>a sanguophage xenogerm for one pawn</HMCContainsSanguophage>

@@ -13,7 +13,7 @@
                         <description>One quiet word in the right ear. Choose a human of another faction within range when calling aid: for three days the pawn is a slave of the colony, fights almost without pain, is blissfully happy and cannot rebel. Then the pawn drops unconscious for twelve hours - long enough to put it in a cell - and goes back to its own faction. Hypnotising a pawn of a neutral or allied faction angers that faction exactly like capturing one of its members.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_SanguophageHypnosis</workerClass>
                         <minTitle>Knight</minTitle>
-                        <permitPointCost>1</permitPointCost>
+                        <permitPointCost>0</permitPointCost>
                         <cooldownDays>18</cooldownDays>
                         <royalAid>
                             <favorCost>3</favorCost>

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<!-- Twenty random ranged weapon permits -> four permits with a weapon picker -->
+<!-- Twenty random ranged weapon permits -> four grouped permits, each handing out one weapon of its list at random -->
 <Patch>
     <Operation Class="TwaiKs.PatchOperationFeatureGate">
         <feature>nobility</feature>
@@ -70,7 +70,7 @@
                     <RoyalTitlePermitDef ParentName="DropOutfitTitle">
                         <defName>RangedEntertainmentDrop</defName>
                         <label>weapons for entertainment</label>
-                        <description>Request a drop of a bow, crossbow or pistol. Choose the exact weapon when calling aid.</description>
+                        <description>Request a drop of a bow, crossbow or pistol. One of them is handed out at random.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
                         <minTitle>Acolyte</minTitle>
                         <permitPointCost>1</permitPointCost>
@@ -384,7 +384,7 @@
                     <RoyalTitlePermitDef ParentName="DropOutfitTitle">
                         <defName>RangedHuntingDrop</defName>
                         <label>weapons for hunting and self-defense</label>
-                        <description>Request a drop of an SMG, shotgun or Lee-Enfield rifle. Choose the exact weapon when calling aid.</description>
+                        <description>Request a drop of an SMG, shotgun or Lee-Enfield rifle. One of them is handed out at random.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
                         <minTitle>Knight</minTitle>
                         <permitPointCost>1</permitPointCost>
@@ -822,7 +822,7 @@
                     <RoyalTitlePermitDef ParentName="DropOutfitTitle">
                         <defName>RangedWarDrop</defName>
                         <label>weapons for war</label>
-                        <description>Request a drop of a rifle, sniper rifle, machine gun or grenade launcher. Choose the exact weapon when calling aid.</description>
+                        <description>Request a drop of a rifle, sniper rifle, machine gun or grenade launcher. One of them is handed out at random.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
                         <minTitle>Baron</minTitle>
                         <permitPointCost>2</permitPointCost>
@@ -1843,7 +1843,7 @@
                     <RoyalTitlePermitDef ParentName="DropOutfitTitle">
                         <defName>RangedFuturisticDrop</defName>
                         <label>futuristic weapons</label>
-                        <description>Request a drop of a blaster, laser rifle, plasmer or charge rifle. Choose the exact weapon when calling aid.</description>
+                        <description>Request a drop of a blaster, laser rifle, plasmer or charge rifle. One of them is handed out at random.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
                         <minTitle>Count</minTitle>
                         <permitPointCost>5</permitPointCost>

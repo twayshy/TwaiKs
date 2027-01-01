@@ -74,6 +74,10 @@ FEATURE_FOLDERS = {
     "Features/Willowgill": "willowgill",
     "Features/RivenPlywood": "rivenplywood",
     "Features/CEAirburst": "ceairburst",
+    "Features/CECluster": "cecluster",
+    "Features/MineSand": "minesand",
+    "Features/NoDarkness": "nodarkness",
+    "Features/VilePetrochemical": "vilepetrochemical",
 }
 NIGHTGRASS_FOLDER = "Features/Nightgrass"
 NIGHTGRASS_PATCH = "10_Nightgrass.xml"
@@ -88,6 +92,69 @@ MASSGRAVE_FOLDER = "Features/MassGrave"
 MASSGRAVE_FEATURE_ID = "massgrave"
 MASSGRAVE_DLL = "TwaiKs.MassGrave.dll"
 MASSGRAVE_REQUIRE = "skyarkhangel.HSK"
+# Eighth feature: sand for the Core SK mine extractors. The switch lives in the comp
+# TwaiKs.MineSand.CompMineExtractorSand (assembly inside the gated folder); the XML
+# patch only appends that comp to the comps of Extractor and RareExtractor.
+MINE_SAND_FOLDER = "Features/MineSand"
+MINE_SAND_PATCH = "10_MineSand.xml"
+MINE_SAND_FEATURE_ID = "minesand"
+MINE_SAND_COMP = "TwaiKs.MineSand.CompMineExtractorSand"
+MINE_SAND_DEFS = ("Extractor", "RareExtractor")
+MINE_SAND_DLL = "TwaiKs.MineSand.dll"
+# Ninth feature: the electric mine extractors stop provoking insect infestations
+# (Harmony only: CompCreatesInfestations.CanCreateInfestationNow answers false).
+NOINFEST_FOLDER = "Features/MineInfestation"
+NOINFEST_FEATURE_ID = "noinfestation"
+NOINFEST_DLL = "TwaiKs.NoInfestation.dll"
+# Tenth feature: the darkness event of Darkest Night SK (the mod HSK ships). The
+# IncidentDef stays in place and only loses its baseChance (0 is how Core SK itself
+# silences RaidEnemyDesperate), and the assembly then refuses the worker at
+# IncidentWorker.CanFireNow. The Anomaly darkness is a different event: untouched.
+NODARK_FOLDER = "Features/NoDarkness"
+NODARK_PATCH = "10_NoDarkness.xml"
+NODARK_FEATURE_ID = "nodarkness"
+NODARK_PACKAGE = "skyarkhangel.darkestnight"
+NODARK_DLL = "TwaiKs.NoDarkness.dll"
+NODARK_INCIDENT = "Darkness"
+NODARK_WORKER = "Darkest_SK.IncidentWorker_BlackVoid"
+NODARK_BASE_CHANCE = "3.5"
+# Eleventh feature: the petrochemical refineries of Vile's Materials Science.
+# Rimefeller's CompRefinery fills its buffer with ConsumeRate/60 chemfuel per
+# tick and spends the whole buffer on one batch, so a unit costs
+# BufferSize/StackSize: the high-modulus fibers are 120/2 = 60 chemfuel, while
+# the base chemicals of the same family (ethylene, coke, butadiene, xylene,
+# benzene, propylene) are 50/20 = 2.5. The feature puts the fibers on the very
+# same 20 per 50 and gives the eight refineries that mod renames their Russian
+# names - the vanilla ones still say "napalm refiner", "neutroamine refiner".
+VILE_PETRO_FOLDER = "Features/VilePetrochemical"
+VILE_PETRO_PATCH = "10_HMFibers.xml"
+VILE_PETRO_FEATURE_ID = "vilepetrochemical"
+VILE_MS_PACKAGE = "vitech.materialsscience"
+VILE_RIMEFELLER_PACKAGE = "Dubwise.Rimefeller"
+VILE_HM_REFINER = "SynthreadRefiner"
+VILE_HM_PRODUCT = "HMFibers"
+VILE_FIBER_STACK = "20"
+VILE_FIBER_BUFFER = "50"
+VILE_FIBER_COST = 2.5
+VILE_BASE_REFINERS = ("PolymerRefiner", "NapalmRefiner", "NeutroamineRefiner",
+                      "ParaffinRefiner", "SulphateRefiner", "SyntheticAmmoniaRefiner")
+VILE_REFINERY_RU = (
+    ("PolymerRefiner", "переработчик этилена"),
+    ("NapalmRefiner", "переработчик нефтяного кокса"),
+    ("NeutroamineRefiner", "переработчик бутадиена"),
+    ("ParaffinRefiner", "переработчик ксилола"),
+    ("SulphateRefiner", "переработчик бензола"),
+    ("SyntheticAmmoniaRefiner", "переработчик пропилена"),
+    ("HyperweaveRefiner", "переработчик полимерных волокон"),
+    ("SynthreadRefiner", "переработчик высокомодульных волокон"),
+)
+RIMEFELLER_RU_REFINERS = (r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld"
+                          r"\Mods\Rimefeller_SK\Languages\Russian\DefInjected"
+                          r"\ThingDef\BuildingsB_Refining.xml")
+DARKEST_INCIDENTS = (r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld"
+                     r"\Mods\DarkestNight_SK\Defs\IncidentDefs\Incidents_Darkest.xml")
+HSK_MINE_DEFS = (r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld"
+                 r"\Mods\Core_SK\Defs\ThingDefs_Buildings\Buildings_Production_Resources.xml")
 # Fourth feature: willowgill (Odyssey mushroom) drops willow logs; the log itself
 # is defined by Vile's Wood You Please, so the folder is gated by both.
 WILLOWGILL_FOLDER = "Features/Willowgill"
@@ -132,6 +199,36 @@ AIRBURST_SHELLS = (
     ("Bullet_120mmMortarShell_HE_HFuzed", CE_MOD + r"\120mmMortar.xml",
      "2.5", "-90~-20", "8", "-90~-48"),
 )
+# Seventh feature: our own 155mm cluster shell. CE itself has every part (the
+# height fuse, the fragments comp, even an explosive Fragment_Bomblet), but Core
+# SK deletes the bomblet def, so the feature defines its own. The shell is a
+# child of CE's Base155mmHowitzerShell, which is what gives it the in-flight
+# ambient loop and the 60-ticks-before-impact arrival sound for free; only
+# soundExplode points at a SoundDef of ours, and its clip ships in the gated
+# folder. The recipe copies the airburst one as Core SK patches it.
+CLUSTER_FOLDER = "Features/CECluster"
+CLUSTER_PATCH = "10_CECluster.xml"
+CLUSTER_FEATURE_ID = "cecluster"
+HSK_PACKAGE = "skyarkhangel.HSK"
+CLUSTER_SET = "AmmoSet_155mmHowitzerShell"
+CLUSTER_AMMO = "Ammo_155mmHowitzerShell_Cluster"
+CLUSTER_PROJECTILE = "Bullet_155mmHowitzerShell_Cluster"
+# ThingDef names may not end with a digit: the game rejects them outright.
+CLUSTER_BOMBLET = "TwaiKs_ClusterBomblet"
+# The reload menu of a turret is built per AmmoCategoryDef, so the cluster shell
+# needs a category of its own; on GrenadeHE it never shows up as its own row.
+CLUSTER_AMMO_CLASS = "TwaiKsClusterHE"
+CLUSTER_SOUND = "TwaiKs_Cluster155_Explode"
+CLUSTER_SOUND_FOLDER = "Weapon/Artillery/TwaiKsCluster155"
+CLUSTER_RECIPE = "MakeAmmo_155mmHowitzerShell_Cluster"
+CLUSTER_BOMBLETS = "26"
+CLUSTER_BURST_HEIGHT = "5"
+CLUSTER_ANGLE = "-90~-40"
+CE_AMMO_DIR = (r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld"
+               r"\Mods\CombatExtended\Defs\Ammo")
+CE_155_FILE = CE_AMMO_DIR + r"\Shell\155mmHowitzer.xml"
+CE_AMMO_BASES = CE_AMMO_DIR + r"\AmmoBases.xml"
+CLUSTER_SOUNDS_DIR = MOD + r"\Features\CECluster\Sounds\Weapon\Artillery\TwaiKsCluster155"
 ODYSSEY_PLANTS = (r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld"
                   r"\Data\Odyssey\Defs\ThingDefs_Plants\Plants_Wild.xml")
 SEEDS_CONTAINS_KEY = "HMCSeedsContainsAll"
@@ -463,7 +560,8 @@ def keyed_keys(path):
 def run_scenario(enabled, with_vfe=False):
     root = base_document()
     for folder in application_order():
-        if folder in (NIGHTGRASS_FOLDER, WILLOWGILL_FOLDER, RIVEN_FOLDER, AIRBURST_FOLDER):
+        if folder in (NIGHTGRASS_FOLDER, WILLOWGILL_FOLDER, RIVEN_FOLDER, AIRBURST_FOLDER,
+                      CLUSTER_FOLDER, MINE_SAND_FOLDER, NODARK_FOLDER, VILE_PETRO_FOLDER):
             continue
         if not with_vfe and folder.endswith("VanillaFactionExpandedEmpire"):
             continue
@@ -514,6 +612,98 @@ def run_nightgrass_scenario(enabled):
             if not apply_operation(root, nested):
                 check(False, "night grass: nested %s failed" % nested.get("Class"))
     return root
+
+
+def mine_sand_document():
+    """The real Extractor and RareExtractor defs of the installed Core SK."""
+    root = ET.Element("Defs")
+    for node in ET.parse(HSK_MINE_DEFS).getroot().findall("ThingDef"):
+        if node.findtext("defName") in MINE_SAND_DEFS:
+            root.append(node)
+    return root
+
+
+def run_mine_sand_scenario(enabled):
+    root = mine_sand_document()
+    patch = os.path.join(MOD, MINE_SAND_FOLDER.replace("/", "\\"),
+                         "Patches", MINE_SAND_PATCH)
+    for op in ET.parse(patch).getroot().findall("Operation"):
+        if (op.get("Class") or "") != GATE_CLASS:
+            check(False, "mine sand patch is not wrapped in a feature gate")
+            continue
+        if op.findtext("feature") != MINE_SAND_FEATURE_ID:
+            check(False, "mine sand patch names feature %s" % op.findtext("feature"))
+        if not enabled:
+            continue
+        for nested in gate_operations(op):
+            if not apply_operation(root, nested):
+                check(False, "mine sand: nested %s failed" % nested.get("Class"))
+    return root
+
+
+def extractor_sand_comp(root, def_name):
+    """The comp our patch appends to an extractor, or None."""
+    extractor = node_of_tag(root, "ThingDef", def_name)
+    comps = extractor.find("comps") if extractor is not None else None
+    for li in (comps.findall("li") if comps is not None else []):
+        if li.findtext("compClass") == MINE_SAND_COMP:
+            return li
+    return None
+
+
+def darkness_document():
+    """The real darkness incident of the installed Darkest Night SK."""
+    root = ET.Element("Defs")
+    for node in ET.parse(DARKEST_INCIDENTS).getroot().findall("IncidentDef"):
+        if node.findtext("defName") == NODARK_INCIDENT:
+            root.append(node)
+    return root
+
+
+def run_no_darkness_scenario(enabled):
+    return apply_feature_patch(darkness_document(), NODARK_FOLDER,
+                               NODARK_PATCH, NODARK_FEATURE_ID, enabled)
+
+
+def refinery_comp(root, def_name):
+    """The Rimefeller refinery comp of a building def, or None."""
+    node = node_of_tag(root, "ThingDef", def_name)
+    comps = node.find("comps") if node is not None else None
+    for li in (comps.findall("li") if comps is not None else []):
+        if li.findtext("Product"):
+            return li
+    return None
+
+
+def refinery_document(*def_names):
+    """The real refiner defs of the running game.
+
+    Vile's Materials Science rewrites the refineries with a patch of its own, so
+    the base files hold no high-modulus comp at all; the merged export of the
+    patched defs (Mods\\Unified.xml) is what the game actually loads.
+    """
+    root = ET.Element("Defs")
+    for name in def_names:
+        body = thing_body(name)
+        if body:
+            # thing_body stops right before the closing tag: it is written for
+            # regex lookups, so put the tag back before parsing.
+            root.append(ET.fromstring(body + "</ThingDef>"))
+    return root
+
+
+def refinery_numbers(root, def_name):
+    """(product, stackSize, bufferSize) of a refinery, or None."""
+    comp = refinery_comp(root, def_name)
+    if comp is None:
+        return None
+    return (comp.findtext("Product"), comp.findtext("StackSize"), comp.findtext("BufferSize"))
+
+
+def run_vile_petro_scenario(enabled):
+    return apply_feature_patch(
+        refinery_document(VILE_HM_REFINER, "HyperweaveRefiner", *VILE_BASE_REFINERS),
+        VILE_PETRO_FOLDER, VILE_PETRO_PATCH, VILE_PETRO_FEATURE_ID, enabled)
 
 
 _UNIFIED_TEXT = None
@@ -696,6 +886,29 @@ def airburst_values(root, def_name):
             comp.findtext("fragAngleRange") if comp is not None else None)
 
 
+def cluster_document():
+    """CE's 155mm defs plus the abstract bases the cluster shell leans on.
+
+    None when Combat Extended is not installed. Inheritance itself is not
+    resolved here: the checks look at what the patch adds and at the ammo set
+    link, which is what the game's def loader does next.
+    """
+    if not (os.path.isfile(CE_155_FILE) and os.path.isfile(CE_AMMO_BASES)):
+        return None
+    root = ET.Element("Defs")
+    load_children(root, CE_AMMO_BASES)
+    load_children(root, CE_155_FILE)
+    return root
+
+
+def run_cluster_scenario(enabled):
+    root = cluster_document()
+    if root is None:
+        return None
+    return apply_feature_patch(root, CLUSTER_FOLDER, CLUSTER_PATCH,
+                               CLUSTER_FEATURE_ID, enabled)
+
+
 def plywood_source_recipes():
     """workAmount/count/product of the mod's own plywood-from-planks recipes."""
     result = {}
@@ -761,8 +974,20 @@ def main():
           "riven board recipes are gated by Vile's Wood You Please")
     check('IfModActive="%s">%s<' % (CE_PACKAGE, AIRBURST_FOLDER) in folders_xml,
           "the airburst patch is gated by Combat Extended")
+    check('IfModActiveAll="%s,%s">%s<' % (CE_PACKAGE, HSK_PACKAGE, CLUSTER_FOLDER)
+          in folders_xml,
+          "the cluster shell is gated by Combat Extended and Core SK")
     check('IfModActive="%s">%s<' % (MASSGRAVE_REQUIRE, MASSGRAVE_FOLDER) in folders_xml,
           "the mass grave assembly is gated by Core SK")
+    check('IfModActive="%s">%s<' % (HSK_PACKAGE, MINE_SAND_FOLDER) in folders_xml,
+          "the mine sand feature is gated by Core SK")
+    check('IfModActive="%s">%s<' % (HSK_PACKAGE, NOINFEST_FOLDER) in folders_xml,
+          "the no-infestation feature is gated by Core SK")
+    check('IfModActive="%s">%s<' % (NODARK_PACKAGE, NODARK_FOLDER) in folders_xml,
+          "the no-darkness feature is gated by Darkest Night SK")
+    check('IfModActiveAll="%s,%s">%s<' % (VILE_MS_PACKAGE, VILE_RIMEFELLER_PACKAGE,
+                                          VILE_PETRO_FOLDER) in folders_xml,
+          "the refinery feature is gated by Vile's Materials Science and Rimefeller")
     check('IfModActiveAll="Ludeon.RimWorld.Biotech,Ludeon.RimWorld.Ideology">'
           'Features/NobilityExpanded/Ideology<' in folders_xml,
           "the ritual folder is gated by Ideology and Biotech")
@@ -773,7 +998,7 @@ def main():
     check(order[-1] in ("/", "\\"), "root folder is applied last")
 
     feature_files = glob.glob(MOD + r"\Features\**\Patches\*.xml", recursive=True)
-    check(len(feature_files) == 29, "twenty-nine gated patch files (%d found)" % len(feature_files))
+    check(len(feature_files) == 33, "thirty-three gated patch files (%d found)" % len(feature_files))
     for path in feature_files:
         operations = ET.parse(path).getroot().findall("Operation")
         gated = len(operations) == 1 and (operations[0].get("Class") or "") == GATE_CLASS
@@ -788,6 +1013,18 @@ def main():
           "no ungated Defs folder inside the riven board feature")
     check(not os.path.isdir(MOD + r"\Features\CEAirburst\Defs"),
           "no ungated Defs folder inside the airburst feature")
+    check(not os.path.isdir(MOD + r"\Features\CECluster\Defs"),
+          "no ungated Defs folder inside the cluster feature")
+    check(not os.path.isdir(MOD + r"\Features\MineSand\Defs"),
+          "no ungated Defs folder inside the mine sand feature")
+    check(not os.path.isdir(MOD + r"\Features\NoDarkness\Defs"),
+          "no ungated Defs folder inside the no-darkness feature")
+    check(not os.path.isdir(MOD + r"\Features\VilePetrochemical\Defs"),
+          "no ungated Defs folder inside the refinery feature")
+    check(os.path.isfile(os.path.join(MOD, CLUSTER_FOLDER.replace("/", "\\"),
+                                      "Sounds", "Weapon", "Artillery",
+                                      "TwaiKsCluster155", "TwaiKsCluster155.ogg")),
+          "the cluster explosion clip lives in the gated folder's Sounds tree")
 
     print("\n[assemblies]")
     core_dll = MOD + r"\Assemblies\TwaiKs.Core.dll"
@@ -833,6 +1070,92 @@ def main():
     check('case "%s":' % AIRBURST_FEATURE_ID in settings_src
           and 'ref ceairburst, "%s"' % AIRBURST_FEATURE_ID in settings_src,
           "the airburst switch is stored in the mod settings")
+    check('id = "%s"' % CLUSTER_FEATURE_ID in features_src
+          and '%s' % HSK_PACKAGE in features_src,
+          "the cluster shell switch is registered with Combat Extended and Core SK")
+    check('case "%s":' % CLUSTER_FEATURE_ID in settings_src
+          and 'ref cecluster, "%s"' % CLUSTER_FEATURE_ID in settings_src,
+          "the cluster shell switch is stored in the mod settings")
+    mine_sand_dll = os.path.join(MOD, MINE_SAND_FOLDER.replace("/", "\\"),
+                                 "Assemblies", MINE_SAND_DLL)
+    check(os.path.isfile(mine_sand_dll), MINE_SAND_DLL + " exists")
+    if os.path.isfile(mine_sand_dll):
+        newest_mine_sand = max(os.path.getmtime(p)
+                               for p in glob.glob(SRC + r"\minesand\*.cs"))
+        check(os.path.getmtime(mine_sand_dll) >= newest_mine_sand,
+              "mine sand assembly is fresh")
+    mine_sand_src = read(SRC + r"\minesand\MineSandFeature.cs")
+    mine_sand_comp_src = read(SRC + r"\minesand\CompMineExtractorSand.cs")
+    check("using SK" not in mine_sand_src and "using SK" not in mine_sand_comp_src,
+          "the mine sand assembly does not reference Core_SK.dll")
+    check("AccessTools.TypeByName" in mine_sand_src
+          and "SK.Building_Extractor" in mine_sand_src
+          and "SK.Building_AdvancedExtractor" in mine_sand_src,
+          "both extractors are found by their class name at startup")
+    check("GetNextResource" in mine_sand_src and "TryProducePortion" in mine_sand_src
+          and "CompAutoExtractorLimit" in mine_sand_src,
+          "sand is dug through GetNextResource and TryProducePortion, the limit comp follows it")
+    check("SandResource" in mine_sand_comp_src and "Scribe_Values.Look" in mine_sand_comp_src
+          and "FloatMenu" in mine_sand_comp_src and "CompGetGizmosExtra" in mine_sand_comp_src,
+          "the comp offers the ore/sand choice in a gizmo and stores it in the save")
+    check("SandPerPortion = 200" in mine_sand_src
+          and "RoundRandom(SandPerPortion * yieldPct)" in mine_sand_src,
+          "a sand step gives 200, four times the portion of the deep drill")
+    check("deepCountPerPortion" not in mine_sand_src,
+          "the sand portion no longer comes from the def (the deep drill gives 50 that way)")
+    check('id = "%s"' % MINE_SAND_FEATURE_ID in features_src and HSK_PACKAGE in features_src,
+          "the mine sand switch is registered with Core SK as its requirement")
+    check('case "%s":' % MINE_SAND_FEATURE_ID in settings_src
+          and 'ref minesand, "%s"' % MINE_SAND_FEATURE_ID in settings_src,
+          "the mine sand switch is stored in the mod settings")
+    noinfest_dll = os.path.join(MOD, NOINFEST_FOLDER.replace("/", "\\"),
+                                "Assemblies", NOINFEST_DLL)
+    check(os.path.isfile(noinfest_dll), NOINFEST_DLL + " exists")
+    if os.path.isfile(noinfest_dll):
+        newest_noinfest = max(os.path.getmtime(p)
+                              for p in glob.glob(SRC + r"\noinfestation\*.cs"))
+        check(os.path.getmtime(noinfest_dll) >= newest_noinfest,
+              "no-infestation assembly is fresh")
+    noinfest_src = read(SRC + r"\noinfestation\NoInfestationFeature.cs")
+    check("using SK" not in noinfest_src,
+          "the no-infestation assembly does not reference Core_SK.dll")
+    check("CompCreatesInfestations" in noinfest_src
+          and "CanCreateInfestationNow" in noinfest_src
+          and '"Extractor"' in noinfest_src and '"RareExtractor"' in noinfest_src,
+          "the infestation block hooks CompCreatesInfestations for both extractor defNames")
+    check('{ "Extractor", "RareExtractor" }' in noinfest_src,
+          "only the two extractors are blocked, the deep drill keeps its infestations")
+    check('id = "%s"' % NOINFEST_FEATURE_ID in features_src and HSK_PACKAGE in features_src,
+          "the no-infestation switch is registered with Core SK as its requirement")
+    check('case "%s":' % NOINFEST_FEATURE_ID in settings_src
+          and 'ref noinfestation, "%s"' % NOINFEST_FEATURE_ID in settings_src,
+          "the no-infestation switch is stored in the mod settings")
+    nodark_dll = os.path.join(MOD, NODARK_FOLDER.replace("/", "\\"),
+                              "Assemblies", NODARK_DLL)
+    check(os.path.isfile(nodark_dll), NODARK_DLL + " exists")
+    if os.path.isfile(nodark_dll):
+        newest_nodark = max(os.path.getmtime(p)
+                            for p in glob.glob(SRC + r"\nodarkness\*.cs"))
+        check(os.path.getmtime(nodark_dll) >= newest_nodark,
+              "no-darkness assembly is fresh")
+    nodark_src = read(SRC + r"\nodarkness\NoDarknessFeature.cs")
+    check("using Darkest_SK" not in nodark_src,
+          "the no-darkness assembly does not reference Darkest_SK.dll")
+    check("AccessTools.TypeByName" in nodark_src and NODARK_WORKER in nodark_src,
+          "the darkness worker is found by its type name at startup")
+    check("CanFireNow" in nodark_src and "IncidentWorker" in nodark_src,
+          "the block sits on IncidentWorker.CanFireNow, so no comp can fire the event")
+    check('id = "%s"' % NODARK_FEATURE_ID in features_src and NODARK_PACKAGE in features_src,
+          "the no-darkness switch is registered with Darkest Night SK as its requirement")
+    check('case "%s":' % NODARK_FEATURE_ID in settings_src
+          and 'ref nodarkness, "%s"' % NODARK_FEATURE_ID in settings_src,
+          "the no-darkness switch is stored in the mod settings")
+    check('id = "%s"' % VILE_PETRO_FEATURE_ID in features_src
+          and VILE_MS_PACKAGE in features_src and VILE_RIMEFELLER_PACKAGE in features_src,
+          "the refinery switch is registered with Vile's Materials Science and Rimefeller")
+    check('case "%s":' % VILE_PETRO_FEATURE_ID in settings_src
+          and 'ref vilepetrochemical, "%s"' % VILE_PETRO_FEATURE_ID in settings_src,
+          "the refinery switch is stored in the mod settings")
     hardcore_src = read(SRC + r"\nobility\HardcoreBaseResourcePatch.cs")
     check("DropResourcesWithDialog" in hardcore_src
           and "BeginCallResourcesToCaravan" in hardcore_src
@@ -1826,6 +2149,245 @@ def main():
             print("  note: the running game's export still bursts the 155mm at 12 cells,")
             print("  so without the feature its centre stays safe")
 
+    print("\n[cluster]")
+    cluster_on = run_cluster_scenario(True)
+    if cluster_on is None:
+        print("  Combat Extended 155mm files not found, section skipped")
+    else:
+        cluster_off = run_cluster_scenario(False)
+        ammo = node_of_tag(cluster_on, "ThingDef", CLUSTER_AMMO)
+        check(ammo is not None, CLUSTER_AMMO + " is added when enabled")
+        if ammo is not None:
+            check(ammo.get("ParentName") == "155mmHowitzerShellBase",
+                  "the cluster shell inherits the 155mm base, so every flight sound comes with it")
+            check(ammo.findtext("ammoClass") == CLUSTER_AMMO_CLASS,
+                  "the cluster shell has its own ammo category, so the reload menu lists it")
+            check(ammo.findtext("detonateProjectile") == CLUSTER_PROJECTILE,
+                  "a cooking-off cluster shell spawns the cluster projectile")
+            check(ammo.findtext("statBases/MarketValue") == "150",
+                  "the cluster shell is priced at 150 silver instead of the base 95")
+            check(ammo.findtext("generateAllowChance") == "1",
+                  "the cluster shell drops in generated loot")
+            check(ammo.findtext("spawnAsSiegeAmmo") == "false",
+                  "siege shelling does not stock cluster shells")
+            tags = [li.text for li in ammo.findall("thingSetMakerTags/li")]
+            check("RewardStandardCore" in tags, "the cluster shell can be a quest reward")
+
+        projectile = node_of_tag(cluster_on, "ThingDef", CLUSTER_PROJECTILE)
+        check(projectile is not None, CLUSTER_PROJECTILE + " is added when enabled")
+        if projectile is not None:
+            check(projectile.findtext("thingClass") == "CombatExtended.ProjectileCE_HeightFuse",
+                  "the cluster shell bursts in the air")
+            check(projectile.findtext("projectile/soundExplode") == CLUSTER_SOUND,
+                  "the burst plays the cluster recording")
+            check(projectile.findtext("projectile/soundImpactAnticipate") is None
+                  and projectile.findtext("projectile/soundAmbient") is None,
+                  "arrival and in-flight sounds are inherited from the base, not re-declared")
+            check(projectile.findtext("projectile/aimHeightOffset") == CLUSTER_BURST_HEIGHT,
+                  "the burst happens %s cells above the target" % CLUSTER_BURST_HEIGHT)
+            comp = projectile.find('comps/li[@Class="CombatExtended.CompProperties_Fragments"]')
+            check(comp is not None, "the burst throws fragments")
+            if comp is not None:
+                check(comp.findtext("fragments/%s" % CLUSTER_BOMBLET) == CLUSTER_BOMBLETS,
+                      "%s bomblets come out of the burst" % CLUSTER_BOMBLETS)
+                check(comp.findtext("fragAngleRange") == CLUSTER_ANGLE,
+                      "the bomblets are thrown downwards (%s)" % CLUSTER_ANGLE)
+
+        bomblet = node_of_tag(cluster_on, "ThingDef", CLUSTER_BOMBLET)
+        check(bomblet is not None, CLUSTER_BOMBLET + " is added when enabled")
+        if bomblet is not None:
+            check(bomblet.findtext("thingClass") == "CombatExtended.ProjectileCE_Explosive",
+                  "every bomblet detonates on impact")
+            check(bomblet.find('comps/li[@Class="CombatExtended.CompProperties_ExplosiveCE"]')
+                  is not None, "the bomblet carries its own small explosion")
+            check(bomblet.findtext("projectile/soundExplode") is None,
+                  "bomblets stay silent: the cluster recording already has the sub-blasts")
+
+        category = node_of_tag(cluster_on, "CombatExtended.AmmoCategoryDef", CLUSTER_AMMO_CLASS)
+        check(category is not None, CLUSTER_AMMO_CLASS + " is added when enabled")
+        if category is not None:
+            check(category.findtext("label") == "cluster"
+                  and category.findtext("labelShort") == "Cluster",
+                  "the category shows up as 'Cluster' in the reload menu")
+
+        sound = node_of_tag(cluster_on, "SoundDef", CLUSTER_SOUND)
+        check(sound is not None, CLUSTER_SOUND + " is added when enabled")
+        if sound is not None:
+            check(sound.findtext("subSounds/li/grains/li/clipFolderPath") == CLUSTER_SOUND_FOLDER,
+                  "the explosion sound points at the shipped clip folder")
+            check(sound.findtext("maxSimultaneous") == "1", "one cluster roar at a time")
+            check(sound.findtext("subSounds/li/distRange") is not None,
+                  "the cluster sound has its own distance falloff")
+        clips = glob.glob(os.path.join(CLUSTER_SOUNDS_DIR, "*.ogg"))
+        check(bool(clips) and all(os.path.getsize(p) > 10000 for p in clips),
+              "the cluster clip is shipped in the gated folder (%d file(s))" % len(clips))
+
+        ammo_set = node_of_tag(cluster_on, "CombatExtended.AmmoSetDef", CLUSTER_SET)
+        types = ammo_set.find("ammoTypes") if ammo_set is not None else None
+        link = types.find(CLUSTER_AMMO) if types is not None else None
+        check(link is not None and (link.text or "").strip() == CLUSTER_PROJECTILE,
+              "the 155mm ammo set offers the cluster shell")
+
+        recipe = node_of_tag(cluster_on, "RecipeDef", CLUSTER_RECIPE)
+        check(recipe is not None, CLUSTER_RECIPE + " is added when enabled")
+        if recipe is not None:
+            check(recipe.get("ParentName") == "ArtilleryAmmoRecipeBase",
+                  "the recipe leans on CE's artillery ammo base, as the airburst one does")
+            check(recipe.findtext("products/%s" % CLUSTER_AMMO) == "1",
+                  "the recipe makes one cluster shell")
+            check(recipe.findtext("workAmount") == "2000",
+                  "same work as the airburst recipe")
+            check([li.text for li in recipe.findall("researchPrerequisites/li")] == ["Artillery_C2"],
+                  "same research as the airburst recipe")
+            check([li.text for li in recipe.findall("ingredients/li/filter/categories/li")]
+                  == ["SLDBar", "USLDBar"],
+                  "the recipe asks for solid and ultrasolid bars")
+            check([li.text for li in recipe.findall("ingredients/li/filter/thingDefs/li")]
+                  == ["FSX", "ElectronicComponents", "Electronics"],
+                  "the recipe asks for FSX, electronic components and integrated circuits")
+            check([li.findtext("count") for li in recipe.findall("ingredients/li")]
+                  == ["60", "15", "4", "2", "1"],
+                  "60 solid, 15 ultrasolid, 4 FSX, 2 components, 1 circuit set")
+            fix = recipe.find("fixedIngredientFilter")
+            check(fix is not None
+                  and [li.text for li in fix.findall("thingDefs/li")]
+                  == ["FSX", "ElectronicComponents", "Electronics"]
+                  and [li.text for li in fix.findall("categories/li")] == ["SLDBar", "USLDBar"],
+                  "the crafting filter offers exactly those ingredients")
+
+        check(all(node_of_tag(cluster_off, tag, name) is None
+                  for tag, name in (("ThingDef", CLUSTER_AMMO),
+                                    ("ThingDef", CLUSTER_PROJECTILE),
+                                    ("ThingDef", CLUSTER_BOMBLET),
+                                    ("SoundDef", CLUSTER_SOUND),
+                                    ("CombatExtended.AmmoCategoryDef", CLUSTER_AMMO_CLASS),
+                                    ("RecipeDef", CLUSTER_RECIPE))),
+              "shell, projectile, bomblet, sound and recipe are gone when switched off")
+        off_set = node_of_tag(cluster_off, "CombatExtended.AmmoSetDef", CLUSTER_SET)
+        off_types = off_set.find("ammoTypes") if off_set is not None else None
+        check(off_types is not None and off_types.find(CLUSTER_AMMO) is None,
+              "the 155mm ammo set keeps its vanilla contents when switched off")
+
+    print("\n[mine extractors (core sk)]")
+    mine_sand_file = os.path.join(MOD, MINE_SAND_FOLDER.replace("/", "\\"),
+                                  "Patches", MINE_SAND_PATCH)
+    check(os.path.isfile(mine_sand_file), "mine sand patch exists")
+    if os.path.isfile(HSK_MINE_DEFS):
+        original = mine_sand_document()
+        for def_name in MINE_SAND_DEFS:
+            check(node_of_tag(original, "ThingDef", def_name) is not None,
+                  "%s is present in the installed Core SK" % def_name)
+            check(extractor_sand_comp(original, def_name) is None,
+                  "%s has no sand switch before our patch" % def_name)
+            extractor = node_of_tag(original, "ThingDef", def_name)
+            comps = extractor.find("comps") if extractor is not None else None
+            check(comps is not None
+                  and any(li.get("Class") == "CompProperties_CreatesInfestations"
+                          for li in comps.findall("li")),
+                  "%s carries CompProperties_CreatesInfestations in Core SK "
+                  "(the reason for the no-infestation feature)" % def_name)
+        sand_on = run_mine_sand_scenario(True)
+        sand_off = run_mine_sand_scenario(False)
+        for def_name in MINE_SAND_DEFS:
+            comp = extractor_sand_comp(sand_on, def_name)
+            check(comp is not None and comp.findtext("compClass") == MINE_SAND_COMP,
+                  "enabled: %s gets the sand comp %s" % (def_name, MINE_SAND_COMP))
+            check(extractor_sand_comp(sand_off, def_name) is None,
+                  "switched off: %s keeps only the Core SK comps" % def_name)
+            original_def = node_of_tag(original, "ThingDef", def_name)
+            patched_def = node_of_tag(sand_on, "ThingDef", def_name)
+            original_comps = (original_def.find("comps").findall("li")
+                              if original_def is not None and original_def.find("comps") is not None
+                              else [])
+            patched_comps = (patched_def.find("comps").findall("li")
+                             if patched_def is not None and patched_def.find("comps") is not None
+                             else [])
+            check(len(patched_comps) == len(original_comps) + 1,
+                  "%s: exactly one comp added, the Core SK comps stay" % def_name)
+            check([li.get("Class") for li in original_comps]
+                  == [li.get("Class") for li in patched_comps
+                      if li.findtext("compClass") != MINE_SAND_COMP],
+                  "%s: the existing comps are untouched (order and classes)" % def_name)
+        check(not glob.glob(os.path.join(MOD, NOINFEST_FOLDER.replace("/", "\\"),
+                                         "**", "*.xml"), recursive=True),
+              "the no-infestation feature has no XML, only its assembly")
+    else:
+        print("  skip the Core SK extractor checks: " + HSK_MINE_DEFS + " not found")
+
+    print("\n[darkness (darkest night sk)]")
+    nodark_file = os.path.join(MOD, NODARK_FOLDER.replace("/", "\\"),
+                               "Patches", NODARK_PATCH)
+    check(os.path.isfile(nodark_file), "no-darkness patch exists")
+    if os.path.isfile(DARKEST_INCIDENTS):
+        original = darkness_document()
+        incident = node_of_tag(original, "IncidentDef", NODARK_INCIDENT)
+        check(incident is not None,
+              "the %s incident is present in the installed Darkest Night SK"
+              % NODARK_INCIDENT)
+        check(incident is not None and incident.findtext("workerClass") == NODARK_WORKER,
+              "it is the BlackVoid worker: the event that darkens the map and spawns shadows")
+        check(incident is not None and incident.findtext("baseChance") == NODARK_BASE_CHANCE,
+              "before our patch it carries the usual weight %s" % NODARK_BASE_CHANCE)
+        off = run_no_darkness_scenario(False)
+        on = run_no_darkness_scenario(True)
+        off_incident = node_of_tag(off, "IncidentDef", NODARK_INCIDENT)
+        check(off_incident is not None
+              and off_incident.findtext("baseChance") == NODARK_BASE_CHANCE,
+              "switched off: the incident keeps its weight")
+        patched = node_of_tag(on, "IncidentDef", NODARK_INCIDENT)
+        check(patched is not None and patched.findtext("baseChance") == "0",
+              "enabled: the incident gets baseChance 0, so the storyteller never weighs it")
+        check(patched is not None and patched.findtext("workerClass") == NODARK_WORKER
+              and patched.findtext("category") == "ThreatBig"
+              and patched.findtext("earliestDay") == "60",
+              "enabled: the def stays complete (worker, category, earliestDay), nothing is removed")
+    else:
+        print("  skip the Darkest Night SK checks: " + DARKEST_INCIDENTS + " not found")
+
+    print("\n[refiners (vile materials science)]")
+    vile_patch = os.path.join(MOD, VILE_PETRO_FOLDER.replace("/", "\\"),
+                              "Patches", VILE_PETRO_PATCH)
+    check(os.path.isfile(vile_patch), "the high-modulus fiber patch exists")
+    if thing_body(VILE_HM_REFINER):
+        original = refinery_document(VILE_HM_REFINER, "HyperweaveRefiner",
+                                     *VILE_BASE_REFINERS)
+        fibers = refinery_numbers(original, VILE_HM_REFINER)
+        check(fibers is not None and fibers[0] == VILE_HM_PRODUCT,
+              "the %s of the running game makes %s"
+              % (VILE_HM_REFINER, VILE_HM_PRODUCT))
+        check(fibers is not None and fibers[1:3] == ("2", "120"),
+              "before our patch a fiber batch is 2 fibers for 120 chemfuel (60 per fiber)")
+        for def_name in VILE_BASE_REFINERS:
+            base = refinery_numbers(original, def_name)
+            check(base is not None and base[1] == VILE_FIBER_STACK
+                  and base[2] == VILE_FIBER_BUFFER,
+                  "%s: the base ratio of the family is %s products per %s chemfuel"
+                  % (def_name, VILE_FIBER_STACK, VILE_FIBER_BUFFER))
+        off = run_vile_petro_scenario(False)
+        check(refinery_numbers(off, VILE_HM_REFINER) == fibers,
+              "switched off: the refiner keeps its own numbers")
+        on = run_vile_petro_scenario(True)
+        patched = refinery_numbers(on, VILE_HM_REFINER)
+        check(patched is not None and patched[1] == VILE_FIBER_STACK
+              and patched[2] == VILE_FIBER_BUFFER,
+              "enabled: %s fibers per %s chemfuel" % (VILE_FIBER_STACK, VILE_FIBER_BUFFER))
+        check(patched is not None
+              and abs(float(patched[2]) / float(patched[1]) - VILE_FIBER_COST) < 1e-9,
+              "enabled: one fiber costs %s chemfuel, the same as a base chemical"
+              % VILE_FIBER_COST)
+        comp = refinery_comp(on, VILE_HM_REFINER)
+        check(comp is not None and comp.findtext("Product") == VILE_HM_PRODUCT
+              and comp.findtext("ConsumeRate") == "1.5",
+              "enabled: the product and the consume rate are untouched")
+        check(refinery_numbers(on, "HyperweaveRefiner")
+              == refinery_numbers(original, "HyperweaveRefiner"),
+              "the polymer fiber refiner (SyntheticFibers) keeps its own numbers")
+        for def_name in VILE_BASE_REFINERS:
+            check(refinery_numbers(on, def_name) == refinery_numbers(original, def_name),
+                  "%s: the base refineries are untouched" % def_name)
+    else:
+        print("  skip the refinery checks: the export has no " + VILE_HM_REFINER)
+
     print("\n[no base mod]")
     check(feature_files and all("\\Features\\" in p for p in feature_files),
           "every feature patch lives in a LoadFolders-gated feature folder")
@@ -1841,6 +2403,14 @@ def main():
                "TwaiKs_Feature_Willowgill_Label", "TwaiKs_Feature_Willowgill_Desc",
                "TwaiKs_Feature_RivenPlywood_Label", "TwaiKs_Feature_RivenPlywood_Desc",
                "TwaiKs_Feature_CEAirburst_Label", "TwaiKs_Feature_CEAirburst_Desc",
+               "TwaiKs_Feature_CECluster_Label", "TwaiKs_Feature_CECluster_Desc",
+               "TwaiKs_Feature_MineSand_Label", "TwaiKs_Feature_MineSand_Desc",
+               "TwaiKs_Feature_NoInfestation_Label", "TwaiKs_Feature_NoInfestation_Desc",
+               "TwaiKs_Feature_NoDarkness_Label", "TwaiKs_Feature_NoDarkness_Desc",
+               "TwaiKs_Feature_VilePetrochemical_Label",
+               "TwaiKs_Feature_VilePetrochemical_Desc",
+               "TwaiKsMineResourceMode", "TwaiKsMineResourceMinerals",
+               "TwaiKsMineResourceModeDesc",
                "TwaiKs_SaveWarning", "TwaiKs_RestartHint",
                "TwaiKs_Settings_Hardcore", "TwaiKs_Settings_Hardcore_Desc",
                "TwaiKs_Settings_Mercy", "TwaiKs_Settings_Mercy_Desc",
@@ -1867,6 +2437,9 @@ def main():
                "TwaiKsCyberDurationDays", "TwaiKsCyberDeparted", "TwaiKsCyberReturned",
                "TwaiKsCyberReturnedCured"} <= keys,
               lang + ": core settings strings and autodoc/cyber clinic strings")
+        sand_text = {"English": "200 per step", "Russian": "200 за шаг"}[lang]
+        check(sand_text in read(MOD + r"\Languages\%s\Keyed\TwaiKs.xml" % lang),
+              lang + ": the mine sand switch promises 200 per step")
         feature_keys = keyed_keys(MOD + r"\Features\NobilityExpanded\Languages\%s\Keyed\Rebalanced.xml" % lang)
         check(SEEDS_CONTAINS_KEY in feature_keys, lang + ": " + SEEDS_CONTAINS_KEY)
         card_keys = {spec[5] for spec in WEAPON_PERMITS.values()}
@@ -2023,6 +2596,57 @@ def main():
                   for def_name in PLYWOOD_CLONES.values()
                   for field in ("label", "description", "jobString")),
               "Russian label, description and job string for both riven board recipes")
+
+    cluster_ru = (MOD + r"\Features\CECluster\Languages\Russian\DefInjected")
+    cluster_thing_ru = cluster_ru + r"\ThingDef\TwaiKs.xml"
+    cluster_recipe_ru = cluster_ru + r"\RecipeDef\TwaiKs.xml"
+    check(os.path.isfile(cluster_thing_ru),
+          "the Russian cluster shell text lives in the gated feature folder")
+    if os.path.isfile(cluster_thing_ru):
+        keys = keyed_keys(cluster_thing_ru)
+        check({CLUSTER_AMMO + ".label", CLUSTER_AMMO + ".description",
+               CLUSTER_PROJECTILE + ".label", CLUSTER_BOMBLET + ".label"} <= keys,
+              "Russian labels and description of the cluster shell, its projectile and bomblet")
+    check(os.path.isfile(cluster_recipe_ru),
+          "the Russian cluster recipe text lives in the gated feature folder")
+    if os.path.isfile(cluster_recipe_ru):
+        keys = keyed_keys(cluster_recipe_ru)
+        check({CLUSTER_RECIPE + ".label", CLUSTER_RECIPE + ".description",
+               CLUSTER_RECIPE + ".jobString"} <= keys,
+              "Russian label, description and job string of the cluster recipe")
+
+    refiners_ru = (MOD + "\\" + VILE_PETRO_FOLDER.replace("/", "\\")
+                   + r"\Languages\Russian\DefInjected\ThingDef\Refiners.xml")
+    check(os.path.isfile(refiners_ru),
+          "the Russian refiner names live in the Vile's Materials Science-gated folder")
+    if os.path.isfile(refiners_ru):
+        keys = keyed_keys(refiners_ru)
+        data = ET.parse(refiners_ru).getroot()
+        for def_name, label in VILE_REFINERY_RU:
+            check(def_name + ".label" in keys and def_name + ".description" in keys,
+                  "%s has a Russian name and a description" % def_name)
+            check(def_name + "_Blueprint.label" in keys and def_name + "_Frame.label" in keys,
+                  "%s: its blueprint and its frame are renamed too" % def_name)
+            check(data.findtext(def_name + ".label") == label,
+                  "%s is called '%s', not after the product Rimefeller had there"
+                  % (def_name, label))
+        if os.path.isfile(RIMEFELLER_RU_REFINERS):
+            rimefeller = ET.parse(RIMEFELLER_RU_REFINERS).getroot()
+            for def_name, label in VILE_REFINERY_RU:
+                check(rimefeller.findtext(def_name + ".label") != label,
+                      "%s: Rimefeller's own Russian name is what we replace" % def_name)
+        else:
+            print("  skip the Rimefeller Russian comparison: "
+                  + RIMEFELLER_RU_REFINERS + " not found")
+
+    cluster_category_ru = cluster_ru + r"\AmmoCategoryDef\TwaiKs.xml"
+    check(os.path.isfile(cluster_category_ru),
+          "the Russian ammo category text lives in the gated feature folder")
+    if os.path.isfile(cluster_category_ru):
+        keys = keyed_keys(cluster_category_ru)
+        check({CLUSTER_AMMO_CLASS + ".label", CLUSTER_AMMO_CLASS + ".labelShort",
+               CLUSTER_AMMO_CLASS + ".description"} <= keys,
+              "Russian label of the cluster ammo category")
 
     print("\nFAILURES:", len(failures))
     return 1 if failures else 0

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Blunt arrows for Combat Extended (folder gated by CE in LoadFolders).
+  They are CE ammo, so they fit any bow that loads AmmoSet_Arrow or
+  AmmoSet_StreamlinedArrow (the patches folder adds them to both sets). The
+  projectile deals TwaiKs_NonLethalBlunt: 5 damage, no wound, no bleeding, and
+  the knockout hediff that puts the target down for a few hours.
+  The recipe is written the CE way: the benches come from the
+  CE_AutoEnableCrafting_* trade tags, so the ammo shows up at the crafting spot
+  and at both smithies without any research.
+-->
+<Defs>
+
+    <CombatExtended.AmmoCategoryDef>
+        <defName>TwaiKsBluntArrow</defName>
+        <label>blunt arrow</label>
+        <labelShort>blunt</labelShort>
+        <description>An arrow with a padded wooden knob instead of a point. It does not cut, it stuns: made for taking people alive.</description>
+    </CombatExtended.AmmoCategoryDef>
+
+    <ThingDef Class="CombatExtended.AmmoDef" ParentName="AmmoArrowBase">
+        <defName>Ammo_Arrow_Blunt</defName>
+        <label>arrow (blunt)</label>
+        <description>An arrow with a padded wooden knob instead of a point. It does not cut, it stuns: made for taking people alive.</description>
+        <graphicData>
+            <texPath>Things/Ammo/TwaiKs/ArrowBlunt</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+        </graphicData>
+        <statBases>
+            <Mass>0.02</Mass>
+            <Bulk>0.08</Bulk>
+            <MarketValue>0.09</MarketValue>
+        </statBases>
+        <ammoClass>TwaiKsBluntArrow</ammoClass>
+        <generateAllowChance>0.05</generateAllowChance>
+        <tradeTags Inherit="False">
+            <li>CE_AmmoInjector</li>
+            <li>CE_Ammo</li>
+            <li>CE_PreIndustrialAmmo</li>
+            <li>CE_AutoEnableTrade</li>
+            <li>CE_AutoEnableCrafting_CraftingSpot</li>
+            <li>CE_AutoEnableCrafting_FueledSmithy</li>
+            <li>CE_AutoEnableCrafting_ElectricSmithy</li>
+        </tradeTags>
+    </ThingDef>
+
+    <ThingDef ParentName="BaseArrowProjectile">
+        <defName>Projectile_Arrow_Blunt</defName>
+        <label>arrow (blunt)</label>
+        <graphicData>
+            <texPath>Things/Projectile/Arrow_Small</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+        </graphicData>
+        <projectile Class="CombatExtended.ProjectilePropertiesCE">
+            <damageDef>TwaiKs_NonLethalBlunt</damageDef>
+            <damageAmountBase>5</damageAmountBase>
+            <armorPenetrationSharp>0.1</armorPenetrationSharp>
+            <armorPenetrationBlunt>4.5</armorPenetrationBlunt>
+            <preExplosionSpawnChance>0.5</preExplosionSpawnChance>
+            <preExplosionSpawnThingDef>Ammo_Arrow_Blunt</preExplosionSpawnThingDef>
+        </projectile>
+    </ThingDef>
+
+    <RecipeDef ParentName="AmmoRecipeNeolithicBase">
+        <defName>MakeAmmo_Arrow_Blunt</defName>
+        <label>make blunt arrows x10</label>
+        <description>Craft 10 blunt arrows.</description>
+        <jobString>Making blunt arrows.</jobString>
+        <workAmount>100</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>WoodLog</li>
+                    </thingDefs>
+                </filter>
+                <count>1</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>WoodLog</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Ammo_Arrow_Blunt>10</Ammo_Arrow_Blunt>
+        </products>
+    </RecipeDef>
+
+</Defs>

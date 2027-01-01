@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <Ammo_Arrow_Blunt.label>стрела (тупая)</Ammo_Arrow_Blunt.label>
+    <Ammo_Arrow_Blunt.description>Стрела с мягким деревянным набалдашником вместо острия. Не режет, а оглушает: сделана для того, чтобы брать живьём.</Ammo_Arrow_Blunt.description>
+
+    <Projectile_Arrow_Blunt.label>стрела (тупая)</Projectile_Arrow_Blunt.label>
+
+</LanguageData>

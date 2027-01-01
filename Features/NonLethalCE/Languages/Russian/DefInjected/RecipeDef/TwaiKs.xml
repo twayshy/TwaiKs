@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <MakeAmmo_Arrow_Blunt.label>сделать тупые стрелы x10</MakeAmmo_Arrow_Blunt.label>
+    <MakeAmmo_Arrow_Blunt.description>Сделать 10 тупых стрел.</MakeAmmo_Arrow_Blunt.description>
+    <MakeAmmo_Arrow_Blunt.jobString>Изготовление тупых стрел.</MakeAmmo_Arrow_Blunt.jobString>
+
+</LanguageData>

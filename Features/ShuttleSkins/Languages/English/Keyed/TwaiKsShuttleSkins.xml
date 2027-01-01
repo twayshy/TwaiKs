@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <TwaiKsShuttleSkin>Shuttle look: {0}</TwaiKsShuttleSkin>
+    <TwaiKsShuttleSkinDesc>Picks how this shuttle looks. The footprint, the cost, the fuel, the transporter and everything else stay exactly as they are.</TwaiKsShuttleSkinDesc>
+    <TwaiKsShuttleSkinVanilla>factory look</TwaiKsShuttleSkinVanilla>
+</LanguageData>

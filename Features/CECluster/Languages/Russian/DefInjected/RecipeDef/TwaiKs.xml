@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <MakeAmmo_155mmHowitzerShell_Cluster.label>сделать 155-мм кассетные снаряды x1</MakeAmmo_155mmHowitzerShell_Cluster.label>
+    <MakeAmmo_155mmHowitzerShell_Cluster.description>Снарядить 155-мм кассетный гаубичный выстрел.</MakeAmmo_155mmHowitzerShell_Cluster.description>
+    <MakeAmmo_155mmHowitzerShell_Cluster.jobString>Снаряжение 155-мм кассетных снарядов.</MakeAmmo_155mmHowitzerShell_Cluster.jobString>
+
+</LanguageData>

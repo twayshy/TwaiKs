@@ -13,7 +13,7 @@
                         <description>Two thralls for the household: humans a sanguophage has hypnotised, delivered as slaves of the colony. They fight like veterans (both combat skills start at 10 or higher), the hypnosis slows every job down badly, and they can neither rebel nor run away. The collars have already been picked out.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_DropVampireThralls</workerClass>
                         <minTitle>Praetor</minTitle>
-                        <permitPointCost>2</permitPointCost>
+                        <permitPointCost>0</permitPointCost>
                         <cooldownDays>30</cooldownDays>
                         <royalAid>
                             <favorCost>10</favorCost>

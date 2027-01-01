@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Non-lethal crowd control for the slaver's club and the blunt arrows.
+
+  How it stays non-lethal, in engine terms (checked against the decompiled
+  Assembly-CSharp of RimWorld 1.7):
+  * DamageWorker_AddGlobal is the only stock worker that touches no health at
+    all: it just adds one hediff to the pawn and sets its severity to the damage
+    of the hit. So there are no injuries, no bleeding, no destroyed body parts
+    and no pain, and the pawn cannot die from the weapon.
+  * The hediff merges with itself on every new hit (Hediff.TryMergeWith adds the
+    severities), so severity is simply "how much stun the pawn has taken":
+    5 per blunt arrow, 6 per club haft, 10 per club head. The stages are cut on
+    that scale.
+  * externalViolence is false on purpose. Pawn_HealthTracker.CheckForStateChange
+    rolls the storyteller's "died on downed" chance for every external hit on a
+    non-player pawn; with external violence off that roll never happens, so the
+    target always goes down alive - which is exactly what fists and ordinary
+    weapons cannot promise. The hediff keeps
+    canApplyDodChanceForCapacityChanges off (the default) for the same reason.
+  * The hediff decays by itself (30 severity a day, that is 1.25 an hour), and
+    the Disappears comp is only a backstop, so the target always wakes up.
+-->
+<Defs>
+
+    <!-- A capacity of its own, so the club's tool can point at our damage type
+         through a maneuver instead of the vanilla blunt one. -->
+    <ToolCapacityDef>
+        <defName>TwaiKs_Knockout</defName>
+        <label>knockout blow</label>
+    </ToolCapacityDef>
+
+    <ManeuverDef>
+        <defName>TwaiKs_Knockout</defName>
+        <requiredCapacity>TwaiKs_Knockout</requiredCapacity>
+        <verb>
+            <verbClass>Verb_MeleeAttackDamage</verbClass>
+            <meleeDamageDef>TwaiKs_NonLethalBlunt</meleeDamageDef>
+        </verb>
+        <logEntryDef>MeleeAttack</logEntryDef>
+        <combatLogRulesHit>Maneuver_Smash_MeleeHit</combatLogRulesHit>
+        <combatLogRulesDeflect>Maneuver_Smash_MeleeDeflect</combatLogRulesDeflect>
+        <combatLogRulesMiss>Maneuver_Smash_MeleeMiss</combatLogRulesMiss>
+        <combatLogRulesDodge>Maneuver_Smash_MeleeDodge</combatLogRulesDodge>
+    </ManeuverDef>
+
+    <DamageDef>
+        <defName>TwaiKs_NonLethalBlunt</defName>
+        <label>stunning blow</label>
+        <workerClass>DamageWorker_AddGlobal</workerClass>
+        <hediff>TwaiKs_BluntKnockout</hediff>
+        <externalViolence>false</externalViolence>
+        <harmsHealth>false</harmsHealth>
+        <makesBlood>false</makesBlood>
+        <deathMessage>{0} has been beaten to death.</deathMessage>
+        <impactSoundType>Blunt</impactSoundType>
+        <armorCategory>Blunt</armorCategory>
+        <harmAllLayersUntilOutside>true</harmAllLayersUntilOutside>
+        <buildingDamageFactor>0</buildingDamageFactor>
+        <plantDamageFactor>0</plantDamageFactor>
+        <combatLogRules>Damage_Stun</combatLogRules>
+    </DamageDef>
+
+    <!-- Severity is counted in points of stun, not in percent: 5 per plain
+         arrow, 6 per club haft, 10 per club head. Reeling from 8, out from 12,
+         deeply out from 20, so three arrows or two club hits to the head are
+         enough, and every further hit extends the nap. -->
+    <HediffDef>
+        <defName>TwaiKs_BluntKnockout</defName>
+        <hediffClass>HediffWithComps</hediffClass>
+        <label>stunning blow</label>
+        <labelNoun>a stunning blow</labelNoun>
+        <description>A heavy blow that leaves the victim dazed, then unconscious, then clear-headed again. No wound and no blood loss: the body simply stops obeying for a while.</description>
+        <isBad>true</isBad>
+        <everCurableByItem>false</everCurableByItem>
+        <initialSeverity>0</initialSeverity>
+        <comps>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <severityPerDay>-30</severityPerDay>
+                <showDaysToRecover>true</showDaysToRecover>
+                <showHoursToRecover>true</showHoursToRecover>
+            </li>
+            <li Class="HediffCompProperties_Disappears">
+                <disappearsAfterTicks>36000~54000</disappearsAfterTicks>
+                <showRemainingTime>false</showRemainingTime>
+            </li>
+        </comps>
+        <stages>
+            <li>
+                <label>dazed</label>
+            </li>
+            <li>
+                <minSeverity>8</minSeverity>
+                <label>reeling</label>
+                <capMods>
+                    <li>
+                        <capacity>Consciousness</capacity>
+                        <setMax>0.6</setMax>
+                    </li>
+                    <li>
+                        <capacity>Manipulation</capacity>
+                        <offset>-0.2</offset>
+                    </li>
+                    <li>
+                        <capacity>Moving</capacity>
+                        <offset>-0.2</offset>
+                    </li>
+                </capMods>
+            </li>
+            <li>
+                <minSeverity>12</minSeverity>
+                <label>knocked out</label>
+                <capMods>
+                    <li>
+                        <capacity>Consciousness</capacity>
+                        <setMax>0.05</setMax>
+                    </li>
+                </capMods>
+            </li>
+            <li>
+                <minSeverity>20</minSeverity>
+                <label>deeply knocked out</label>
+                <capMods>
+                    <li>
+                        <capacity>Consciousness</capacity>
+                        <setMax>0.01</setMax>
+                    </li>
+                </capMods>
+            </li>
+        </stages>
+    </HediffDef>
+
+</Defs>

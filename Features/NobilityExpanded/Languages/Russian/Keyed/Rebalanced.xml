@@ -8,10 +8,10 @@
     <HMCSeedsContainsAll>все виды семян</HMCSeedsContainsAll>
 
     <!-- Оружейные привилегии: одна строка вместо сотни пунктов на карточке -->
-    <HMCWeaponsEntertainmentContains>лук, арбалет или пистолет на выбор, хорошее качество, с патронами</HMCWeaponsEntertainmentContains>
-    <HMCWeaponsHuntingContains>ПП, дробовик или винтовка Ли-Энфилда на выбор, хорошее качество, с патронами</HMCWeaponsHuntingContains>
-    <HMCWeaponsWarContains>винтовка, снайперская винтовка, пулемёт или гранатомёт на выбор, хорошее качество, с патронами</HMCWeaponsWarContains>
-    <HMCWeaponsFuturisticContains>бластер, лазерная винтовка, плазмер или зарядная винтовка на выбор, хорошее качество, с патронами</HMCWeaponsFuturisticContains>
+    <HMCWeaponsEntertainmentContains>лук, арбалет или пистолет — случайно, хорошее качество, с патронами</HMCWeaponsEntertainmentContains>
+    <HMCWeaponsHuntingContains>ПП, дробовик или винтовка Ли-Энфилда — случайно, хорошее качество, с патронами</HMCWeaponsHuntingContains>
+    <HMCWeaponsWarContains>винтовка, снайперская винтовка, пулемёт или гранатомёт — случайно, хорошее качество, с патронами</HMCWeaponsWarContains>
+    <HMCWeaponsFuturisticContains>бластер, лазерная винтовка, плазмер или зарядная винтовка — случайно, хорошее качество, с патронами</HMCWeaponsFuturisticContains>
 
     <!-- Названия комплектов -->
     <HMCSet_Smith_Label>комплект кузнеца</HMCSet_Smith_Label>
@@ -34,6 +34,10 @@
     <HMCSet_Constructor_Desc>Тактические перчатки, рабочие штаны, фартук, рубаха и рюкзак.</HMCSet_Constructor_Desc>
     <HMCSet_Hazmat_Label>комплект химзащиты</HMCSet_Hazmat_Label>
     <HMCSet_Hazmat_Desc>Шлем и жилет химзащиты для работы в радиоактивной среде.</HMCSet_Hazmat_Desc>
+    <HMCSet_AdvancedOutfit_Label>продвинутый костюм</HMCSet_AdvancedOutfit_Label>
+    <HMCSet_AdvancedOutfit_Desc>Форма кухарки, шляпа туриста, рюкзак, солнечные очки, туфли со шпорами и рукавицы: обычная ткань и кожа, у очков стальная оправа.</HMCSet_AdvancedOutfit_Desc>
+    <HMCSet_WinterClothes_Label>зимняя одежда</HMCSet_WinterClothes_Label>
+    <HMCSet_WinterClothes_Desc>Длинное пальто, нарядные штаны, кожаные перчатки, шапка с хвостом и рубашка с воротником: обычные материалы, без перекоса в жару или холод.</HMCSet_WinterClothes_Desc>
     <HMCSet_Royal_Label>одеяния знати</HMCSet_Royal_Label>
     <HMCSet_Royal_Desc>Рубаха с жабо, королевский жилет, корсет, мантия и корона.</HMCSet_Royal_Desc>
     <HMCSet_Psychic_Label>одежда из элтекса</HMCSet_Psychic_Label>
@@ -43,18 +47,18 @@
     <DropComment_ApparelBasicSetDrop>Обычная рабочая одежда. Не ждите бархата за такие очки, но руки и спину она сбережёт.</DropComment_ApparelBasicSetDrop>
     <DropComment_ApparelAdvancedSetDrop>Одежда для тех, кто действительно работает. Скажите, кем вы там командуете, и мы подберём.</DropComment_ApparelAdvancedSetDrop>
     <DropComment_ApparelEliteSetDrop>Для вашего высокого положения. Ткани, достойные двора, и качество, за которое не стыдно.</DropComment_ApparelEliteSetDrop>
-    <DropComment_RangedEntertainmentDrop>Есть с чем поохотиться на кроликов или покрасоваться на стрельбище. Выбирайте по настроению.</DropComment_RangedEntertainmentDrop>
-    <DropComment_RangedHuntingDrop>Для охоты и чтобы своя шкура осталась целой. Практичный выбор, как и просили.</DropComment_RangedHuntingDrop>
-    <DropComment_RangedWarDrop>Оружие для настоящей войны. Игрушек в этом ящике нет.</DropComment_RangedWarDrop>
-    <DropComment_RangedFuturisticDrop>Штуки, которые гудят и светятся. Постарайтесь не расплавить собственные ноги.</DropComment_RangedFuturisticDrop>
+    <DropComment_RangedEntertainmentDrop>Есть с чем поохотиться на кроликов или покрасоваться на стрельбище. Что именно попадёт в ящик, решает случай.</DropComment_RangedEntertainmentDrop>
+    <DropComment_RangedHuntingDrop>Для охоты и чтобы своя шкура осталась целой. Кладовщик кладёт что попало и заявки не принимает.</DropComment_RangedHuntingDrop>
+    <DropComment_RangedWarDrop>Оружие для настоящей войны. Игрушек в этом ящике нет, а что именно достанется — дело случая.</DropComment_RangedWarDrop>
+    <DropComment_RangedFuturisticDrop>Штуки, которые гудят и светятся. Арсенал выбирает наугад, так что постарайтесь не расплавить собственные ноги.</DropComment_RangedFuturisticDrop>
     <DropComment_BalancedArmorDrop>Один чудаковатый граф по имени twai зачем-то решил, что его солдаты должны быстро работать в полной броне, вместо того чтобы поручить работу холопам, как делают все нормальные дворяне. Вот результат: броня, которая не мешает рукам.</DropComment_BalancedArmorDrop>
     <DropComment_BalancedArmorDropPlus>Та же блажь, только граф нашёл сплавы получше. Теперь его солдаты ворчат, что броня слишком лёгкая, чтобы чувствовать себя героями.</DropComment_BalancedArmorDropPlus>
     <!-- Объединённые группы: одна строка на карточке вместо длинного списка -->
-    <HMCTurretsMedievalContains>баллиста или катапульта на выбор, с патронами</HMCTurretsMedievalContains>
-    <HMCTurretsStandardContains>пулемёт или противотанковая система на выбор, с патронами</HMCTurretsStandardContains>
-    <HMCTurretsArtilleryContains>миномёт или артиллерийское орудие на выбор, с патронами</HMCTurretsArtilleryContains>
-    <HMCTurretsAutoContains>автоматическая турель на выбор, с патронами</HMCTurretsAutoContains>
-    <HMCTurretsAdvancedContains>тяжёлая ракетная система или высокотехнологичная турель на выбор, с патронами</HMCTurretsAdvancedContains>
+    <HMCTurretsMedievalContains>баллиста или катапульта — случайно, с патронами</HMCTurretsMedievalContains>
+    <HMCTurretsStandardContains>один пулемёт — случайно, с патронами</HMCTurretsStandardContains>
+    <HMCTurretsArtilleryContains>миномёт или артиллерийское орудие — случайно, с патронами</HMCTurretsArtilleryContains>
+    <HMCTurretsAutoContains>автоматическая турель — случайно, с патронами</HMCTurretsAutoContains>
+    <HMCTurretsAdvancedContains>тяжёлая ракетная система или высокотехнологичная турель — случайно, с патронами</HMCTurretsAdvancedContains>
     <HMCAmmoCivilianContains>9×19 мм Parabellum
 .45 ACP
 7.62×25 мм ТТ
@@ -123,7 +127,7 @@
     <!-- Комментарии камергера для объединённых групп -->
     <DropComment_SeedsAllSetDrop>Семена, ваша милость? Целый сад в одном ящике. Постарайтесь не посадить их вверх ногами.</DropComment_SeedsAllSetDrop>
     <DropComment_TurretsMedievalSetDrop>Баллиста или катапульта? Вы что, собираетесь устроить театральную постановку?</DropComment_TurretsMedievalSetDrop>
-    <DropComment_TurretsStandardSetDrop>Надёжно и скучно, как и положено настоящей линии обороны.</DropComment_TurretsStandardSetDrop>
+    <DropComment_TurretsStandardSetDrop>Надёжно и скучно, как и положено настоящей линии обороны. Какой пулемёт — решает случай.</DropComment_TurretsStandardSetDrop>
     <DropComment_TurretsArtillerySetDrop>Артиллерия. Ответ на любой спор, доставленный с безопасного расстояния.</DropComment_TurretsArtillerySetDrop>
     <DropComment_TurretsAutoSetDrop>Железо, которое стреляет, не задавая вопросов. Прелестно.</DropComment_TurretsAutoSetDrop>
     <DropComment_TurretsAdvancedSetDrop>Ракеты и свет. Будущее наступило, и оно громкое.</DropComment_TurretsAdvancedSetDrop>
@@ -139,6 +143,7 @@
     <DropComment_ResourcesConstructionDrop>Дерево и блоки. Не блестяще, но без них ничего не построить.</DropComment_ResourcesConstructionDrop>
     <DropComment_ResourcesTextilesDrop>Ткань, шерсть и кожа. Выбирайте, что ваши портные испортят сегодня.</DropComment_ResourcesTextilesDrop>
     <DropComment_ResourcesProductionDrop>Химия и компоненты. Невидное сердце любой промышленности.</DropComment_ResourcesProductionDrop>
+    <DropComment_ResourcesPreciousDrop>Руды для хранилища и выплавляемые из них металлы — в одном ящике. Пересчитайте сами, ваша милость: мне не платят достаточно, чтобы верить нам обоим.</DropComment_ResourcesPreciousDrop>
     <DropComment_MeleeBasicSetDrop>Клинок из честной стали. Выбирайте форму и беритесь за дело.</DropComment_MeleeBasicSetDrop>
     <DropComment_MeleeAdvancedSetDrop>Сталь получше, кромка поострее. Старый клинок позавидует.</DropComment_MeleeAdvancedSetDrop>
     <HMCContainsSanguophage>ксеногерм сангвофага для одной пешки</HMCContainsSanguophage>

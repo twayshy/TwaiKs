@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  The slaver's club: an early melee weapon that never kills. Both tools use the
+  TwaiKs_Knockout capacity, so every hit deals TwaiKs_NonLethalBlunt (see
+  TwaiKs_NonLethal.xml) and no hit can ever cut, bleed or destroy a body part.
+  Craftable from the start: the crafting spot plus both smithies come from this
+  def and from BaseMeleeWeapon, and there is no research prerequisite.
+-->
+<Defs>
+
+    <ThingDef ParentName="BaseMeleeWeapon_Blunt">
+        <defName>TwaiKs_SlaverClub</defName>
+        <label>slaver's club</label>
+        <description>A thick wooden club with a leather-wrapped grip and a padded head. Slaver caravans carry these to take runaways alive: a blow does not cut or break anything, it just puts a person down for a few hours.</description>
+        <graphicData>
+            <texPath>Things/Item/Equipment/WeaponMelee/TwaiKsSlaverClub</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+        </graphicData>
+        <uiIconScale>1.1</uiIconScale>
+        <techLevel>Neolithic</techLevel>
+        <weaponTags>
+            <li>TwaiKsSlaverClub</li>
+        </weaponTags>
+        <stuffCategories>
+            <li>Metallic</li>
+            <li>Woody</li>
+            <li>Stony</li>
+        </stuffCategories>
+        <costStuffCount>40</costStuffCount>
+        <statBases>
+            <WorkToMake>1200</WorkToMake>
+            <Mass>2</Mass>
+        </statBases>
+        <equippedAngleOffset>-65</equippedAngleOffset>
+        <tools>
+            <li>
+                <label>haft</label>
+                <capacities>
+                    <li>TwaiKs_Knockout</li>
+                </capacities>
+                <power>6</power>
+                <cooldownTime>1.6</cooldownTime>
+                <chanceFactor>0.35</chanceFactor>
+            </li>
+            <li>
+                <label>head</label>
+                <labelUsedInLogging>false</labelUsedInLogging>
+                <capacities>
+                    <li>TwaiKs_Knockout</li>
+                </capacities>
+                <power>10</power>
+                <cooldownTime>2.4</cooldownTime>
+            </li>
+        </tools>
+        <recipeMaker>
+            <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+            <workSkill>Crafting</workSkill>
+            <effectWorking>Smith</effectWorking>
+            <soundWorking>Recipe_Smith</soundWorking>
+            <recipeUsers>
+                <li>CraftingSpot</li>
+            </recipeUsers>
+            <unfinishedThingDef>UnfinishedWeapon</unfinishedThingDef>
+            <displayPriority>305</displayPriority>
+        </recipeMaker>
+        <rotateInShelves>false</rotateInShelves>
+    </ThingDef>
+
+</Defs>

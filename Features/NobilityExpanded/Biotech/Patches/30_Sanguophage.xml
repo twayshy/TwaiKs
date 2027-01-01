@@ -13,6 +13,7 @@
                         <description>The Archduke's old blood, one vial, for one pawn. Choose the pawn when calling aid: it falls into a xenogermination coma for a few days, then wakes up an immortal bloodfeeder. The butler asks that you do not spill any on the carpet.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_GrantSanguophage</workerClass>
                         <minTitle>Acolyte</minTitle>
+                        <permitPointCost>0</permitPointCost>
                         <cooldownDays>17</cooldownDays>
                         <royalAid>
                             <favorCost>2</favorCost>

@@ -9,6 +9,9 @@ Assemblies are compiled by Tools/build.ps1:
   Assemblies/TwaiKs.Core.dll                          always loaded
   Features/NobilityExpanded/Assemblies/TwaiKs.Nobility.dll   gated folder
   Features/MassGrave/Assemblies/TwaiKs.MassGrave.dll        gated folder
+  Features/MineSand/Assemblies/TwaiKs.MineSand.dll          gated folder
+  Features/MineInfestation/Assemblies/TwaiKs.NoInfestation.dll  gated folder
+  Features/NoDarkness/Assemblies/TwaiKs.NoDarkness.dll      gated folder
 
 Data is read from the legacy fork in mod/ (edited defs + keyed translations).
 """
@@ -117,6 +120,110 @@ AIRBURST_SHELLS = (
     ("Bullet_81mmMortarShell_HE_HFuzed", "2.5", "-90~-20"),
     ("Bullet_120mmMortarShell_HE_HFuzed", "2.5", "-90~-20"),
 )
+# Seventh feature: a 155mm cluster shell of our own. Combat Extended ships the
+# fuse (ProjectileCE_HeightFuse) and the fragments comp, but Core SK deletes
+# CE's own Fragment_Bomblet, so the bomblet def is ours. The shell bursts at 5
+# cells above the target and throws the bomblets downwards (cone -90~-40), so
+# the ground under the burst is covered instead of a ring around it. Everything
+# a normal 155mm shell already does - the launch, the in-flight ambient loop and
+# the one-second-before-impact arrival sound - is inherited from CE's
+# Base155mmHowitzerShell through ParentName; only the explosion gets a sound of
+# its own, and it is the cluster recording. The recipe is a copy of the airburst
+# one as Core SK patches it (Artillery_C2, bars, powder, components), which is
+# why the feature asks for Core SK as well as Combat Extended.
+CLUSTER_ROOT = "Features/CECluster"
+CLUSTER_FEATURE_ID = "cecluster"
+HSK_PACKAGE = "skyarkhangel.HSK"
+# Eighth feature: sand for the Core SK mine extractors. The regular and the advanced
+# extractor dig through Building_Extractor.GetNextResource / Building_AdvancedExtractor.
+# GetNextResource, which reads the deep resource grid under them (or falls back to the
+# rock of the map). The switch itself lives in a comp of our assembly that the patch
+# below appends to both defs; the comp's gizmo picks ore or sand, and Harmony patches
+# (TwaiKs.MineSand.dll) make the mine produce 50 sand per portion when sand is picked.
+MINE_SAND_ROOT = "Features/MineSand"
+MINE_SAND_FEATURE_ID = "minesand"
+MINE_SAND_COMP = "TwaiKs.MineSand.CompMineExtractorSand"
+MINE_SAND_DEFS = ("Extractor", "RareExtractor")
+# Ninth feature: no insect infestations from the extractors. Pure Harmony
+# (TwaiKs.NoInfestation.dll in Features/MineInfestation): CompCreatesInfestations.
+# CanCreateInfestationNow answers false for the two extractor defNames, so
+# DeepDrillInfestationIncidentUtility.GetUsableDeepDrills skips them. No XML.
+NOINFEST_FEATURE_ID = "noinfestation"
+# Tenth feature: the darkness event of Darkest Night SK, the mod HSK ships as
+# Mods\DarkestNight_SK. Its IncidentDef "Darkness" fires one of three variants -
+# passive, looming or aggressive - and every one of them darkens the whole map,
+# drops the temperature and spawns shadows that hunt colonists. The feature takes
+# the incident out of the pool: baseChance drops to 0 (the way Core SK itself
+# silences RaidEnemyDesperate) and the worker is blocked in Harmony, so neither a
+# storyteller comp nor a leftover mod setting can fire it. The Anomaly "unnatural
+# darkness" (UnnaturalDarkness) is a different, long-lasting event and stays.
+NODARK_ROOT = "Features/NoDarkness"
+NODARK_FEATURE_ID = "nodarkness"
+NODARK_PACKAGE = "skyarkhangel.darkestnight"
+NODARK_INCIDENT = "Darkness"
+# Eleventh feature: the petrochemical refineries of Vile's Materials Science.
+# That mod rewrites what every Rimefeller refinery makes (ethylene, coke,
+# butadiene, xylene, benzene, propylene, polymer fibers and high-modulus
+# fibers), but the refineries kept Rimefeller's fuel ratio: Rimefeller's
+# CompRefinery fills its buffer with ConsumeRate/60 chemfuel per tick and spends
+# the whole buffer on one batch, so the fuel cost of a unit is simply
+# BufferSize/StackSize. A batch of high-modulus fibers is 2 fibers for 120
+# chemfuel - 60 chemfuel per fiber - while every base chemical of the same
+# family (Polymers, Coke, Butadiene, Xylene, Sulphates, Propylene) is 20 for 50,
+# that is 2.5 per unit. The feature brings the fibers to that same pair (20 per
+# 50) and gives the eight renamed refineries their Russian names, because the
+# vanilla Russian labels still say "napalm refiner", "neutroamine refiner" and
+# so on after the mod changed what they produce. The folder is gated by both
+# Vile's Materials Science (only it rewrites the products) and Rimefeller (the
+# buildings and the comp are its).
+VILE_PETRO_ROOT = "Features/VilePetrochemical"
+VILE_PETRO_FEATURE_ID = "vilepetrochemical"
+VILE_MS_PACKAGE = "vitech.materialsscience"
+VILE_RIMEFELLER_PACKAGE = "Dubwise.Rimefeller"
+# Vile's patch keeps the defName of the vanilla refiner that used to make
+# Synthread and turns it into the high-modulus fiber refinery.
+VILE_HM_REFINER = "SynthreadRefiner"
+VILE_HM_PRODUCT = "HMFibers"
+VILE_FIBER_STACK = 20
+VILE_FIBER_BUFFER = 50
+# (defName, Russian label, Russian description) of every refinery that mod
+# renames: the text says what the building actually produces now.
+VILE_REFINERY_RU = (
+    ("PolymerRefiner", "переработчик этилена",
+     "Перерабатывает химтопливо в этилен — самый эффективно производимый нефтехимикат."),
+    ("NapalmRefiner", "переработчик нефтяного кокса",
+     "Перерабатывает химтопливо в нефтяной кокс."),
+    ("NeutroamineRefiner", "переработчик бутадиена",
+     "Перерабатывает химтопливо в бутадиен."),
+    ("ParaffinRefiner", "переработчик ксилола",
+     "Перерабатывает химтопливо в ксилол."),
+    ("SulphateRefiner", "переработчик бензола",
+     "Перерабатывает химтопливо в бензол. Производство энергоэффективно."),
+    ("SyntheticAmmoniaRefiner", "переработчик пропилена",
+     "Перерабатывает химтопливо в пропилен."),
+    ("HyperweaveRefiner", "переработчик полимерных волокон",
+     "Перерабатывает химтопливо в синтетические полимерные волокна."),
+    ("SynthreadRefiner", "переработчик высокомодульных волокон",
+     "Перерабатывает химтопливо в высокопрочные полимерные волокна."),
+)
+CLUSTER_AMMO = "Ammo_155mmHowitzerShell_Cluster"
+CLUSTER_PROJECTILE = "Bullet_155mmHowitzerShell_Cluster"
+# A ThingDef defName must not end with a digit (the game rejects it with
+# "ends with a numerical digit, which is not allowed on ThingDefs"), so the
+# bomblet is not TwaiKs_Bomblet155.
+CLUSTER_BOMBLET = "TwaiKs_ClusterBomblet"
+# Its own ammo category, not GrenadeHE: the turret's right-click reload menu is
+# built per AmmoCategoryDef (Command_Reload.BuildAmmoOptions) and merges every
+# ammo of one class into a single row, so sharing GrenadeHE would hide the
+# cluster shell inside "High-explosive".
+CLUSTER_AMMO_CLASS = "TwaiKsClusterHE"
+CLUSTER_SOUND = "TwaiKs_Cluster155_Explode"
+CLUSTER_SOUND_FOLDER = "Weapon/Artillery/TwaiKsCluster155"
+CLUSTER_RECIPE = "MakeAmmo_155mmHowitzerShell_Cluster"
+CLUSTER_BOMBLETS = 26
+CLUSTER_BURST_HEIGHT = "5"
+CLUSTER_ANGLE = "-90~-40"
+CLUSTER_SOUND_VOLUME = "85~95"
 WORKER_CLASS = "TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet"
 # One-shot privilege: turns a chosen pawn into a Biotech sanguophage. Lives in
 # the Biotech sub-folder, so without the DLC the permit (and cross-refs to the
@@ -609,6 +716,62 @@ CORE_KEYS = {
          "the target, so the shards passed over everything under the burst and the centre stayed "
          "safe. This bursts them just above head height (2.5 cells) with a downward fragment cone: "
          "the shards now cover the ground under and around the burst. Requires Combat Extended."),
+        ("TwaiKs_Feature_CECluster_Label", "Combat Extended: 155mm cluster shell"),
+        ("TwaiKs_Feature_CECluster_Desc",
+         "Adds a 155mm cluster howitzer shell: it bursts five cells above the target and throws "
+         "26 bomblets downwards, so the ground under the burst is covered instead of a ring "
+         "around it. Craft it at the machining table with the same recipe as the airburst shell, "
+         "and it also turns up in loot and in trade. The launch, the in-flight loop and the "
+         "one-second-before-impact arrival sound are inherited from the ordinary 155mm shell; "
+         "only the explosion has a sound of its own. Requires Combat Extended and Core SK."),
+        ("TwaiKs_Feature_MineSand_Label", "Mine extractors: sand"),
+        ("TwaiKs_Feature_MineSand_Desc",
+         "The electric mine extractors of Core SK (the regular and the advanced one) get a "
+         "switch in their gizmo bar: dig the minerals under them as before, or dig plain sand. "
+         "Sand comes out in bigger portions than the deep drill gives - 200 per step "
+         "instead of 50. "
+         "Requires Core SK / Hardcore SK."),
+        ("TwaiKs_Feature_NoInfestation_Label", "Mine extractors: no insect infestations"),
+        ("TwaiKs_Feature_NoInfestation_Desc",
+         "The electric mine extractors of Core SK no longer provoke insect infestations next "
+         "to themselves: the deep-drill infestation event ignores them, so the bugs tunnel up "
+         "only around a deep drill worked by a colonist. Requires Core SK / Hardcore SK."),
+        ("TwaiKs_Feature_NoDarkness_Label", "HSK: no darkness event"),
+        ("TwaiKs_Feature_NoDarkness_Desc",
+         "The darkness event of Darkest Night SK (bundled with Hardcore SK) no longer reaches "
+         "the list of possible events: the storyteller never picks any of its three variants - "
+         "the passive, the approaching or the ordinary darkness - so the map does not go dark "
+         "and no shadows come for the colony. The Anomaly 'unnatural darkness' is a different "
+         "event and stays. Requires Darkest Night SK."),
+        ("TwaiKs_Feature_VilePetrochemical_Label",
+         "Vile's refineries: cheap high-modulus fibers"),
+        ("TwaiKs_Feature_VilePetrochemical_Desc",
+         "Vile's Materials Science rewrites what the Rimefeller refineries produce, but the "
+         "refineries kept Rimefeller's fuel ratio: a batch of high-modulus fibers was 2 "
+         "fibers for 120 chemfuel, while the base chemicals of the same family (ethylene, "
+         "coke, butadiene, xylene, benzene, propylene) are 20 for 50. The fibers now cost "
+         "the same 2.5 chemfuel per unit, and in Russian the eight refineries are named "
+         "after what they actually give. Requires Vile's Materials Science and Rimefeller "
+         "/ Hardcore SK."),
+        ("TwaiKs_Feature_CoolerThermostat_Label",
+         "Air conditioners: heating after Temperature control V"),
+        ("TwaiKs_Feature_CoolerThermostat_Desc",
+         "Finishing the top temperature research of Core SK (Temperature control V) turns "
+         "every air conditioner into a unit that both cools and heats: set the target "
+         "temperature above the room temperature and it works as a heater, dumping its "
+         "cold exhaust out the back the same way it dumps heat there when cooling. "
+         "Capacity, power draw and the exhaust side stay as they are - only the "
+         "direction changes - and the description of the research says so as well. "
+         "Requires Core SK / Hardcore SK."),
+        ("TwaiKs_CoolerThermostat_ResearchLine",
+         "Air conditioners can now heat as well as cool: with the target temperature "
+         "above the temperature of the room, the device works as a heater and dumps its "
+         "cold exhaust out the back. Capacity, power draw and the exhaust side stay the "
+         "same - only the direction changes."),
+        ("TwaiKsMineResourceMode", "Mine resource: {0}"),
+        ("TwaiKsMineResourceMinerals", "minerals"),
+        ("TwaiKsMineResourceModeDesc",
+         "Choose whether this extractor digs the minerals under it or plain sand."),
         ("TwaiKsAutodocContains", "autodoc capsule x1"),
         ("TwaiKsEnterAutodoc", "Enter the autodoc"),
         ("TwaiKsAutodocHealedMessage", "{0} leaves the autodoc: wounds closed, diseases gone."),
@@ -718,6 +881,60 @@ CORE_KEYS = {
          "высоко над целью, и осколки уходили поверх всего, что под точкой подрыва: центр оставался "
          "безопасным. Теперь они взрываются чуть выше головы (2.5 клетки) с конусом осколков вниз: "
          "земля под подрывом и вокруг него накрывается. Требует Combat Extended."),
+        ("TwaiKs_Feature_CECluster_Label", "Combat Extended: 155-мм кассетный снаряд"),
+        ("TwaiKs_Feature_CECluster_Desc",
+         "Добавляет 155-мм кассетный гаубичный снаряд: он подрывается в пяти клетках над целью "
+         "и разбрасывает 26 суббоеприпасов вниз, поэтому накрывается земля под точкой подрыва, "
+         "а не кольцо вокруг неё. Крафтится на станке с тем же рецептом, что и авиабурст, "
+         "а также встречается в луте и в торговле. Выстрел, петля полёта и звук прилёта за "
+         "секунду до удара наследуются от обычного 155-мм снаряда; свой звук только у взрыва. "
+         "Требует Combat Extended и Core SK."),
+        ("TwaiKs_Feature_MineSand_Label", "Добывающие установки: песок"),
+        ("TwaiKs_Feature_MineSand_Desc",
+         "У электрических добывающих установок Core SK (обычной и продвинутой) в панели "
+         "появляется выбор: добывать минералы под собой, как раньше, или обычный песок. "
+         "Песок выдаётся порциями крупнее, чем у буровой установки: 200 за шаг вместо 50. "
+         "Требует Core SK / Hardcore SK."),
+        ("TwaiKs_Feature_NoInfestation_Label", "Добывающие установки: без насекомых"),
+        ("TwaiKs_Feature_NoInfestation_Desc",
+         "Электрические добывающие установки Core SK больше не провоцируют нашествия "
+         "насекомых рядом с собой: событие «слишком глубокая буровая» их не учитывает, "
+         "и насекомые приходят только к буровой установке, за которой работает поселенец. "
+         "Требует Core SK / Hardcore SK."),
+        ("TwaiKs_Feature_NoDarkness_Label", "HSK: событие «Тьма» отключено"),
+        ("TwaiKs_Feature_NoDarkness_Desc",
+         "Событие «Тьма» из Darkest Night SK (входит в HSK) больше не попадает в список "
+         "возможных событий: рассказчик не выбирает ни один из трёх его вариантов — "
+         "пассивную, надвигающуюся или обычную тьму, — поэтому карта не темнеет и тени "
+         "не приходят за колонией. «Неестественная тьма» из Anomaly — другое событие, "
+         "её это не касается. Требует Darkest Night SK."),
+        ("TwaiKs_Feature_VilePetrochemical_Label",
+         "Переработчики Vile: дешёвые высокомодульные волокна"),
+        ("TwaiKs_Feature_VilePetrochemical_Desc",
+         "Vile's Materials Science переписывает, что дают переработчики Rimefeller, но "
+         "расход топлива остался ванильным: партия высокомодульных волокон — это 2 волокна "
+         "за 120 химтоплива, тогда как базовые химикаты того же семейства (этилен, кокс, "
+         "бутадиен, ксилол, бензол, пропилен) — 20 за 50. Теперь волокно стоит те же 2.5 "
+         "химтоплива, а восемь переработчиков на русском названы по тому, что они реально "
+         "дают. Требует Vile's Materials Science и Rimefeller / Hardcore SK."),
+        ("TwaiKs_Feature_CoolerThermostat_Label",
+         "Кондиционеры: обогрев после «Управления температурой V»"),
+        ("TwaiKs_Feature_CoolerThermostat_Desc",
+         "После верхней температурной технологии Core SK («Управление температурой V») "
+         "любой кондиционер работает в обе стороны: если целевая температура выше "
+         "температуры в комнате, он греет, а холод выбрасывает наружу — так же, как при "
+         "охлаждении выбрасывает туда тепло. Мощность, расход энергии и сторона выхлопа "
+         "не меняются, меняется только направление; об этом же дописано в описании "
+         "исследования. Требует Core SK / Hardcore SK."),
+        ("TwaiKs_CoolerThermostat_ResearchLine",
+         "Кондиционеры теперь умеют и обогревать: если целевая температура выше "
+         "температуры в комнате, устройство работает как обогреватель, а холод "
+         "выбрасывает наружу. Мощность, расход энергии и сторона выхлопа остаются "
+         "прежними — меняется только направление."),
+        ("TwaiKsMineResourceMode", "Ресурс для добычи: {0}"),
+        ("TwaiKsMineResourceMinerals", "минералы"),
+        ("TwaiKsMineResourceModeDesc",
+         "Выберите, добывает ли эта установка минералы под собой или обычный песок."),
         ("TwaiKsAutodocContains", "капсула автодока x1"),
         ("TwaiKsEnterAutodoc", "Войти в автодок"),
         ("TwaiKsAutodocHealedMessage", "{0} выходит из автодока: раны закрыты, болезни ушли."),
@@ -799,7 +1016,10 @@ STALE = (
     r"\Features\Nightgrass",
     r"\Features\Willowgill",
     r"\Features\RivenPlywood",
+    r"\Features\VilePetrochemical",
     r"\Features\CEAirburst",
+    r"\Features\MineSand\Patches",
+    r"\Features\NoDarkness\Patches",
 )
 
 
@@ -2207,6 +2427,61 @@ def add_sets_op(def_name, set_lines, indent=12):
     return out
 
 
+def nodarkness_ops(indent=12):
+    # The incident keeps its defName: other defs may point at it, so it is not removed.
+    # baseChance 0 is exactly how Core SK itself silences RaidEnemyDesperate - the
+    # incident stays in the database and simply gets no weight, and IncidentWorker.
+    # BaseChanceThisGame feeds that number to every storyteller comp. The conditional
+    # keeps the patch harmless if a build ever drops the field.
+    pad = " " * indent
+    path = 'Defs/IncidentDef[defName="%s"]' % NODARK_INCIDENT
+    return [
+        pad + '<li Class="PatchOperationConditional">',
+        pad + '    <xpath>%s/baseChance</xpath>' % path,
+        pad + '    <match Class="PatchOperationReplace">',
+        pad + '        <xpath>%s/baseChance</xpath>' % path,
+        pad + "        <value>",
+        pad + "            <baseChance>0</baseChance>",
+        pad + "        </value>",
+        pad + "    </match>",
+        pad + '    <nomatch Class="PatchOperationAdd">',
+        pad + '        <xpath>%s</xpath>' % path,
+        pad + "        <value>",
+        pad + "            <baseChance>0</baseChance>",
+        pad + "        </value>",
+        pad + "    </nomatch>",
+        pad + "</li>",
+    ]
+
+
+def vile_petrochemical_ops(indent=12):
+    # Rimefeller charges BufferSize chemfuel per StackSize products: CompRefinery
+    # adds ConsumeRate/60 to its buffer every tick and spends the whole buffer on
+    # one batch, so the fuel cost of one item is BufferSize/StackSize and nothing
+    # else in the def matters. A high-modulus fiber was 120/2 = 60 chemfuel, while
+    # every base chemical of the same refinery family (Polymers, Coke, Butadiene,
+    # Xylene, Sulphates, Propylene) is 50/20 = 2.5. The patch sets the fibers to
+    # that very same pair. Both fields are replaced under a conditional on the
+    # field itself, so a build that renames the comp or drops a field is skipped
+    # instead of breaking the patch.
+    pad = " " * indent
+    comp = ('Defs/ThingDef[defName="%s"]/comps/li[Product="%s"]'
+            % (VILE_HM_REFINER, VILE_HM_PRODUCT))
+    out = []
+    for field, value in (("StackSize", VILE_FIBER_STACK),
+                         ("BufferSize", VILE_FIBER_BUFFER)):
+        out += [
+            pad + '<li Class="PatchOperationConditional">',
+            pad + '    <xpath>%s/%s</xpath>' % (comp, field),
+            pad + '    <match Class="PatchOperationReplace">',
+            pad + '        <xpath>%s/%s</xpath>' % (comp, field),
+            pad + "        <value><%s>%d</%s></value>" % (field, value, field),
+            pad + "    </match>",
+            pad + "</li>",
+        ]
+    return out
+
+
 def write_gate(path, comment, operations, feature=FEATURE_ID):
     lines = [
         '<?xml version="1.0" encoding="utf-8" ?>',
@@ -2249,6 +2524,28 @@ def nightgrass_ops(indent=12):
         pad + "    </nomatch>",
         pad + "</li>",
     ]
+
+
+def minesand_ops(indent=12):
+    # The switch lives in a comp of our own assembly: the patch appends one <li> with
+    # the compClass to the comps list of both extractors. No props class is needed -
+    # Core SK itself registers its comps the same way (SK.CompAutoExtractorLimit).
+    # The comps node is addressed by defName; Core SK is a hard requirement of the
+    # folder, so the node is always there.
+    pad = " " * indent
+    out = []
+    for def_name in MINE_SAND_DEFS:
+        out += [
+            pad + '<li Class="PatchOperationAdd">',
+            pad + '    <xpath>Defs/ThingDef[defName="%s"]/comps</xpath>' % def_name,
+            pad + "    <value>",
+            pad + "        <li>",
+            pad + "            <compClass>%s</compClass>" % MINE_SAND_COMP,
+            pad + "        </li>",
+            pad + "    </value>",
+            pad + "</li>",
+        ]
+    return out
 
 
 def airburst_ops(indent=12):
@@ -2297,6 +2594,253 @@ def airburst_ops(indent=12):
             pad + "    </match>",
             pad + "</li>",
         ]
+    return out
+
+
+def cluster_ops(indent=12):
+    # Combat Extended's own 155mm shells already carry every flight sound: the
+    # soundAmbient loop while the shell is in the air, soundImpactAnticipate one
+    # second (60 ticks, at 1x speed) before impact, and Artillery_HitThickRoof
+    # when a thick mountain roof stops it. The cluster shell is a child of
+    # Base155mmHowitzerShell, so it inherits all three and never re-declares
+    # them: only soundExplode differs and points at our own SoundDef, whose clip
+    # folder ships inside this gated feature (the game mounts every load folder
+    # for audio clips too, not just textures).
+    # The bomblets stay silent on purpose: the cluster recording already has the
+    # sub-blasts in it, and two dozen loud explosions in a row would only stack
+    # into clipping.
+    pad = " " * indent
+
+    def add(xpath, body):
+        return ([pad + '<li Class="PatchOperationAdd">',
+                 pad + "    <xpath>%s</xpath>" % xpath,
+                 pad + "    <value>"]
+                + [pad + "        " + line for line in body]
+                + [pad + "    </value>", pad + "</li>"])
+
+    sound = [
+        "<SoundDef>",
+        "    <defName>%s</defName>" % CLUSTER_SOUND,
+        "    <context>MapOnly</context>",
+        "    <maxSimultaneous>1</maxSimultaneous>",
+        "    <priorityMode>PrioritizeNearest</priorityMode>",
+        "    <subSounds>",
+        "        <li>",
+        "            <grains>",
+        '                <li Class="AudioGrain_Folder">',
+        "                    <clipFolderPath>%s</clipFolderPath>" % CLUSTER_SOUND_FOLDER,
+        "                </li>",
+        "            </grains>",
+        "            <volumeRange>%s</volumeRange>" % CLUSTER_SOUND_VOLUME,
+        "            <pitchRange>0.96~1.04</pitchRange>",
+        "            <distRange>30~90</distRange>",
+        "        </li>",
+        "    </subSounds>",
+        "</SoundDef>",
+    ]
+
+    # Core SK removes CE's Fragment_Bomblet, so the submunition is defined here.
+    # projectile damageDef is what it does if it hits a pawn on the way down;
+    # CompProperties_ExplosiveCE is the small blast on impact.
+    bomblet = [
+        '<ThingDef ParentName="BaseFragment">',
+        "    <defName>%s</defName>" % CLUSTER_BOMBLET,
+        "    <label>bomblet</label>",
+        "    <thingClass>CombatExtended.ProjectileCE_Explosive</thingClass>",
+        "    <graphicData>",
+        "        <texPath>Things/Projectile/Fragments/Fragment_Small</texPath>",
+        "        <graphicClass>Graphic_Single</graphicClass>",
+        "    </graphicData>",
+        '    <projectile Class="CombatExtended.ProjectilePropertiesCE">',
+        "        <damageDef>Bomb</damageDef>",
+        "        <damageAmountBase>40</damageAmountBase>",
+        "        <speed>40</speed>",
+        "        <armorPenetrationSharp>10</armorPenetrationSharp>",
+        "        <armorPenetrationBlunt>8</armorPenetrationBlunt>",
+        "        <gravityFactor>5</gravityFactor>",
+        "        <tickToTruePos>0</tickToTruePos>",
+        "    </projectile>",
+        "    <comps>",
+        '        <li Class="CombatExtended.CompProperties_ExplosiveCE">',
+        "            <damageAmountBase>45</damageAmountBase>",
+        "            <explosiveDamageType>Bomb</explosiveDamageType>",
+        "            <explosiveRadius>1.5</explosiveRadius>",
+        "        </li>",
+        "    </comps>",
+        "</ThingDef>",
+    ]
+
+    # The ammo category is what the turret's reload menu lists: one row per
+    # category, so the cluster shell needs a row of its own.
+    category = [
+        "<CombatExtended.AmmoCategoryDef>",
+        "    <defName>%s</defName>" % CLUSTER_AMMO_CLASS,
+        "    <label>cluster</label>",
+        "    <labelShort>Cluster</labelShort>",
+        "    <description>Dispenses bomblets over the ground under the burst "
+        "instead of relying on the impact point.</description>",
+        "</CombatExtended.AmmoCategoryDef>",
+    ]
+
+    # The ammo item: the base gives it the cook-off sounds Core SK added
+    # (MortarBomb_Explode plus ShellCookOff_Ambient), the trade and machining
+    # table tags, mass and stack size. detonateProjectile is the cluster shell,
+    # so a burning stack cooks off as a cluster burst.
+    ammo = [
+        '<ThingDef Class="CombatExtended.AmmoDef" ParentName="155mmHowitzerShellBase">',
+        "    <defName>%s</defName>" % CLUSTER_AMMO,
+        "    <label>155mm howitzer shell (Cluster)</label>",
+        "    <description>155 mm cluster howitzer shell: bursts above the target "
+        "and scatters bomblets over the ground under and around it.</description>",
+        "    <statBases>",
+        "        <MarketValue>150</MarketValue>",
+        "    </statBases>",
+        "    <graphicData>",
+        "        <texPath>Things/Ammo/Cannon/Howitzer/AB</texPath>",
+        "        <graphicClass>Graphic_StackCount</graphicClass>",
+        "    </graphicData>",
+        "    <ammoClass>%s</ammoClass>" % CLUSTER_AMMO_CLASS,
+        "    <detonateProjectile>%s</detonateProjectile>" % CLUSTER_PROJECTILE,
+        "    <generateAllowChance>1</generateAllowChance>",
+        "    <spawnAsSiegeAmmo>false</spawnAsSiegeAmmo>",
+        "    <thingSetMakerTags>",
+        "        <li>RewardStandardCore</li>",
+        "    </thingSetMakerTags>",
+        "</ThingDef>",
+    ]
+
+    # The projectile: ParentName carries speed, flyOverhead, dropsCasings,
+    # gravityFactor and shelling props from CE's base; the height fuse bursts it
+    # at CLUSTER_BURST_HEIGHT cells and the fragments comp throws the bomblets.
+    projectile = [
+        '<ThingDef ParentName="Base155mmHowitzerShell">',
+        "    <defName>%s</defName>" % CLUSTER_PROJECTILE,
+        "    <label>155mm howitzer shell (Cluster)</label>",
+        "    <thingClass>CombatExtended.ProjectileCE_HeightFuse</thingClass>",
+        "    <graphicData>",
+        "        <texPath>Things/Projectile/Cannon/Howitzer/AB</texPath>",
+        "        <graphicClass>Graphic_Single</graphicClass>",
+        "    </graphicData>",
+        '    <projectile Class="CombatExtended.ProjectilePropertiesCE">',
+        "        <damageDef>Bomb</damageDef>",
+        "        <damageAmountBase>160</damageAmountBase>",
+        "        <explosionRadius>3.5</explosionRadius>",
+        "        <soundExplode>%s</soundExplode>" % CLUSTER_SOUND,
+        "        <applyDamageToExplosionCellsNeighbors>true</applyDamageToExplosionCellsNeighbors>",
+        "        <aimHeightOffset>%s</aimHeightOffset>" % CLUSTER_BURST_HEIGHT,
+        "        <shellingProps>",
+        "            <damage>0.33</damage>",
+        "        </shellingProps>",
+        "        <preExplosionSpawnSingleThingDef>CraterMedium</preExplosionSpawnSingleThingDef>",
+        "    </projectile>",
+        "    <comps>",
+        '        <li Class="CombatExtended.CompProperties_Fragments">',
+        "            <fragments>",
+        "                <%s>%d</%s>" % (CLUSTER_BOMBLET, CLUSTER_BOMBLETS, CLUSTER_BOMBLET),
+        "            </fragments>",
+        "            <fragSpeedFactor>0.9</fragSpeedFactor>",
+        "            <fragAngleRange>%s</fragAngleRange>" % CLUSTER_ANGLE,
+        "            <fragXZAngleRange>0~360</fragXZAngleRange>",
+        "        </li>",
+        "    </comps>",
+        "</ThingDef>",
+    ]
+
+    # The recipe keeps the shape Core SK gives the airburst one (Artillery_C2,
+    # the bar categories, FSX and components, 2000 work), but with its own
+    # ingredient list requested by the player: 60 solid bars, 15 ultrasolid bars,
+    # 4 FSX, 2 electronic components and 1 integrated circuit set. CE's ammo
+    # injector looks the recipe up by the name "Make" + the ammo defName and
+    # hangs it on the machining table from the inherited
+    # CE_AutoEnableCrafting_TableMachining tag, so the name must not be changed.
+    ingredients = [
+        "        <li>",
+        "            <filter>",
+        "                <categories>",
+        "                    <li>SLDBar</li>",
+        "                </categories>",
+        "            </filter>",
+        "            <count>60</count>",
+        "        </li>",
+        "        <li>",
+        "            <filter>",
+        "                <categories>",
+        "                    <li>USLDBar</li>",
+        "                </categories>",
+        "            </filter>",
+        "            <count>15</count>",
+        "        </li>",
+        "        <li>",
+        "            <filter>",
+        "                <thingDefs>",
+        "                    <li>FSX</li>",
+        "                </thingDefs>",
+        "            </filter>",
+        "            <count>4</count>",
+        "        </li>",
+        "        <li>",
+        "            <filter>",
+        "                <thingDefs>",
+        "                    <li>ElectronicComponents</li>",
+        "                </thingDefs>",
+        "            </filter>",
+        "            <count>2</count>",
+        "        </li>",
+        "        <li>",
+        "            <filter>",
+        "                <thingDefs>",
+        "                    <li>Electronics</li>",
+        "                </thingDefs>",
+        "            </filter>",
+        "            <count>1</count>",
+        "        </li>",
+    ]
+    recipe = ([
+        '<RecipeDef ParentName="ArtilleryAmmoRecipeBase">',
+        "    <defName>%s</defName>" % CLUSTER_RECIPE,
+        "    <label>make 155mm cluster howitzer shells x1</label>",
+        "    <description>Craft 155mm cluster howitzer shells.</description>",
+        "    <jobString>Making 155mm cluster howitzer shells.</jobString>",
+        '    <researchPrerequisite Inherit="False" />',
+        "    <researchPrerequisites>",
+        "        <li>Artillery_C2</li>",
+        "    </researchPrerequisites>",
+        "    <workAmount>2000</workAmount>",
+        "    <ingredients>",
+    ] + ingredients + [
+        "    </ingredients>",
+        "    <fixedIngredientFilter>",
+        "        <thingDefs>",
+        "            <li>FSX</li>",
+        "            <li>ElectronicComponents</li>",
+        "            <li>Electronics</li>",
+        "        </thingDefs>",
+        "        <categories>",
+        "            <li>SLDBar</li>",
+        "            <li>USLDBar</li>",
+        "        </categories>",
+        "    </fixedIngredientFilter>",
+        "    <products>",
+        "        <%s>1</%s>" % (CLUSTER_AMMO, CLUSTER_AMMO),
+        "    </products>",
+        "    <skillRequirements>",
+        "        <Crafting>5</Crafting>",
+        "    </skillRequirements>",
+        "</RecipeDef>",
+    ])
+
+    out = []
+    out += add("/Defs", sound)
+    out += add("/Defs", category)
+    out += add("/Defs", bomblet)
+    out += add("/Defs", ammo)
+    out += add("/Defs", projectile)
+    out += add("/Defs", recipe)
+    # The ammoTypes list of a CE ammo set uses the ammo defName as the element
+    # name and the projectile as its text, so the new link is a bare element,
+    # not a <li>.
+    out += add('Defs/CombatExtended.AmmoSetDef[defName="AmmoSet_155mmHowitzerShell"]/ammoTypes',
+               ["<%s>%s</%s>" % (CLUSTER_AMMO, CLUSTER_PROJECTILE, CLUSTER_AMMO)])
     return out
 
 
@@ -2611,13 +3155,23 @@ ABOUT = """<?xml version="1.0" encoding="utf-8"?>
 
 Vile's Wood You Please: ивожабра (Willowgill) при срубке даёт ивовые брёвна (willow logs), а колотые доски (riven boards) превращаются в фанеру (plywood) 1 к 1 на древообрабатывающих станках.
 
+Vile's Materials Science: высокомодульные волокна (high-modulus fibers) стоят столько же нефти, сколько базовые химикаты того же семейства, - 20 волокон за 50 химтоплива вместо 2 за 120, то есть 2.5 химтоплива за волокно, как у этилена, кокса, бутадиена, ксилола, бензола и пропилена. Восемь переработчиков Rimefeller, которые этот мод переименовал, получают русские названия по тому, что реально дают, вместо старых «переработчик напалма» и «переработчик нейтроамина».
+
 Без посторонних аддонов: братские могилы Core SK снова не дают трупам гнить и одежде портиться; ночная трава Odyssey даёт сено.
+
+Darkest Night SK (тьма HSK): событие «Тьма» убрано из списка возможных событий. Все три его варианта - пассивная, надвигающаяся и обычная тьма - рассказчик больше не выбирает, поэтому карта не темнеет и тени на неё не приходят. «Неестественная тьма» из Anomaly - событие другого рода, оно остаётся.
 
 Combat Extended: снаряды с воздушным подрывом (Airburst) - 155-мм гаубичный и 81/120-мм миномётные - снова бьют по земле под собой: взрыватель срабатывает на 2.5 клетки высоты (4.4 м, выше стен), осколки идут конусом вниз и накрывают как центр, так и округу, а не уносятся поверх всех за карту.
 
+Кассетный 155-мм снаряд (Combat Extended + Core SK): подрывается в пяти клетках над целью и разбрасывает 26 суббоеприпасов вниз, поэтому накрывается земля под точкой подрыва, а не кольцо вокруг неё. Крафтится на станке с тем же рецептом, что и авиабурст, встречается в луте и в торговле. Звук выстрела, петля полёта и звук прилёта - от обычного 155-мм снаряда, свой звук только у взрыва.
+
+Добывающие установки Core SK (обычная и продвинутая): в их панели появился выбор, что добывать - минералы под собой, как раньше, или обычный песок (по 200 за шаг - вчетверо больше, чем даёт буровая установка). Они же больше не провоцируют нашествия насекомых рядом с собой: событие «слишком глубокая буровая» их не выбирает, и насекомые приходят только к буровой установке, за которой работает поселенец.
+
+Кондиционеры HSK: после исследования «Управление температурой V» (верхняя ступень температуры в Core SK) любой кондиционер - ванильный, малый, холодный камень и промышленный - греет не хуже, чем охлаждает. Выставьте целевую температуру выше комнатной, и устройство начнёт обогревать, выбрасывая холод наружу; мощность, расход энергии и сторона выхлопа остаются прежними. Об этом же дописано в описании исследования.
+
 Все функции отключаются в Настройки - Настройки модов - TwaiKs; там же Hardcore mode и Lord have mercy (Господи помилуй) для случайных наград. Включать мод в середине игры безопасно, выключать функции, добавляющие дефы, - только на новом сейве.
 
-TwaiKs is a set of patches for HMC Nobility Expanded and Vile's Wood You Please: grouped picker-based permits with revised numbers, harder-to-get turrets, a new armor set, a sanguophage secret society with an approval scale, a sacrifice ritual, a village quest and three privileges, plus willowgill wood and a 1:1 plywood recipe. Three standalone fixes need no extra mods: mass graves keep bodies from rotting, night grass can be cut for hay, and the Combat Extended airburst shells (155mm / 81mm / 120mm) burst low and cover the ground under themselves instead of throwing their shards over it. Every feature has its own switch in Options - Mod options - TwaiKs.
+TwaiKs is a set of patches for HMC Nobility Expanded and Vile's Wood You Please: grouped picker-based permits with revised numbers, harder-to-get turrets, a new armor set, a sanguophage secret society with an approval scale, a sacrifice ritual, a village quest and three privileges, plus willowgill wood and a 1:1 plywood recipe. Vile's Materials Science's refineries are renamed in Russian after what they actually give, and its high-modulus fibers cost the same chemfuel per unit as the base chemicals of the same refinery family - 20 fibers per 50 chemfuel instead of 2 per 120. Three standalone fixes need no extra mods: mass graves keep bodies from rotting, night grass can be cut for hay, and the Combat Extended airburst shells (155mm / 81mm / 120mm) burst low and cover the ground under themselves instead of throwing their shards over it. A 155mm cluster shell is added as well: it bursts above the target and scatters bomblets over the ground beneath it, is craftable with the airburst recipe and shows up in loot and trade. The Core SK mine extractors (the regular and the advanced one) gain a switch in their gizmo bar - the ore under them, or plain sand in bigger portions than a deep drill gives (200 per step instead of 50) - and stop provoking insect infestations around themselves. The darkness event of Darkest Night SK (bundled with Hardcore SK) is taken out of the incident pool, so the map no longer goes dark and no shadows spawn; the Anomaly darkness is a different event and stays. After the top temperature research (Temperature control V) every air conditioner also heats: set the target above the room temperature and it works as a heater, dumping its cold exhaust outside. Every feature has its own switch in Options - Mod options - TwaiKs.
 
 https://github.com/twayshy/TwaiKs
 
@@ -2636,7 +3190,10 @@ Harmony is required.</description>
         <li>Ludeon.RimWorld.Royalty</li>
         <li>Ludeon.RimWorld.Odyssey</li>
         <li>skyarkhangel.HSK</li>
+        <li>skyarkhangel.darkestnight</li>
         <li>ViTech.HCSKWood</li>
+        <li>vitech.materialsscience</li>
+        <li>Dubwise.Rimefeller</li>
         <li>pacas.nobility.expanded</li>
         <li>oskarpotocki.vfe.empire</li>
     </loadAfter>
@@ -2647,8 +3204,14 @@ LOADFOLDER_ENTRIES = """        <li>/</li>
         <li IfModActive="Ludeon.RimWorld.Odyssey">Features/Nightgrass</li>
         <li IfModActiveAll="Ludeon.RimWorld.Odyssey,ViTech.HCSKWood">Features/Willowgill</li>
         <li IfModActive="ViTech.HCSKWood">Features/RivenPlywood</li>
+        <li IfModActiveAll="vitech.materialsscience,Dubwise.Rimefeller">Features/VilePetrochemical</li>
         <li IfModActive="CETeam.CombatExtended">Features/CEAirburst</li>
+        <li IfModActiveAll="CETeam.CombatExtended,skyarkhangel.HSK">Features/CECluster</li>
         <li IfModActive="skyarkhangel.HSK">Features/MassGrave</li>
+        <li IfModActive="skyarkhangel.HSK">Features/MineSand</li>
+        <li IfModActive="skyarkhangel.HSK">Features/MineInfestation</li>
+        <li IfModActive="skyarkhangel.HSK">Features/CoolerThermostat</li>
+        <li IfModActive="skyarkhangel.darkestnight">Features/NoDarkness</li>
         <li IfModActiveAll="notfood.seedsplease,ludeon.rimworld.ideology">Features/NobilityExpanded/SeedsPleaseIdeology</li>
         <li IfModActiveAll="notfood.seedsplease,arpomo6.hmc.biomes">Features/NobilityExpanded/SeedsPleaseBiomes</li>
         <li IfModActive="notfood.seedsplease">Features/NobilityExpanded/SeedsPlease</li>
@@ -2662,8 +3225,15 @@ LOADFOLDERS = ('<?xml version="1.0" encoding="utf-8" ?>\n'
                '<!--\n'
                '  RimWorld reverses this list, so the last entry is applied first:\n'
                '  NobilityExpanded (defs) -> Biotech/SeedsPlease/... (patches that extend them)\n'
-               '  -> MassGrave (Core SK, assembly only) -> CEAirburst (Combat Extended)\n'
-               '  -> RivenPlywood and Willowgill (Vile\'s Wood You Please) -> Nightgrass\n'
+               '  -> MassGrave (Core SK, assembly only) -> MineSand (Core SK: sand for the\n'
+               '  extractors) -> MineInfestation (Core SK: no bugs from the extractors)\n'
+               '  -> CoolerThermostat (Core SK, assembly only: heating coolers after\n'
+               '  Temperature control V) -> NoDarkness (Darkest Night SK of HSK: no\n'
+               '  darkness incident)\n'
+               '  -> CEAirburst (Combat Extended)\n'
+               '  -> CECluster (Combat Extended; its recipe also needs Core SK) -> RivenPlywood\n'
+               '  and Vile\'s Materials Science\' refineries -> Willowgill (Vile\'s Wood You\n'
+               '  Please) -> Nightgrass\n'
                '  (Odyssey) -> "/".\n'
                '  A folder that is not loaded is not enumerated at all, so a missing base mod\n'
                '  disables the whole feature without a single error.\n'
@@ -2845,6 +3415,78 @@ def write_ru_village_definjected():
         "фракции. Сангвофаги ждут.</%s.arrivedLetter>" % (VILLAGE_SITE, VILLAGE_SITE),
         "</LanguageData>",
     ]))
+
+def write_cluster_ru_definjected():
+    """Russian texts of the cluster shell; they live in the gated feature folder."""
+    thing = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", ""]
+    for def_name, label, description in (
+            (CLUSTER_AMMO, "выстрел гаубичный 155 мм (кассетный)",
+             "Кассетный 155-мм гаубичный боеприпас: подрывается над целью и "
+             "разбрасывает суббоеприпасы по земле под собой и вокруг."),
+            (CLUSTER_PROJECTILE, "снаряд 155 мм (кассетный)", None),
+            (CLUSTER_BOMBLET, "суббоеприпас", None)):
+        thing.append("    <%s.label>%s</%s.label>" % (def_name, label, def_name))
+        if description:
+            thing.append("    <%s.description>%s</%s.description>"
+                         % (def_name, description, def_name))
+        thing.append("")
+    thing.append("</LanguageData>")
+    write(OUT + r"\Features\CECluster\Languages\Russian\DefInjected"
+                r"\ThingDef\TwaiKs.xml", "\n".join(thing))
+
+    recipe = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", "",
+              "    <%s.label>сделать 155-мм кассетные снаряды x1</%s.label>"
+              % (CLUSTER_RECIPE, CLUSTER_RECIPE),
+              "    <%s.description>Снарядить 155-мм кассетный гаубичный выстрел.</%s.description>"
+              % (CLUSTER_RECIPE, CLUSTER_RECIPE),
+              "    <%s.jobString>Снаряжение 155-мм кассетных снарядов.</%s.jobString>"
+              % (CLUSTER_RECIPE, CLUSTER_RECIPE),
+              "", "</LanguageData>"]
+    write(OUT + r"\Features\CECluster\Languages\Russian\DefInjected"
+                r"\RecipeDef\TwaiKs.xml", "\n".join(recipe))
+
+    category = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", "",
+                "    <%s.label>кассетный</%s.label>" % (CLUSTER_AMMO_CLASS, CLUSTER_AMMO_CLASS),
+                "    <%s.labelShort>Кассетный</%s.labelShort>"
+                % (CLUSTER_AMMO_CLASS, CLUSTER_AMMO_CLASS),
+                "    <%s.description>Разбрасывает суббоеприпасы по земле под точкой "
+                "подрыва, а не полагается на точку попадания.</%s.description>"
+                % (CLUSTER_AMMO_CLASS, CLUSTER_AMMO_CLASS),
+                "", "</LanguageData>"]
+    write(OUT + r"\Features\CECluster\Languages\Russian\DefInjected"
+                r"\AmmoCategoryDef\TwaiKs.xml", "\n".join(category))
+
+
+def write_ru_vile_refiners_definjected():
+    """Russian names of the eight refineries Vile's Materials Science rewrites.
+
+    That mod replaces the label and the description of every Rimefeller refinery
+    (ethylene, coke, butadiene, xylene, benzene, propylene, polymer fibers,
+    high-modulus fibers), but the Russian texts of Rimefeller still describe the
+    old products - "переработчик напалма", "переработчик нейтроамина" and so on.
+    DefInjected of a mod that loads later wins, so the file lives here, in the
+    gated folder, and follows the vanilla naming scheme: the blueprints and the
+    frames get the same label with the usual "(проект)" / "(постройка)" tail.
+    """
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", ""]
+    for def_name, label, desc in VILE_REFINERY_RU:
+        lines.append("    <%s.label>%s</%s.label>" % (def_name, esc(label), def_name))
+        lines.append("    <%s.description>%s</%s.description>"
+                     % (def_name, esc(desc), def_name))
+        for suffix, tail in (("_Blueprint", " (проект)"),
+                             ("_Blueprint_Install", " (проект)"),
+                             ("_Frame", " (постройка)")):
+            lines.append("    <%s%s.label>%s%s</%s%s.label>"
+                         % (def_name, suffix, esc(label), esc(tail), def_name, suffix))
+            if suffix == "_Frame":
+                lines.append("    <%s%s.description>%s</%s%s.description>"
+                             % (def_name, suffix, esc(desc), def_name, suffix))
+        lines.append("")
+    lines.append("</LanguageData>")
+    write(OUT + "\\" + VILE_PETRO_ROOT.replace("/", "\\")
+                + r"\Languages\Russian\DefInjected\ThingDef\Refiners.xml",
+          "\n".join(lines))
+
 
 def clean():
     for rel in STALE:
@@ -3250,11 +3892,35 @@ def main():
                "plywood-from-planks recipes (folder gated by Vile's Wood You Please)",
                riven_plywood_ops(), RIVEN_FEATURE_ID)
 
+    write_gate(OUT + r"\Features\MineSand\Patches\10_MineSand.xml",
+               "The mine extractors of Core SK get a comp of ours that lets the player switch "
+               "them from the ore under them to plain sand (folder gated by Core SK)",
+               [minesand_ops()], MINE_SAND_FEATURE_ID)
+
+    write_gate(OUT + "\\" + NODARK_ROOT.replace("/", "\\") + r"\Patches\10_NoDarkness.xml",
+               "The darkness event of Darkest Night SK (the mod HSK ships) is taken out of "
+               "the incident pool: its baseChance drops to 0, so the storyteller never weighs "
+               "it and no shadows come for the colony (folder gated by Darkest Night SK)",
+               [nodarkness_ops()], NODARK_FEATURE_ID)
+
     write_gate(OUT + r"\Features\CEAirburst\Patches\10_CEAirburst.xml",
                "The 155mm airburst of Combat Extended gets its downward fragment cone back: "
                "another patch drops it, and without it the shards fly off the map "
                "(folder gated by Combat Extended)",
                [airburst_ops()], AIRBURST_FEATURE_ID)
+
+    write_gate(OUT + r"\Features\VilePetrochemical\Patches\10_HMFibers.xml",
+               "The high-modulus fibers of Vile's Materials Science cost the same chemfuel per "
+               "unit as the base chemicals of the same refinery family: 20 products per 50 "
+               "chemfuel instead of 2 per 120 (folder gated by that mod and Rimefeller)",
+               [vile_petrochemical_ops()], VILE_PETRO_FEATURE_ID)
+
+    write_gate(OUT + r"\Features\CECluster\Patches\10_CECluster.xml",
+               "A 155mm cluster howitzer shell of our own: it bursts five cells above the "
+               "target and throws bomblets downwards, so the ground under the burst is covered "
+               "(feature fenced by Combat Extended and Core SK; only the explosion has its own "
+               "sound, the flight and arrival sounds come from CE's base shell)",
+               [cluster_ops()], CLUSTER_FEATURE_ID)
 
     write(OUT + r"\About\About.xml", ABOUT)
     write(OUT + r"\LoadFolders.xml", LOADFOLDERS)
@@ -3268,6 +3934,8 @@ def main():
     write_ru_village_definjected()
     write_ru_thing_definjected()
     write_ru_recipe_definjected()
+    write_cluster_ru_definjected()
+    write_ru_vile_refiners_definjected()
 
     # keyed texts of the feature (set names, dialog strings, courtier comments)
     write(OUT + r"\Features\NobilityExpanded\Languages\English\Keyed\Rebalanced.xml", read(KEYED_EN))
@@ -3297,6 +3965,14 @@ def main():
     print("airburst: %s shells burst at %s cells with cone %s (feature %s)"
           % (len(AIRBURST_SHELLS), "/".join(sorted({h for _, h, _ in AIRBURST_SHELLS})),
              "/".join(sorted({a for _, _, a in AIRBURST_SHELLS})), AIRBURST_FEATURE_ID))
+    print("cluster shell: %s -> %s, %d bomblets, sound %s (feature %s)"
+          % (CLUSTER_AMMO, CLUSTER_PROJECTILE, CLUSTER_BOMBLETS, CLUSTER_SOUND,
+             CLUSTER_FEATURE_ID))
+    print("darkness: the %s incident of %s gets baseChance 0 (feature %s)"
+          % (NODARK_INCIDENT, NODARK_PACKAGE, NODARK_FEATURE_ID))
+    print("high-modulus fibers: %d x %s per %d chemfuel = %.2f per fiber (feature %s)"
+          % (VILE_FIBER_STACK, VILE_HM_PRODUCT, VILE_FIBER_BUFFER,
+             float(VILE_FIBER_BUFFER) / VILE_FIBER_STACK, VILE_PETRO_FEATURE_ID))
     recipes = parse_plywood_recipes()
     users = plywood_users()
     for source, def_name in PLYWOOD_SOURCES.items():

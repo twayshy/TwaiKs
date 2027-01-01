@@ -26,6 +26,24 @@ namespace TwaiKs
         /// <summary>Combat Extended: the 155mm airburst keeps its downward fragment cone.</summary>
         public bool ceairburst = true;
 
+        /// <summary>Combat Extended + Core SK: a 155mm cluster shell with its own explosion sound.</summary>
+        public bool cecluster = true;
+
+        /// <summary>Core SK: the mine extractors can be switched from ore to plain sand.</summary>
+        public bool minesand = true;
+
+        /// <summary>Core SK: the electric mine extractors stop provoking insect infestations.</summary>
+        public bool noinfestation = true;
+
+        /// <summary>Darkest Night SK (HSK): the darkness incident never reaches the event pool.</summary>
+        public bool nodarkness = true;
+
+        /// <summary>Vile's Materials Science: high-modulus fibers cost what base chemicals do.</summary>
+        public bool vilepetrochemical = true;
+
+        /// <summary>Core SK: after Temperature control V every air conditioner also heats.</summary>
+        public bool coolerthermostat = true;
+
         /// <summary>Random drop instead of the picker in the weapon/turret/pawn/apparel categories.</summary>
         public bool hardcore = false;
 
@@ -48,6 +66,18 @@ namespace TwaiKs
                     return rivenplywood;
                 case "ceairburst":
                     return ceairburst;
+                case "cecluster":
+                    return cecluster;
+                case "minesand":
+                    return minesand;
+                case "noinfestation":
+                    return noinfestation;
+                case "nodarkness":
+                    return nodarkness;
+                case "vilepetrochemical":
+                    return vilepetrochemical;
+                case "coolerthermostat":
+                    return coolerthermostat;
                 default:
                     return true;
             }
@@ -75,6 +105,24 @@ namespace TwaiKs
                 case "ceairburst":
                     ceairburst = value;
                     break;
+                case "cecluster":
+                    cecluster = value;
+                    break;
+                case "minesand":
+                    minesand = value;
+                    break;
+                case "noinfestation":
+                    noinfestation = value;
+                    break;
+                case "nodarkness":
+                    nodarkness = value;
+                    break;
+                case "vilepetrochemical":
+                    vilepetrochemical = value;
+                    break;
+                case "coolerthermostat":
+                    coolerthermostat = value;
+                    break;
             }
         }
 
@@ -87,6 +135,12 @@ namespace TwaiKs
             Scribe_Values.Look(ref willowgill, "willowgill", true);
             Scribe_Values.Look(ref rivenplywood, "rivenplywood", true);
             Scribe_Values.Look(ref ceairburst, "ceairburst", true);
+            Scribe_Values.Look(ref cecluster, "cecluster", true);
+            Scribe_Values.Look(ref minesand, "minesand", true);
+            Scribe_Values.Look(ref noinfestation, "noinfestation", true);
+            Scribe_Values.Look(ref nodarkness, "nodarkness", true);
+            Scribe_Values.Look(ref vilepetrochemical, "vilepetrochemical", true);
+            Scribe_Values.Look(ref coolerthermostat, "coolerthermostat", true);
             Scribe_Values.Look(ref hardcore, "hardcore", false);
             Scribe_Values.Look(ref mercy, "mercy", false);
         }

@@ -95,6 +95,76 @@ namespace TwaiKs
                 // missing; nothing is added or removed, so switching it off is safe.
                 breaksSave = false,
             },
+            new TwaiKsFeature
+            {
+                id = "cecluster",
+                labelKey = "TwaiKs_Feature_CECluster_Label",
+                descKey = "TwaiKs_Feature_CECluster_Desc",
+                // The recipe copies the airburst one as Core SK patches it
+                // (Artillery_C2, the bar categories, powder), so Core SK is
+                // required as well as Combat Extended.
+                requires = new[] { "CETeam.CombatExtended", "skyarkhangel.HSK" },
+                // An ammo def, its projectile, its bomblet, a SoundDef and a recipe
+                // are added: switching the feature off mid-colony leaves the save
+                // with a bill and with stacks that point at defs that are gone.
+                breaksSave = true,
+            },
+            new TwaiKsFeature
+            {
+                id = "minesand",
+                labelKey = "TwaiKs_Feature_MineSand_Label",
+                descKey = "TwaiKs_Feature_MineSand_Desc",
+                requires = new[] { "skyarkhangel.HSK" },
+                // The extractor defs only get one more comp and the switch lives in that
+                // comp: RimWorld 1.7 rebuilds the comps of a thing from its def on load,
+                // so a def without the comp loads fine and loses nothing.
+                breaksSave = false,
+            },
+            new TwaiKsFeature
+            {
+                id = "noinfestation",
+                labelKey = "TwaiKs_Feature_NoInfestation_Label",
+                descKey = "TwaiKs_Feature_NoInfestation_Desc",
+                requires = new[] { "skyarkhangel.HSK" },
+                // Harmony only: one property of CompCreatesInfestations answers false for
+                // the two extractors, no def is touched, so the switch is save-safe.
+                breaksSave = false,
+            },
+            new TwaiKsFeature
+            {
+                id = "nodarkness",
+                labelKey = "TwaiKs_Feature_NoDarkness_Label",
+                descKey = "TwaiKs_Feature_NoDarkness_Desc",
+                requires = new[] { "skyarkhangel.darkestnight" },
+                // The incident keeps its def: its baseChance drops to 0 (the way Core SK
+                // silences RaidEnemyDesperate) and the worker answers "cannot fire", so
+                // nothing is added or removed and the switch is save-safe.
+                breaksSave = false,
+            },
+            new TwaiKsFeature
+            {
+                id = "vilepetrochemical",
+                labelKey = "TwaiKs_Feature_VilePetrochemical_Label",
+                descKey = "TwaiKs_Feature_VilePetrochemical_Desc",
+                // The refineries are Rimefeller's, but only Vile's Materials Science
+                // rewrites what they produce (and the Russian names only need fixing
+                // once it did).
+                requires = new[] { "vitech.materialsscience", "Dubwise.Rimefeller" },
+                // Two numbers of an existing refinery comp are rewritten: no def is
+                // added or removed, so switching the feature off is save-safe.
+                breaksSave = false,
+            },
+            new TwaiKsFeature
+            {
+                id = "coolerthermostat",
+                labelKey = "TwaiKs_Feature_CoolerThermostat_Label",
+                descKey = "TwaiKs_Feature_CoolerThermostat_Desc",
+                requires = new[] { "skyarkhangel.HSK" },
+                // Harmony only: one prefix on Building_Cooler.TickRare and one line
+                // appended to the description of the research project. No def is added or
+                // removed, so switching the feature off is save-safe.
+                breaksSave = false,
+            },
         };
 
         public static TwaiKsFeature ById(string id)
