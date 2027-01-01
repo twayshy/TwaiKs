@@ -112,7 +112,7 @@
                     <RoyalTitlePermitDef ParentName="DropOutfitTitle">
                         <defName>TurretsMedievalSetDrop</defName>
                         <label>medieval turrets</label>
-                        <description>Request a drop of a ballista or a catapult. Choose the exact engine when calling aid.</description>
+                        <description>Request a drop of a ballista or a catapult, picked at random. It comes with its ammo.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
                         <minTitle>Acolyte</minTitle>
                         <permitPointCost>1</permitPointCost>
@@ -165,10 +165,10 @@
                     <RoyalTitlePermitDef ParentName="DropOutfitTitle">
                         <defName>TurretsStandardSetDrop</defName>
                         <label>standard turrets</label>
-                        <description>Request a drop of a machine gun or an anti-tank system. Choose the exact turret when calling aid.</description>
+                        <description>Request a drop of one machine gun, picked at random. It comes with its ammo.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
                         <minTitle>Praetor</minTitle>
-                        <permitPointCost>3</permitPointCost>
+                        <permitPointCost>2</permitPointCost>
                         <cooldownDays>30</cooldownDays>
                         <royalAid>
                             <favorCost>12</favorCost>
@@ -250,28 +250,6 @@
                                         </li>
                                     </items>
                                 </li>
-                                <li>
-                                    <items>
-                                        <li>
-                                            <thing>LightMissileSystem</thing>
-                                            <count>1</count>
-                                            <ammoCount>10</ammoCount>
-                                            <isTurret>true</isTurret>
-                                            <stuff>SteelBar</stuff>
-                                        </li>
-                                    </items>
-                                </li>
-                                <li>
-                                    <items>
-                                        <li>
-                                            <thing>Turret_TOWLauncher</thing>
-                                            <count>1</count>
-                                            <ammoCount>10</ammoCount>
-                                            <isTurret>true</isTurret>
-                                            <stuff>Plasteel</stuff>
-                                        </li>
-                                    </items>
-                                </li>
                                 </sets>
                             </li>
                         </modExtensions>
@@ -284,7 +262,7 @@
                     <RoyalTitlePermitDef ParentName="DropOutfitTitle">
                         <defName>TurretsArtillerySetDrop</defName>
                         <label>artillery</label>
-                        <description>Request a drop of a mortar or an artillery piece. Choose the exact gun when calling aid.</description>
+                        <description>Request a drop of a mortar or an artillery piece, picked at random. It comes with its ammo.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
                         <minTitle>Baron</minTitle>
                         <permitPointCost>4</permitPointCost>
@@ -370,7 +348,7 @@
                     <RoyalTitlePermitDef ParentName="DropOutfitTitle">
                         <defName>TurretsAutoSetDrop</defName>
                         <label>autoturrets</label>
-                        <description>Request a drop of an automatic turret. Choose the exact turret when calling aid.</description>
+                        <description>Request a drop of an automatic turret, picked at random. It comes with its ammo.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
                         <minTitle>Baron</minTitle>
                         <permitPointCost>4</permitPointCost>
@@ -445,7 +423,7 @@
                     <RoyalTitlePermitDef ParentName="DropOutfitTitle">
                         <defName>TurretsAdvancedSetDrop</defName>
                         <label>advanced turrets</label>
-                        <description>Request a drop of a heavy missile system or a high-tech turret. Choose the exact turret when calling aid.</description>
+                        <description>Request a drop of a heavy missile system or a high-tech turret, picked at random. It comes with its ammo.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
                         <minTitle>Count</minTitle>
                         <permitPointCost>4</permitPointCost>

@@ -1,0 +1,90 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- The Odyssey passenger shuttle gets three alternative looks (Vertibird, Vertihawk, Trauma Team) and a gizmo that switches between them and the vanilla one; the art of the two source mods is copied into the feature folder, reduced to the vanilla 3x5 box without squashing it (folder gated by Odyssey) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>shuttleskins</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <ThingStyleDef>
+                        <defName>TwaiKsShuttleSkinVertibird</defName>
+                        <label>passenger shuttle (Vertibird)</label>
+                        <graphicData>
+                            <graphicClass>Graphic_Multi</graphicClass>
+                            <texPath>Things/Building/TwaiKsShuttle/Vertibird/Vertibird</texPath>
+                            <shaderType>CutoutComplex</shaderType>
+                            <drawSize>(5.4, 5.4)</drawSize>
+                            <shadowData>
+                                <volume>(3.2, 1.0, 3.6)</volume>
+                                <offset>(-0.1, 0, 0)</offset>
+                            </shadowData>
+                        </graphicData>
+                    </ThingStyleDef>
+                    <ThingStyleDef>
+                        <defName>TwaiKsShuttleSkinVertihawk</defName>
+                        <label>passenger shuttle (Vertihawk)</label>
+                        <graphicData>
+                            <graphicClass>Graphic_Multi</graphicClass>
+                            <texPath>Things/Building/TwaiKsShuttle/Vertihawk/Vertihawk</texPath>
+                            <shaderType>CutoutComplex</shaderType>
+                            <drawSize>(6.37, 6.37)</drawSize>
+                            <shadowData>
+                                <volume>(3.2, 1.0, 4.1)</volume>
+                                <offset>(-0.1, 0, 0)</offset>
+                            </shadowData>
+                        </graphicData>
+                    </ThingStyleDef>
+                    <ThingStyleDef>
+                        <defName>TwaiKsShuttleSkinTraumaTeam</defName>
+                        <label>passenger shuttle (Trauma Team)</label>
+                        <graphicData>
+                            <graphicClass>Graphic_Multi</graphicClass>
+                            <texPath>Things/Building/TwaiKsShuttle/TraumaTeam/TT_Shuttle</texPath>
+                            <shaderType>CutoutComplex</shaderType>
+                            <drawSize>(3, 5)</drawSize>
+                            <shadowData>
+                                <volume>(1.8, 1.0, 4.1)</volume>
+                                <offset>(-0.1, 0, 0)</offset>
+                            </shadowData>
+                        </graphicData>
+                    </ThingStyleDef>
+                    <StyleCategoryDef>
+                        <defName>TwaiKsShuttleSkins</defName>
+                        <label>shuttle skins</label>
+                        <thingDefStyles>
+                            <li>
+                                <thingDef>PassengerShuttle</thingDef>
+                                <styleDef>TwaiKsShuttleSkinVertibird</styleDef>
+                            </li>
+                            <li>
+                                <thingDef>PassengerShuttle</thingDef>
+                                <styleDef>TwaiKsShuttleSkinVertihawk</styleDef>
+                            </li>
+                            <li>
+                                <thingDef>PassengerShuttle</thingDef>
+                                <styleDef>TwaiKsShuttleSkinTraumaTeam</styleDef>
+                            </li>
+                        </thingDefStyles>
+                    </StyleCategoryDef>
+                </value>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/ThingDef[defName="PassengerShuttle"]</xpath>
+                <match Class="PatchOperationAdd">
+                    <xpath>Defs/ThingDef[defName="PassengerShuttle"]/comps</xpath>
+                    <value>
+                        <li Class="CompProperties_Styleable" />
+                        <li Class="TwaiKs.ShuttleSkins.CompProperties_ShuttleSkin">
+                            <skins>
+                                <li>TwaiKsShuttleSkinVertibird</li>
+                                <li>TwaiKsShuttleSkinVertihawk</li>
+                                <li>TwaiKsShuttleSkinTraumaTeam</li>
+                            </skins>
+                        </li>
+                    </value>
+                </match>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

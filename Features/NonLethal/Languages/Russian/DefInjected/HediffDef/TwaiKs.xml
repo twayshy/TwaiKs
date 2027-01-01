@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <TwaiKs_BluntKnockout.label>оглушение</TwaiKs_BluntKnockout.label>
+    <TwaiKs_BluntKnockout.labelNoun>оглушение</TwaiKs_BluntKnockout.labelNoun>
+    <TwaiKs_BluntKnockout.description>Тяжёлый удар по голове: сначала мутит, потом наступает беспамятство, потом человек приходит в себя. Ни ран, ни крови — тело просто на время перестаёт слушаться.</TwaiKs_BluntKnockout.description>
+    <TwaiKs_BluntKnockout.stages.0.label>оглушён</TwaiKs_BluntKnockout.stages.0.label>
+    <TwaiKs_BluntKnockout.stages.1.label>еле стоит на ногах</TwaiKs_BluntKnockout.stages.1.label>
+    <TwaiKs_BluntKnockout.stages.2.label>без сознания</TwaiKs_BluntKnockout.stages.2.label>
+    <TwaiKs_BluntKnockout.stages.3.label>глубоко без сознания</TwaiKs_BluntKnockout.stages.3.label>
+
+</LanguageData>

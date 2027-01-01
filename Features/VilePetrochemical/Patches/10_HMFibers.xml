@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- The high-modulus fibers of Vile's Materials Science cost the same chemfuel per unit as the base chemicals of the same refinery family: 20 products per 50 chemfuel instead of 2 per 120 (folder gated by that mod and Rimefeller) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>vilepetrochemical</feature>
+        <operations>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/ThingDef[defName="SynthreadRefiner"]/comps/li[Product="HMFibers"]/StackSize</xpath>
+                <match Class="PatchOperationReplace">
+                    <xpath>Defs/ThingDef[defName="SynthreadRefiner"]/comps/li[Product="HMFibers"]/StackSize</xpath>
+                    <value><StackSize>20</StackSize></value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/ThingDef[defName="SynthreadRefiner"]/comps/li[Product="HMFibers"]/BufferSize</xpath>
+                <match Class="PatchOperationReplace">
+                    <xpath>Defs/ThingDef[defName="SynthreadRefiner"]/comps/li[Product="HMFibers"]/BufferSize</xpath>
+                    <value><BufferSize>50</BufferSize></value>
+                </match>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

@@ -22,6 +22,12 @@
                     <description>Ten hemogen packs, signed out of the household stores without a single question. The butler asks only that you mind where you spill them.</description>
                 </value>
             </li>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="VampiresFoodDrop"]/permitPointCost</xpath>
+                <value>
+                    <permitPointCost>0</permitPointCost>
+                </value>
+            </li>
             <li Class="PatchOperationAdd">
                 <xpath>Defs/RoyalTitlePermitDef[defName="VampiresFoodDrop"]/modExtensions</xpath>
                 <value>

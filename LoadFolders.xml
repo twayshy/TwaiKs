@@ -2,20 +2,42 @@
 <!--
   RimWorld reverses this list, so the last entry is applied first:
   NobilityExpanded (defs) -> Biotech/SeedsPlease/... (patches that extend them)
-  -> MassGrave (Core SK, assembly only) -> CEAirburst (Combat Extended)
-  -> RivenPlywood and Willowgill (Vile's Wood You Please) -> Nightgrass
-  (Odyssey) -> "/".
+  -> MassGrave (Core SK, assembly only) -> MineSand (Core SK: sand for the
+  extractors) -> MineInfestation (Core SK: no bugs from the extractors)
+  -> CoolerThermostat (Core SK, assembly only: heating coolers after
+  Temperature control V) -> NoDarkness (Darkest Night SK of HSK: no
+  darkness incident)
+  -> NonLethal (the slaver's club and the knockout damage type; vanilla only)
+  -> NonLethalCE (Combat Extended: blunt arrows, arrow ammo sets, CE melee
+  verb and armor penetration for the club)
+  -> CEAirburst (Combat Extended)
+  -> CECluster (Combat Extended; its recipe also needs Core SK)
+  -> CEKnockoutShell (the same two mods: a 155mm sleeping-gas shell)
+  -> RivenPlywood
+  and Vile's Materials Science' refineries -> Willowgill (Vile's Wood You
+  Please) -> Nightgrass (Odyssey) -> ShuttleSkins
+  (Odyssey: three alternative looks of the passenger shuttle) -> "/".
   A folder that is not loaded is not enumerated at all, so a missing base mod
   disables the whole feature without a single error.
 -->
 <loadFolders>
     <v1.7>
         <li>/</li>
+        <li IfModActive="Ludeon.RimWorld.Odyssey">Features/ShuttleSkins</li>
         <li IfModActive="Ludeon.RimWorld.Odyssey">Features/Nightgrass</li>
         <li IfModActiveAll="Ludeon.RimWorld.Odyssey,ViTech.HCSKWood">Features/Willowgill</li>
         <li IfModActive="ViTech.HCSKWood">Features/RivenPlywood</li>
+        <li IfModActiveAll="vitech.materialsscience,Dubwise.Rimefeller">Features/VilePetrochemical</li>
         <li IfModActive="CETeam.CombatExtended">Features/CEAirburst</li>
+        <li IfModActiveAll="CETeam.CombatExtended,skyarkhangel.HSK">Features/CECluster</li>
+        <li IfModActiveAll="CETeam.CombatExtended,skyarkhangel.HSK">Features/CEKnockoutShell</li>
+        <li IfModActive="CETeam.CombatExtended">Features/NonLethalCE</li>
         <li IfModActive="skyarkhangel.HSK">Features/MassGrave</li>
+        <li IfModActive="skyarkhangel.HSK">Features/MineSand</li>
+        <li IfModActive="skyarkhangel.HSK">Features/MineInfestation</li>
+        <li IfModActive="skyarkhangel.HSK">Features/CoolerThermostat</li>
+        <li IfModActive="skyarkhangel.darkestnight">Features/NoDarkness</li>
+        <li>Features/NonLethal</li>
         <li IfModActiveAll="notfood.seedsplease,ludeon.rimworld.ideology">Features/NobilityExpanded/SeedsPleaseIdeology</li>
         <li IfModActiveAll="notfood.seedsplease,arpomo6.hmc.biomes">Features/NobilityExpanded/SeedsPleaseBiomes</li>
         <li IfModActive="notfood.seedsplease">Features/NobilityExpanded/SeedsPlease</li>

@@ -238,11 +238,15 @@ namespace TwaiKs.Nobility
                 Log.Error("TwaiKs: could not put the returning patient back into the shuttle");
                 return false;
             }
-            GenSpawn.Spawn(shuttle, cell, map, flight.rotation);
-            SoundDef landing = DefDatabase<SoundDef>.GetNamedSilentFail("Shuttle_Landing");
-            if (landing != null)
+            // The returning shuttle flies in the same way the called one does.
+            if (!Building_ImperialCyberShuttle.LandWithAnimation(shuttle, cell, map, flight.rotation))
             {
-                landing.PlayOneShot(SoundInfo.InMap(new TargetInfo(cell, map)));
+                GenSpawn.Spawn(shuttle, cell, map, flight.rotation);
+                SoundDef landing = DefDatabase<SoundDef>.GetNamedSilentFail("Shuttle_Landing");
+                if (landing != null)
+                {
+                    landing.PlayOneShot(SoundInfo.InMap(new TargetInfo(cell, map)));
+                }
             }
             return true;
         }

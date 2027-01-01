@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <Ammo_155mmHowitzerShell_Cluster.label>выстрел гаубичный 155 мм (кассетный)</Ammo_155mmHowitzerShell_Cluster.label>
+    <Ammo_155mmHowitzerShell_Cluster.description>Кассетный 155-мм гаубичный боеприпас: подрывается над целью и разбрасывает суббоеприпасы по земле под собой и вокруг.</Ammo_155mmHowitzerShell_Cluster.description>
+
+    <Bullet_155mmHowitzerShell_Cluster.label>снаряд 155 мм (кассетный)</Bullet_155mmHowitzerShell_Cluster.label>
+
+    <TwaiKs_ClusterBomblet.label>суббоеприпас</TwaiKs_ClusterBomblet.label>
+
+</LanguageData>

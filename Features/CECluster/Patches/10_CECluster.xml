@@ -1,0 +1,214 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- A 155mm cluster howitzer shell of our own: it bursts five cells above the target and throws bomblets downwards, so the ground under the burst is covered (feature fenced by Combat Extended and Core SK; only the explosion has its own sound, the flight and arrival sounds come from CE's base shell) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>cecluster</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <SoundDef>
+                        <defName>TwaiKs_Cluster155_Explode</defName>
+                        <context>MapOnly</context>
+                        <maxSimultaneous>1</maxSimultaneous>
+                        <priorityMode>PrioritizeNearest</priorityMode>
+                        <subSounds>
+                            <li>
+                                <grains>
+                                    <li Class="AudioGrain_Folder">
+                                        <clipFolderPath>Weapon/Artillery/TwaiKsCluster155</clipFolderPath>
+                                    </li>
+                                </grains>
+                                <volumeRange>85~95</volumeRange>
+                                <pitchRange>0.96~1.04</pitchRange>
+                                <distRange>30~90</distRange>
+                            </li>
+                        </subSounds>
+                    </SoundDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <CombatExtended.AmmoCategoryDef>
+                        <defName>TwaiKsClusterHE</defName>
+                        <label>cluster</label>
+                        <labelShort>Cluster</labelShort>
+                        <description>Dispenses bomblets over the ground under the burst instead of relying on the impact point.</description>
+                    </CombatExtended.AmmoCategoryDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <ThingDef ParentName="BaseFragment">
+                        <defName>TwaiKs_ClusterBomblet</defName>
+                        <label>bomblet</label>
+                        <thingClass>CombatExtended.ProjectileCE_Explosive</thingClass>
+                        <graphicData>
+                            <texPath>Things/Projectile/Fragments/Fragment_Small</texPath>
+                            <graphicClass>Graphic_Single</graphicClass>
+                        </graphicData>
+                        <projectile Class="CombatExtended.ProjectilePropertiesCE">
+                            <damageDef>Bomb</damageDef>
+                            <damageAmountBase>40</damageAmountBase>
+                            <speed>40</speed>
+                            <armorPenetrationSharp>10</armorPenetrationSharp>
+                            <armorPenetrationBlunt>8</armorPenetrationBlunt>
+                            <gravityFactor>5</gravityFactor>
+                            <tickToTruePos>0</tickToTruePos>
+                        </projectile>
+                        <comps>
+                            <li Class="CombatExtended.CompProperties_ExplosiveCE">
+                                <damageAmountBase>45</damageAmountBase>
+                                <explosiveDamageType>Bomb</explosiveDamageType>
+                                <explosiveRadius>1.5</explosiveRadius>
+                            </li>
+                        </comps>
+                    </ThingDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <ThingDef Class="CombatExtended.AmmoDef" ParentName="155mmHowitzerShellBase">
+                        <defName>Ammo_155mmHowitzerShell_Cluster</defName>
+                        <label>155mm howitzer shell (Cluster)</label>
+                        <description>155 mm cluster howitzer shell: bursts above the target and scatters bomblets over the ground under and around it.</description>
+                        <statBases>
+                            <MarketValue>150</MarketValue>
+                        </statBases>
+                        <graphicData>
+                            <texPath>Things/Ammo/Cannon/Howitzer/AB</texPath>
+                            <graphicClass>Graphic_StackCount</graphicClass>
+                        </graphicData>
+                        <ammoClass>TwaiKsClusterHE</ammoClass>
+                        <detonateProjectile>Bullet_155mmHowitzerShell_Cluster</detonateProjectile>
+                        <generateAllowChance>1</generateAllowChance>
+                        <spawnAsSiegeAmmo>false</spawnAsSiegeAmmo>
+                        <thingSetMakerTags>
+                            <li>RewardStandardCore</li>
+                        </thingSetMakerTags>
+                    </ThingDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <ThingDef ParentName="Base155mmHowitzerShell">
+                        <defName>Bullet_155mmHowitzerShell_Cluster</defName>
+                        <label>155mm howitzer shell (Cluster)</label>
+                        <thingClass>CombatExtended.ProjectileCE_HeightFuse</thingClass>
+                        <graphicData>
+                            <texPath>Things/Projectile/Cannon/Howitzer/AB</texPath>
+                            <graphicClass>Graphic_Single</graphicClass>
+                        </graphicData>
+                        <projectile Class="CombatExtended.ProjectilePropertiesCE">
+                            <damageDef>Bomb</damageDef>
+                            <damageAmountBase>160</damageAmountBase>
+                            <explosionRadius>3.5</explosionRadius>
+                            <soundExplode>TwaiKs_Cluster155_Explode</soundExplode>
+                            <applyDamageToExplosionCellsNeighbors>true</applyDamageToExplosionCellsNeighbors>
+                            <aimHeightOffset>5</aimHeightOffset>
+                            <shellingProps>
+                                <damage>0.33</damage>
+                            </shellingProps>
+                            <preExplosionSpawnSingleThingDef>CraterMedium</preExplosionSpawnSingleThingDef>
+                        </projectile>
+                        <comps>
+                            <li Class="CombatExtended.CompProperties_Fragments">
+                                <fragments>
+                                    <TwaiKs_ClusterBomblet>26</TwaiKs_ClusterBomblet>
+                                </fragments>
+                                <fragSpeedFactor>0.9</fragSpeedFactor>
+                                <fragAngleRange>-90~-40</fragAngleRange>
+                                <fragXZAngleRange>0~360</fragXZAngleRange>
+                            </li>
+                        </comps>
+                    </ThingDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RecipeDef ParentName="ArtilleryAmmoRecipeBase">
+                        <defName>MakeAmmo_155mmHowitzerShell_Cluster</defName>
+                        <label>make 155mm cluster howitzer shells x1</label>
+                        <description>Craft 155mm cluster howitzer shells.</description>
+                        <jobString>Making 155mm cluster howitzer shells.</jobString>
+                        <researchPrerequisite Inherit="False" />
+                        <researchPrerequisites>
+                            <li>Artillery_C2</li>
+                        </researchPrerequisites>
+                        <workAmount>2000</workAmount>
+                        <ingredients>
+                            <li>
+                                <filter>
+                                    <categories>
+                                        <li>SLDBar</li>
+                                    </categories>
+                                </filter>
+                                <count>60</count>
+                            </li>
+                            <li>
+                                <filter>
+                                    <categories>
+                                        <li>USLDBar</li>
+                                    </categories>
+                                </filter>
+                                <count>15</count>
+                            </li>
+                            <li>
+                                <filter>
+                                    <thingDefs>
+                                        <li>FSX</li>
+                                    </thingDefs>
+                                </filter>
+                                <count>4</count>
+                            </li>
+                            <li>
+                                <filter>
+                                    <thingDefs>
+                                        <li>ElectronicComponents</li>
+                                    </thingDefs>
+                                </filter>
+                                <count>2</count>
+                            </li>
+                            <li>
+                                <filter>
+                                    <thingDefs>
+                                        <li>Electronics</li>
+                                    </thingDefs>
+                                </filter>
+                                <count>1</count>
+                            </li>
+                        </ingredients>
+                        <fixedIngredientFilter>
+                            <thingDefs>
+                                <li>FSX</li>
+                                <li>ElectronicComponents</li>
+                                <li>Electronics</li>
+                            </thingDefs>
+                            <categories>
+                                <li>SLDBar</li>
+                                <li>USLDBar</li>
+                            </categories>
+                        </fixedIngredientFilter>
+                        <products>
+                            <Ammo_155mmHowitzerShell_Cluster>1</Ammo_155mmHowitzerShell_Cluster>
+                        </products>
+                        <skillRequirements>
+                            <Crafting>5</Crafting>
+                        </skillRequirements>
+                    </RecipeDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>Defs/CombatExtended.AmmoSetDef[defName="AmmoSet_155mmHowitzerShell"]/ammoTypes</xpath>
+                <value>
+                    <Ammo_155mmHowitzerShell_Cluster>Bullet_155mmHowitzerShell_Cluster</Ammo_155mmHowitzerShell_Cluster>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

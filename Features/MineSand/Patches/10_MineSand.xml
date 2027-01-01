@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- The mine extractors of Core SK get a comp of ours that lets the player switch them from the ore under them to plain sand (folder gated by Core SK) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>minesand</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>Defs/ThingDef[defName="Extractor"]/comps</xpath>
+                <value>
+                    <li>
+                        <compClass>TwaiKs.MineSand.CompMineExtractorSand</compClass>
+                    </li>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>Defs/ThingDef[defName="RareExtractor"]/comps</xpath>
+                <value>
+                    <li>
+                        <compClass>TwaiKs.MineSand.CompMineExtractorSand</compClass>
+                    </li>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

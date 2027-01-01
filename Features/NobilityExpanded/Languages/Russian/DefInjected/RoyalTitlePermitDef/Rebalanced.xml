@@ -14,16 +14,16 @@
     <SeedsAllSetDrop.description>Запрос доставки семян. Вид семян выбирается при вызове.</SeedsAllSetDrop.description>
 
     <RangedEntertainmentDrop.label>оружие для развлечения</RangedEntertainmentDrop.label>
-    <RangedEntertainmentDrop.description>Запрос доставки лука, арбалета или пистолета. Конкретное оружие выбирается при вызове.</RangedEntertainmentDrop.description>
+    <RangedEntertainmentDrop.description>Запрос доставки лука, арбалета или пистолета. Одно из них выдаётся случайно.</RangedEntertainmentDrop.description>
 
     <RangedHuntingDrop.label>оружие для охоты и самообороны</RangedHuntingDrop.label>
-    <RangedHuntingDrop.description>Запрос доставки ПП, дробовика или винтовки Ли-Энфилда. Конкретное оружие выбирается при вызове.</RangedHuntingDrop.description>
+    <RangedHuntingDrop.description>Запрос доставки ПП, дробовика или винтовки Ли-Энфилда. Одно из них выдаётся случайно.</RangedHuntingDrop.description>
 
     <RangedWarDrop.label>оружие для войны</RangedWarDrop.label>
-    <RangedWarDrop.description>Запрос доставки винтовки, снайперской винтовки, пулемёта или гранатомёта. Конкретное оружие выбирается при вызове.</RangedWarDrop.description>
+    <RangedWarDrop.description>Запрос доставки винтовки, снайперской винтовки, пулемёта или гранатомёта. Одно из них выдаётся случайно.</RangedWarDrop.description>
 
     <RangedFuturisticDrop.label>футуристическое оружие</RangedFuturisticDrop.label>
-    <RangedFuturisticDrop.description>Запрос доставки бластера, лазерной винтовки, плазмера или зарядной винтовки. Конкретное оружие выбирается при вызове.</RangedFuturisticDrop.description>
+    <RangedFuturisticDrop.description>Запрос доставки бластера, лазерной винтовки, плазмера или зарядной винтовки. Одно из них выдаётся случайно.</RangedFuturisticDrop.description>
 
     <BalancedArmorDrop.label>сбалансированная броня</BalancedArmorDrop.label>
     <BalancedArmorDrop.description>Запрос доставки комплекта сбалансированной брони.</BalancedArmorDrop.description>
@@ -50,19 +50,19 @@
     <TurretsPermitTitle.description>Запрос доставки турелей и миномётов.</TurretsPermitTitle.description>
 
     <TurretsMedievalSetDrop.label>средневековые турели</TurretsMedievalSetDrop.label>
-    <TurretsMedievalSetDrop.description>Запрос доставки баллисты или катапульты. Конкретное орудие выбирается при вызове.</TurretsMedievalSetDrop.description>
+    <TurretsMedievalSetDrop.description>Запрос доставки баллисты или катапульты, выбранной случайно. Идёт вместе с боеприпасами.</TurretsMedievalSetDrop.description>
 
     <TurretsStandardSetDrop.label>стандартные турели</TurretsStandardSetDrop.label>
-    <TurretsStandardSetDrop.description>Запрос доставки пулемёта или противотанковой системы. Конкретная турель выбирается при вызове.</TurretsStandardSetDrop.description>
+    <TurretsStandardSetDrop.description>Запрос доставки одного пулемёта, выбранного случайно. Идёт вместе с боеприпасами.</TurretsStandardSetDrop.description>
 
     <TurretsArtillerySetDrop.label>артиллерия</TurretsArtillerySetDrop.label>
-    <TurretsArtillerySetDrop.description>Запрос доставки миномёта или артиллерийского орудия. Конкретное орудие выбирается при вызове.</TurretsArtillerySetDrop.description>
+    <TurretsArtillerySetDrop.description>Запрос доставки миномёта или артиллерийского орудия, выбранного случайно. Идёт вместе с боеприпасами.</TurretsArtillerySetDrop.description>
 
     <TurretsAutoSetDrop.label>автотурели</TurretsAutoSetDrop.label>
-    <TurretsAutoSetDrop.description>Запрос доставки автоматической турели. Конкретная турель выбирается при вызове.</TurretsAutoSetDrop.description>
+    <TurretsAutoSetDrop.description>Запрос доставки автоматической турели, выбранной случайно. Идёт вместе с боеприпасами.</TurretsAutoSetDrop.description>
 
     <TurretsAdvancedSetDrop.label>продвинутые турели</TurretsAdvancedSetDrop.label>
-    <TurretsAdvancedSetDrop.description>Запрос доставки тяжёлой ракетной системы или высокотехнологичной турели. Конкретная турель выбирается при вызове.</TurretsAdvancedSetDrop.description>
+    <TurretsAdvancedSetDrop.description>Запрос доставки тяжёлой ракетной системы или высокотехнологичной турели, выбранной случайно. Идёт вместе с боеприпасами.</TurretsAdvancedSetDrop.description>
 
     <AmmoCivilianSetDrop.label>гражданские калибры</AmmoCivilianSetDrop.label>
     <AmmoCivilianSetDrop.description>Запрос доставки пистолетных или дробовых патронов. Конкретный калибр выбирается при вызове.</AmmoCivilianSetDrop.description>
@@ -102,6 +102,9 @@
 
     <ResourcesProductionDrop.label>производственные материалы</ResourcesProductionDrop.label>
     <ResourcesProductionDrop.description>Запрос доставки химии или компонентов. Конкретный материал выбирается при вызове.</ResourcesProductionDrop.description>
+
+    <ResourcesPreciousDrop.label>драгоценные руды и особые металлы</ResourcesPreciousDrop.label>
+    <ResourcesPreciousDrop.description>Запрос доставки драгоценных руд или выплавляемых из них редких металлов и материалов. Нужное выбирается при вызове.</ResourcesPreciousDrop.description>
 
     <MeleeBasicSetDrop.label>базовое холодное оружие</MeleeBasicSetDrop.label>
     <MeleeBasicSetDrop.description>Запрос доставки холодного оружия. Конкретное оружие выбирается при вызове.</MeleeBasicSetDrop.description>

@@ -388,6 +388,82 @@
                                         </li>
                                     </items>
                                 </li>
+                                <li>
+                                    <key>AdvancedOutfit</key>
+                                    <items>
+                                        <li>
+                                            <thing>Apparel_VicScullery</thing>
+                                            <count>1</count>
+                                            <stuff>Flaxcloth</stuff>
+                                            <quality>Good</quality>
+                                        </li>
+                                        <li>
+                                            <thing>Apparel_BowlerHat</thing>
+                                            <count>1</count>
+                                            <stuff>Flaxcloth</stuff>
+                                            <quality>Good</quality>
+                                        </li>
+                                        <li>
+                                            <thing>CE_Apparel_Backpack</thing>
+                                            <count>1</count>
+                                            <stuff>Flaxcloth</stuff>
+                                            <quality>Good</quality>
+                                        </li>
+                                        <li>
+                                            <thing>Apparel_Sunshades</thing>
+                                            <count>1</count>
+                                            <stuff>Steel</stuff>
+                                            <quality>Good</quality>
+                                        </li>
+                                        <li>
+                                            <thing>Boots_Spurred</thing>
+                                            <count>1</count>
+                                            <stuff>Leather_Light</stuff>
+                                            <quality>Good</quality>
+                                        </li>
+                                        <li>
+                                            <thing>Gloves_Chef</thing>
+                                            <count>1</count>
+                                            <stuff>Flaxcloth</stuff>
+                                            <quality>Good</quality>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <key>WinterClothes</key>
+                                    <items>
+                                        <li>
+                                            <thing>Apparel_FurCoat</thing>
+                                            <count>1</count>
+                                            <stuff>Leather_Plain</stuff>
+                                            <quality>Good</quality>
+                                        </li>
+                                        <li>
+                                            <thing>Bottoms_Fancy</thing>
+                                            <count>1</count>
+                                            <stuff>Flaxcloth</stuff>
+                                            <quality>Good</quality>
+                                        </li>
+                                        <li>
+                                            <thing>Gloves_Worker</thing>
+                                            <count>1</count>
+                                            <stuff>Leather_Plain</stuff>
+                                            <quality>Good</quality>
+                                        </li>
+                                        <li MayRequire="Ludeon.RimWorld.Ideology">
+                                            <thing>Apparel_Tailcap</thing>
+                                            <count>1</count>
+                                            <stuff>Leather_Plain</stuff>
+                                            <quality>Good</quality>
+                                        </li>
+                                        <li MayRequire="ViTech.MedievalOverhaul">
+                                            <thing>Apparel_CollarShirt</thing>
+                                            <count>1</count>
+                                            <stuff>Flaxcloth</stuff>
+                                            <quality>Good</quality>
+                                        </li>
+                                    </items>
+                                </li>
                                 </sets>
                             </li>
                         </modExtensions>

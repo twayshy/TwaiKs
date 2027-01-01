@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<!-- Resources: food/medicine, wood/blocks, textiles/wool, chemicals/components merged; ore amounts corrected -->
+<!-- Resources: food/medicine, wood/blocks, textiles/wool, chemicals/components and precious ores/special metals merged; ore amounts, the shuttle price and the titles corrected -->
 <Patch>
     <Operation Class="TwaiKs.PatchOperationFeatureGate">
         <feature>nobility</feature>
@@ -18,7 +18,7 @@
                         <label>medicine &amp; food</label>
                         <description>Request a drop of food or medicine. Choose the exact package when calling aid.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
-                        <minTitle>Knight</minTitle>
+                        <minTitle>Acolyte</minTitle>
                         <permitPointCost>1</permitPointCost>
                         <cooldownDays>14</cooldownDays>
                         <royalAid>
@@ -412,7 +412,7 @@
                         <label>textiles &amp; leather</label>
                         <description>Request a drop of cloth, wool or leather. Choose the exact material when calling aid.</description>
                         <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
-                        <minTitle>Knight</minTitle>
+                        <minTitle>Acolyte</minTitle>
                         <permitPointCost>1</permitPointCost>
                         <cooldownDays>30</cooldownDays>
                         <royalAid>
@@ -848,6 +848,162 @@
                     </RoyalTitlePermitDef>
                 </value>
             </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="SilverDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationRemove">
+                <xpath>Defs/RoyalTitlePermitDef[defName="PreciousMetalsDrop"]</xpath>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <RoyalTitlePermitDef ParentName="DropOutfitTitle">
+                        <defName>ResourcesPreciousDrop</defName>
+                        <label>precious ores &amp; special metals</label>
+                        <description>Request a drop of precious ores or of the rare metals and materials made from them. Choose the exact one when calling aid.</description>
+                        <workerClass>TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet</workerClass>
+                        <minTitle>Knight</minTitle>
+                        <permitPointCost>1</permitPointCost>
+                        <cooldownDays>30</cooldownDays>
+                        <royalAid>
+                            <favorCost>6</favorCost>
+                        </royalAid>
+                        <modExtensions>
+                            <li Class="NobilityExpanded.PermitExtensionList">
+                                <type>Permit</type>
+                                <category>Resources</category>
+                                <chooseTag>true</chooseTag>
+                                <column>1</column>
+                                <row>2</row>
+                            </li>
+                            <li Class="TwaiKs.Nobility.ApparelSetExtension">
+                                <sets>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Silver</thing>
+                                            <count>1800</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Gold</thing>
+                                            <count>90</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Glowstone</thing>
+                                            <count>90</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Coldstone</thing>
+                                            <count>90</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Jade</thing>
+                                            <count>125</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li MayRequire="torann.arimworldofmagic">
+                                            <thing>RawMagicyte</thing>
+                                            <count>125</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>SilverBar</thing>
+                                            <count>500</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>GoldBar</thing>
+                                            <count>100</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li MayRequire="torann.arimworldofmagic">
+                                            <thing>PureMagicyteBar</thing>
+                                            <count>200</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li MayRequire="Soul.MaelstromsMetals.sk">
+                                            <thing>Prismallium</thing>
+                                            <count>100</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li MayRequire="Soul.MaelstromsMetals.sk">
+                                            <thing>Avarisum</thing>
+                                            <count>45</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li MayRequire="Soul.MaelstromsMetals.sk">
+                                            <thing>MechHardlight</thing>
+                                            <count>75</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>AlphaPoly</thing>
+                                            <count>50</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>BetaPoly</thing>
+                                            <count>35</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                <li>
+                                    <items>
+                                        <li>
+                                            <thing>Silicon</thing>
+                                            <count>200</count>
+                                        </li>
+                                    </items>
+                                </li>
+                                </sets>
+                            </li>
+                        </modExtensions>
+                    </RoyalTitlePermitDef>
+                </value>
+            </li>
             <li Class="PatchOperationReplace">
                 <xpath>Defs/RoyalTitlePermitDef[defName="SteelDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/itemData/li[thing="Anglesite"]/count</xpath>
                 <value>
@@ -870,18 +1026,6 @@
                 <xpath>Defs/RoyalTitlePermitDef[defName="SteelDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/itemData/li[thing="Wolframite"]/count</xpath>
                 <value>
                     <count>200</count>
-                </value>
-            </li>
-            <li Class="PatchOperationReplace">
-                <xpath>Defs/RoyalTitlePermitDef[defName="SilverDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/itemData/li[thing="Gold"]/count</xpath>
-                <value>
-                    <count>90</count>
-                </value>
-            </li>
-            <li Class="PatchOperationReplace">
-                <xpath>Defs/RoyalTitlePermitDef[defName="SilverDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/itemData/li[thing="Coldstone"]/count</xpath>
-                <value>
-                    <count>90</count>
                 </value>
             </li>
             <li Class="PatchOperationReplace">
@@ -938,13 +1082,16 @@
                     <count>100</count>
                 </value>
             </li>
-            <li Class="PatchOperationAdd">
-                <xpath>Defs/RoyalTitlePermitDef[defName="PreciousMetalsDrop"]/modExtensions/li[@Class="NobilityExpanded.PermitExtensionList"]/itemData</xpath>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="CallTransportShuttle"]/cooldownDays</xpath>
                 <value>
-                    <li>
-                        <thing>Silicon</thing>
-                        <count>200</count>
-                    </li>
+                    <cooldownDays>15</cooldownDays>
+                </value>
+            </li>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="CallTransportShuttle"]/permitPointCost</xpath>
+                <value>
+                    <permitPointCost>1</permitPointCost>
                 </value>
             </li>
         </operations>

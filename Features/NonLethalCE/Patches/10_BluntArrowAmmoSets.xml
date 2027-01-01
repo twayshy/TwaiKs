@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Blunt arrows go into both arrow sets Combat Extended uses, so any bow of
+     Core SK or vanilla can load them (folder gated by Combat Extended) -->
+<Patch>
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/CombatExtended.AmmoSetDef[defName="AmmoSet_Arrow"]/ammoTypes/Ammo_Arrow_Blunt</xpath>
+        <nomatch Class="PatchOperationAdd">
+            <xpath>Defs/CombatExtended.AmmoSetDef[defName="AmmoSet_Arrow"]/ammoTypes</xpath>
+            <value>
+                <Ammo_Arrow_Blunt>Projectile_Arrow_Blunt</Ammo_Arrow_Blunt>
+            </value>
+        </nomatch>
+    </Operation>
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/CombatExtended.AmmoSetDef[defName="AmmoSet_StreamlinedArrow"]/ammoTypes/Ammo_Arrow_Blunt</xpath>
+        <nomatch Class="PatchOperationAdd">
+            <xpath>Defs/CombatExtended.AmmoSetDef[defName="AmmoSet_StreamlinedArrow"]/ammoTypes</xpath>
+            <value>
+                <Ammo_Arrow_Blunt>Projectile_Arrow_Blunt</Ammo_Arrow_Blunt>
+            </value>
+        </nomatch>
+    </Operation>
+</Patch>

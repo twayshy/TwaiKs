@@ -4,6 +4,18 @@
     <Operation Class="TwaiKs.PatchOperationFeatureGate">
         <feature>nobility</feature>
         <operations>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="UltraArmorDrop"]/permitPointCost</xpath>
+                <value>
+                    <permitPointCost>4</permitPointCost>
+                </value>
+            </li>
+            <li Class="PatchOperationReplace">
+                <xpath>Defs/RoyalTitlePermitDef[defName="UltraArmorDropPlus"]/permitPointCost</xpath>
+                <value>
+                    <permitPointCost>4</permitPointCost>
+                </value>
+            </li>
             <li Class="PatchOperationAdd">
                 <xpath>/Defs</xpath>
                 <value>
@@ -12,7 +24,7 @@
                         <label>balanced armor</label>
                         <description>Request a drop of balanced armor pack.</description>
                         <minTitle>Viscount</minTitle>
-                        <permitPointCost>6</permitPointCost>
+                        <permitPointCost>4</permitPointCost>
                         <cooldownDays>70</cooldownDays>
                         <royalAid>
                             <favorCost>16</favorCost>
@@ -62,7 +74,7 @@
                         <description>Request a drop of balanced armor pack.</description>
                         <minTitle>Count</minTitle>
                         <prerequisite>BalancedArmorDrop</prerequisite>
-                        <permitPointCost>8</permitPointCost>
+                        <permitPointCost>4</permitPointCost>
                         <cooldownDays>135</cooldownDays>
                         <royalAid>
                             <favorCost>28</favorCost>

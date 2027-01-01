@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <TwaiKsShuttleSkin>Облик шаттла: {0}</TwaiKsShuttleSkin>
+    <TwaiKsShuttleSkinDesc>Выбирает, как выглядит этот шаттл. Габарит, цена, топливо, транспортёр и всё остальное остаются прежними.</TwaiKsShuttleSkinDesc>
+    <TwaiKsShuttleSkinVanilla>заводской вид</TwaiKsShuttleSkinVanilla>
+</LanguageData>

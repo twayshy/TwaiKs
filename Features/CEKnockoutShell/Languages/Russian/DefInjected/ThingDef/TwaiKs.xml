@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <Ammo_155mmHowitzerShell_Sleep.label>выстрел гаубичный 155 мм (усыпляющий)</Ammo_155mmHowitzerShell_Sleep.label>
+    <Ammo_155mmHowitzerShell_Sleep.description>155-мм гаубичный боеприпас со снотворным газом: подрыв усыпляет всех в области шести клеток примерно на двенадцать часов. Газ не пропускает вакуумный шлем (VacuumResistance выше 0.5). В мастерской не делается — его возят только торговцы оружием и экзотикой.</Ammo_155mmHowitzerShell_Sleep.description>
+
+    <Bullet_155mmHowitzerShell_Sleep.label>снаряд 155 мм (усыпляющий)</Bullet_155mmHowitzerShell_Sleep.label>
+
+</LanguageData>

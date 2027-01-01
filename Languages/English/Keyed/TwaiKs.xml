@@ -3,14 +3,14 @@
 
     <TwaiKs_Settings_Header>Features</TwaiKs_Settings_Header>
     <TwaiKs_Feature_Nobility_Label>Nobility Expanded: grouped permits</TwaiKs_Feature_Nobility_Label>
-    <TwaiKs_Feature_Nobility_Desc>Replaces the twelve apparel permits with three grouped ones (basic, advanced, elite), the twenty random ranged weapon permits with four picker permits and folds the ten seed permits into one; adds a balanced armor pair to the Armor sets, plus sanguophage, thrall and combat-hypnosis privileges with Biotech. Requires HMC Nobility Expanded and Royalty.</TwaiKs_Feature_Nobility_Desc>
+    <TwaiKs_Feature_Nobility_Desc>Replaces the twelve apparel permits with three grouped ones (basic, advanced, elite), the twenty random ranged weapon permits with four grouped ones that hand out a single weapon at random and folds the ten seed permits into one; adds a balanced armor pair to the Armor sets, plus sanguophage, thrall and combat-hypnosis privileges with Biotech. Requires HMC Nobility Expanded and Royalty.</TwaiKs_Feature_Nobility_Desc>
     <TwaiKs_Unavailable>unavailable</TwaiKs_Unavailable>
     <TwaiKs_MissingDeps>Requires active mods: {0}</TwaiKs_MissingDeps>
     <TwaiKs_RestartHint>Changes take effect only after the game restarts.</TwaiKs_RestartHint>
     <TwaiKs_SaveWarning>Warning: turning this off after the colony has started can remove permits that colonists already hold, which breaks the save. Do it only on a new game.</TwaiKs_SaveWarning>
     <TwaiKs_Settings_RandomHeader>Random drops</TwaiKs_Settings_RandomHeader>
     <TwaiKs_Settings_Hardcore>Hardcore mode</TwaiKs_Settings_Hardcore>
-    <TwaiKs_Settings_Hardcore_Desc>Instead of choosing, melee weapons, ranged weapons, turrets, colonists, animals and apparel hand out a random option from their list. Takes effect immediately, no restart.</TwaiKs_Settings_Hardcore_Desc>
+    <TwaiKs_Settings_Hardcore_Desc>Instead of choosing, melee weapons, colonists, animals and apparel hand out a random option from their list. Ranged weapon and turret permits always roll their option, with or without this switch. Takes effect immediately, no restart.</TwaiKs_Settings_Hardcore_Desc>
     <TwaiKs_Settings_Mercy>Lord have mercy</TwaiKs_Settings_Mercy>
     <TwaiKs_Settings_Mercy_Desc>Randomises every remaining permit that still asks you to choose: ammunition, seeds, resources, prosthetics and the other drops with a pick list. Takes effect immediately.</TwaiKs_Settings_Mercy_Desc>
     <TwaiKs_Feature_Nightgrass_Label>Night grass: cutting yields hay</TwaiKs_Feature_Nightgrass_Label>
@@ -23,6 +23,26 @@
     <TwaiKs_Feature_RivenPlywood_Desc>Adds a recipe turning riven boards into plywood one for one, on every workbench that has the mod's make-plywood-from-planks recipe: same work and same counts, 15 to 15 by hand and 30 to 30 at the sawmill. Requires Vile's Wood You Please.</TwaiKs_Feature_RivenPlywood_Desc>
     <TwaiKs_Feature_CEAirburst_Label>Combat Extended: airburst shells hit the ground</TwaiKs_Feature_CEAirburst_Label>
     <TwaiKs_Feature_CEAirburst_Desc>Airburst shells of the 155mm howitzer and of the 81mm and 120mm mortars burst high above the target, so the shards passed over everything under the burst and the centre stayed safe. This bursts them just above head height (2.5 cells) with a downward fragment cone: the shards now cover the ground under and around the burst. Requires Combat Extended.</TwaiKs_Feature_CEAirburst_Desc>
+    <TwaiKs_Feature_CECluster_Label>Combat Extended: 155mm cluster shell</TwaiKs_Feature_CECluster_Label>
+    <TwaiKs_Feature_CECluster_Desc>Adds a 155mm cluster howitzer shell: it bursts five cells above the target and throws 26 bomblets downwards, so the ground under the burst is covered instead of a ring around it. Craft it at the machining table with the same recipe as the airburst shell, and it also turns up in loot and in trade. The launch, the in-flight loop and the one-second-before-impact arrival sound are inherited from the ordinary 155mm shell; only the explosion has a sound of its own. Requires Combat Extended and Core SK.</TwaiKs_Feature_CECluster_Desc>
+    <TwaiKs_Feature_CEKnockout_Label>Combat Extended: 155mm sleeping-gas shell</TwaiKs_Feature_CEKnockout_Label>
+    <TwaiKs_Feature_CEKnockout_Desc>Adds a 155mm sleeping-gas howitzer shell: the burst puts everyone in a six-cell area to sleep for about twelve hours at once, with the same knockout the slaver's club and the blunt arrows cause - no wounds, no bleeding, nobody dies. Any helmet with vacuum protection keeps the gas out: a pawn skips the shell when VacuumResistance is above 0.5, which a vacuum helmet (0.65-0.69) already gives, as do a full suit or the breathless gene; bare-headed pawns and ordinary headgear breathe it. It is never crafted and never turns up in loot: only weapon and exotic goods traders of Industrial tech level and above stock it, at about 100 silver a shell. Requires Combat Extended and Core SK.</TwaiKs_Feature_CEKnockout_Desc>
+    <TwaiKs_Feature_MineSand_Label>Mine extractors: sand</TwaiKs_Feature_MineSand_Label>
+    <TwaiKs_Feature_MineSand_Desc>The electric mine extractors of Core SK (the regular and the advanced one) get a switch in their gizmo bar: dig the minerals under them as before, or dig plain sand. Sand comes out in bigger portions than the deep drill gives - 200 per step instead of 50. Requires Core SK / Hardcore SK.</TwaiKs_Feature_MineSand_Desc>
+    <TwaiKs_Feature_NoInfestation_Label>Mine extractors: no insect infestations</TwaiKs_Feature_NoInfestation_Label>
+    <TwaiKs_Feature_NoInfestation_Desc>The electric mine extractors of Core SK no longer provoke insect infestations next to themselves: the deep-drill infestation event ignores them, so the bugs tunnel up only around a deep drill worked by a colonist. Requires Core SK / Hardcore SK.</TwaiKs_Feature_NoInfestation_Desc>
+    <TwaiKs_Feature_NoDarkness_Label>HSK: no darkness event</TwaiKs_Feature_NoDarkness_Label>
+    <TwaiKs_Feature_NoDarkness_Desc>The darkness event of Darkest Night SK (bundled with Hardcore SK) no longer reaches the list of possible events: the storyteller never picks any of its three variants - the passive, the approaching or the ordinary darkness - so the map does not go dark and no shadows come for the colony. The Anomaly 'unnatural darkness' is a different event and stays. Requires Darkest Night SK.</TwaiKs_Feature_NoDarkness_Desc>
+    <TwaiKs_Feature_VilePetrochemical_Label>Vile's refineries: cheap high-modulus fibers</TwaiKs_Feature_VilePetrochemical_Label>
+    <TwaiKs_Feature_VilePetrochemical_Desc>Vile's Materials Science rewrites what the Rimefeller refineries produce, but the refineries kept Rimefeller's fuel ratio: a batch of high-modulus fibers was 2 fibers for 120 chemfuel, while the base chemicals of the same family (ethylene, coke, butadiene, xylene, benzene, propylene) are 20 for 50. The fibers now cost the same 2.5 chemfuel per unit, and in Russian the eight refineries are named after what they actually give. Requires Vile's Materials Science and Rimefeller / Hardcore SK.</TwaiKs_Feature_VilePetrochemical_Desc>
+    <TwaiKs_Feature_CoolerThermostat_Label>Air conditioners: heating after Temperature control V</TwaiKs_Feature_CoolerThermostat_Label>
+    <TwaiKs_Feature_CoolerThermostat_Desc>Finishing the top temperature research of Core SK (Temperature control V) turns every air conditioner into a unit that both cools and heats: set the target temperature above the room temperature and it works as a heater, dumping its cold exhaust out the back the same way it dumps heat there when cooling. Capacity, power draw and the exhaust side stay as they are - only the direction changes - and the description of the research says so as well. Requires Core SK / Hardcore SK.</TwaiKs_Feature_CoolerThermostat_Desc>
+    <TwaiKs_CoolerThermostat_ResearchLine>Air conditioners can now heat as well as cool: with the target temperature above the temperature of the room, the device works as a heater and dumps its cold exhaust out the back. Capacity, power draw and the exhaust side stay the same - only the direction changes.</TwaiKs_CoolerThermostat_ResearchLine>
+    <TwaiKs_Feature_ShuttleSkins_Label>Odyssey shuttles: alternative looks</TwaiKs_Feature_ShuttleSkins_Label>
+    <TwaiKs_Feature_ShuttleSkins_Desc>The passenger shuttle of Odyssey can be built as it is, as the XVB-02 Vertibird, as the XVH-01 Vertihawk, or as the Zetatech Atlus of Trauma Team; the artwork of those two mods is bundled, so neither is needed. One button on the shuttle switches the look and the choice is saved with the shuttle. Footprint, cost, research, fuel, cargo and launch stay vanilla, and the art is scaled to the vanilla 3x5 box without stretching. Requires Odyssey.</TwaiKs_Feature_ShuttleSkins_Desc>
+    <TwaiKsMineResourceMode>Mine resource: {0}</TwaiKsMineResourceMode>
+    <TwaiKsMineResourceMinerals>minerals</TwaiKsMineResourceMinerals>
+    <TwaiKsMineResourceModeDesc>Choose whether this extractor digs the minerals under it or plain sand.</TwaiKsMineResourceModeDesc>
     <TwaiKsAutodocContains>autodoc capsule x1</TwaiKsAutodocContains>
     <TwaiKsEnterAutodoc>Enter the autodoc</TwaiKsEnterAutodoc>
     <TwaiKsAutodocHealedMessage>{0} leaves the autodoc: wounds closed, diseases gone.</TwaiKsAutodocHealedMessage>
@@ -58,6 +78,7 @@
     <TwaiKsCyberMissing>the imperial medical shuttle definition is missing</TwaiKsCyberMissing>
     <TwaiKsCyberNoPartChosen>no body part was chosen</TwaiKsCyberNoPartChosen>
     <TwaiKsCyberOutOfRange>the shuttle cannot land that far away</TwaiKsCyberOutOfRange>
+    <TwaiKsCyberIncoming>An imperial medical shuttle is on its way to the marked spot.</TwaiKsCyberIncoming>
     <TwaiKsCyberArrived>An imperial medical shuttle has landed. Send one colonist aboard through its right-click menu.</TwaiKsCyberArrived>
     <TwaiKsCyberEnter>Send aboard the imperial medical shuttle</TwaiKsCyberEnter>
     <TwaiKsCyberOccupied>a patient is already aboard</TwaiKsCyberOccupied>

@@ -93,6 +93,24 @@ namespace TwaiKs.Nobility
             return false;
         }
 
+        /// <summary>
+        /// How many pieces an option delivers. A set is one set; a single-item
+        /// option (a resource, a weapon, a turret) reports the count of that item,
+        /// so the card can say "silver x1800" instead of "x1".
+        /// </summary>
+        public static int CountOf(ApparelSetOption option)
+        {
+            if (option == null || option.pawn != null)
+            {
+                return 1;
+            }
+            if (option.items == null || option.items.Count != 1 || option.items[0] == null)
+            {
+                return 1;
+            }
+            return option.items[0].count > 0 ? option.items[0].count : 1;
+        }
+
         public static string LabelOf(ApparelSetOption option)
         {
             if (option == null)

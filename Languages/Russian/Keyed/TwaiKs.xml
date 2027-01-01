@@ -3,14 +3,14 @@
 
     <TwaiKs_Settings_Header>Функции</TwaiKs_Settings_Header>
     <TwaiKs_Feature_Nobility_Label>Nobility Expanded: сгруппированные привилегии</TwaiKs_Feature_Nobility_Label>
-    <TwaiKs_Feature_Nobility_Desc>Заменяет двенадцать привилегий одежды тремя группами (базовая, продвинутая, элитная), двадцать привилегий случайного стрелкового оружия — четырьмя привилегиями с выбором и сворачивает десять привилегий семян в одну; добавляет пару «сбалансированная броня» в наборы брони, а с Biotech — привилегии сангвофага, трэллов и боевого гипноза. Требует HMC Nobility Expanded и Royalty.</TwaiKs_Feature_Nobility_Desc>
+    <TwaiKs_Feature_Nobility_Desc>Заменяет двенадцать привилегий одежды тремя группами (базовая, продвинутая, элитная), двадцать привилегий случайного стрелкового оружия — четырьмя группами, которые выдают одно оружие случайно, и сворачивает десять привилегий семян в одну; добавляет пару «сбалансированная броня» в наборы брони, а с Biotech — привилегии сангвофага, трэллов и боевого гипноза. Требует HMC Nobility Expanded и Royalty.</TwaiKs_Feature_Nobility_Desc>
     <TwaiKs_Unavailable>недоступно</TwaiKs_Unavailable>
     <TwaiKs_MissingDeps>Нужны активные моды: {0}</TwaiKs_MissingDeps>
     <TwaiKs_RestartHint>Изменения применяются только после перезапуска игры.</TwaiKs_RestartHint>
     <TwaiKs_SaveWarning>Внимание: если выключить это в уже начавшейся колонии, могут исчезнуть привилегии, которые у пешек уже есть, и сейв сломается. Делайте это только на новой игре.</TwaiKs_SaveWarning>
     <TwaiKs_Settings_RandomHeader>Случайные выпадения</TwaiKs_Settings_RandomHeader>
     <TwaiKs_Settings_Hardcore>Хардкорный режим</TwaiKs_Settings_Hardcore>
-    <TwaiKs_Settings_Hardcore_Desc>Вместо выбора холодное оружие, стрелковое оружие, турели, колонисты, животные и одежда выдают случайный пункт из списка. Действует сразу, перезапуск не нужен.</TwaiKs_Settings_Hardcore_Desc>
+    <TwaiKs_Settings_Hardcore_Desc>Вместо выбора холодное оружие, колонисты, животные и одежда выдают случайный пункт из списка. Привилегии стрелкового оружия и турелей всегда выбрасывают случайный вариант, независимо от этой галочки. Действует сразу, перезапуск не нужен.</TwaiKs_Settings_Hardcore_Desc>
     <TwaiKs_Settings_Mercy>Господи помилуй</TwaiKs_Settings_Mercy>
     <TwaiKs_Settings_Mercy_Desc>Делает случайными все оставшиеся привилегии, где ещё нужно выбирать: боеприпасы, семена, ресурсы, протезы и прочие выдачи со списком. Действует сразу.</TwaiKs_Settings_Mercy_Desc>
     <TwaiKs_Feature_Nightgrass_Label>Ночная трава: срезка даёт сено</TwaiKs_Feature_Nightgrass_Label>
@@ -23,6 +23,26 @@
     <TwaiKs_Feature_RivenPlywood_Desc>Добавляет рецепт, превращающий колотые доски в фанеру один к одному, на каждом верстаке, где есть рецепт мода «фанера из досок»: та же работа и те же количества — 15 к 15 вручную и 30 к 30 на пилораме. Требует Vile's Wood You Please.</TwaiKs_Feature_RivenPlywood_Desc>
     <TwaiKs_Feature_CEAirburst_Label>Combat Extended: авиабурст бьёт по земле</TwaiKs_Feature_CEAirburst_Label>
     <TwaiKs_Feature_CEAirburst_Desc>Снаряды с воздушным подрывом — 155-мм гаубичный и 81/120-мм миномётные — срабатывали высоко над целью, и осколки уходили поверх всего, что под точкой подрыва: центр оставался безопасным. Теперь они взрываются чуть выше головы (2.5 клетки) с конусом осколков вниз: земля под подрывом и вокруг него накрывается. Требует Combat Extended.</TwaiKs_Feature_CEAirburst_Desc>
+    <TwaiKs_Feature_CECluster_Label>Combat Extended: 155-мм кассетный снаряд</TwaiKs_Feature_CECluster_Label>
+    <TwaiKs_Feature_CECluster_Desc>Добавляет 155-мм кассетный гаубичный снаряд: он подрывается в пяти клетках над целью и разбрасывает 26 суббоеприпасов вниз, поэтому накрывается земля под точкой подрыва, а не кольцо вокруг неё. Крафтится на станке с тем же рецептом, что и авиабурст, а также встречается в луте и в торговле. Выстрел, петля полёта и звук прилёта за секунду до удара наследуются от обычного 155-мм снаряда; свой звук только у взрыва. Требует Combat Extended и Core SK.</TwaiKs_Feature_CECluster_Desc>
+    <TwaiKs_Feature_CEKnockout_Label>Combat Extended: 155-мм усыпляющий снаряд</TwaiKs_Feature_CEKnockout_Label>
+    <TwaiKs_Feature_CEKnockout_Desc>Добавляет 155-мм гаубичный снаряд со снотворным газом: подрыв сразу усыпляет всех в области шести клеток примерно на двенадцать часов — тем же оглушением, что дают дубина работорговца и тупые стрелы: без ран, без крови и без смертей. Газ не пропускает любого, у кого вакуумная защита выше 0.5: снаряд не действует на пешек в вакуумном шлеме (он сам даёт 0.65–0.69), в полном скафандре или с геном «не дышит»; без шлема и в обычном головном уборе газ действует. Не крафтится и в луте не попадается: его возят только торговцы оружием и экзотикой индустриального уровня и выше, около 100 серебра за снаряд. Требует Combat Extended и Core SK.</TwaiKs_Feature_CEKnockout_Desc>
+    <TwaiKs_Feature_MineSand_Label>Добывающие установки: песок</TwaiKs_Feature_MineSand_Label>
+    <TwaiKs_Feature_MineSand_Desc>У электрических добывающих установок Core SK (обычной и продвинутой) в панели появляется выбор: добывать минералы под собой, как раньше, или обычный песок. Песок выдаётся порциями крупнее, чем у буровой установки: 200 за шаг вместо 50. Требует Core SK / Hardcore SK.</TwaiKs_Feature_MineSand_Desc>
+    <TwaiKs_Feature_NoInfestation_Label>Добывающие установки: без насекомых</TwaiKs_Feature_NoInfestation_Label>
+    <TwaiKs_Feature_NoInfestation_Desc>Электрические добывающие установки Core SK больше не провоцируют нашествия насекомых рядом с собой: событие «слишком глубокая буровая» их не учитывает, и насекомые приходят только к буровой установке, за которой работает поселенец. Требует Core SK / Hardcore SK.</TwaiKs_Feature_NoInfestation_Desc>
+    <TwaiKs_Feature_NoDarkness_Label>HSK: событие «Тьма» отключено</TwaiKs_Feature_NoDarkness_Label>
+    <TwaiKs_Feature_NoDarkness_Desc>Событие «Тьма» из Darkest Night SK (входит в HSK) больше не попадает в список возможных событий: рассказчик не выбирает ни один из трёх его вариантов — пассивную, надвигающуюся или обычную тьму, — поэтому карта не темнеет и тени не приходят за колонией. «Неестественная тьма» из Anomaly — другое событие, её это не касается. Требует Darkest Night SK.</TwaiKs_Feature_NoDarkness_Desc>
+    <TwaiKs_Feature_VilePetrochemical_Label>Переработчики Vile: дешёвые высокомодульные волокна</TwaiKs_Feature_VilePetrochemical_Label>
+    <TwaiKs_Feature_VilePetrochemical_Desc>Vile's Materials Science переписывает, что дают переработчики Rimefeller, но расход топлива остался ванильным: партия высокомодульных волокон — это 2 волокна за 120 химтоплива, тогда как базовые химикаты того же семейства (этилен, кокс, бутадиен, ксилол, бензол, пропилен) — 20 за 50. Теперь волокно стоит те же 2.5 химтоплива, а восемь переработчиков на русском названы по тому, что они реально дают. Требует Vile's Materials Science и Rimefeller / Hardcore SK.</TwaiKs_Feature_VilePetrochemical_Desc>
+    <TwaiKs_Feature_CoolerThermostat_Label>Кондиционеры: обогрев после «Управления температурой V»</TwaiKs_Feature_CoolerThermostat_Label>
+    <TwaiKs_Feature_CoolerThermostat_Desc>После верхней температурной технологии Core SK («Управление температурой V») любой кондиционер работает в обе стороны: если целевая температура выше температуры в комнате, он греет, а холод выбрасывает наружу — так же, как при охлаждении выбрасывает туда тепло. Мощность, расход энергии и сторона выхлопа не меняются, меняется только направление; об этом же дописано в описании исследования. Требует Core SK / Hardcore SK.</TwaiKs_Feature_CoolerThermostat_Desc>
+    <TwaiKs_CoolerThermostat_ResearchLine>Кондиционеры теперь умеют и обогревать: если целевая температура выше температуры в комнате, устройство работает как обогреватель, а холод выбрасывает наружу. Мощность, расход энергии и сторона выхлопа остаются прежними — меняется только направление.</TwaiKs_CoolerThermostat_ResearchLine>
+    <TwaiKs_Feature_ShuttleSkins_Label>Шаттлы Odyssey: другие облики</TwaiKs_Feature_ShuttleSkins_Label>
+    <TwaiKs_Feature_ShuttleSkins_Desc>Пассажирский шаттл Odyssey можно построить как есть, как XVB-02 «Вертибёрд», как XVH-01 «Вертихок» или как Zetatech Atlus из Trauma Team; картинки этих двух модов вложены в мод, так что сами моды не нужны. Облик переключается одной кнопкой на шаттле и сохраняется вместе с ним. Габарит, цена, исследование, топливо, груз и полёт остаются ванильными, а картинки уменьшены до ванильных 3x5 без растяжения. Требует Odyssey.</TwaiKs_Feature_ShuttleSkins_Desc>
+    <TwaiKsMineResourceMode>Ресурс для добычи: {0}</TwaiKsMineResourceMode>
+    <TwaiKsMineResourceMinerals>минералы</TwaiKsMineResourceMinerals>
+    <TwaiKsMineResourceModeDesc>Выберите, добывает ли эта установка минералы под собой или обычный песок.</TwaiKsMineResourceModeDesc>
     <TwaiKsAutodocContains>капсула автодока x1</TwaiKsAutodocContains>
     <TwaiKsEnterAutodoc>Войти в автодок</TwaiKsEnterAutodoc>
     <TwaiKsAutodocHealedMessage>{0} выходит из автодока: раны закрыты, болезни ушли.</TwaiKsAutodocHealedMessage>
@@ -58,6 +78,7 @@
     <TwaiKsCyberMissing>описание имперского медицинского челнока отсутствует</TwaiKsCyberMissing>
     <TwaiKsCyberNoPartChosen>часть тела не выбрана</TwaiKsCyberNoPartChosen>
     <TwaiKsCyberOutOfRange>челнок не может приземлиться так далеко</TwaiKsCyberOutOfRange>
+    <TwaiKsCyberIncoming>Имперский медицинский челнок летит к указанному месту.</TwaiKsCyberIncoming>
     <TwaiKsCyberArrived>Имперский медицинский челнок приземлился. Отправьте на него одного поселенца через контекстное меню.</TwaiKsCyberArrived>
     <TwaiKsCyberEnter>Отправить на имперском медицинском челноке</TwaiKsCyberEnter>
     <TwaiKsCyberOccupied>на борту уже есть пациент</TwaiKsCyberOccupied>

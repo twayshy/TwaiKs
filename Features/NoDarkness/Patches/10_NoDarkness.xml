@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- The darkness event of Darkest Night SK (the mod HSK ships) is taken out of the incident pool: its baseChance drops to 0, so the storyteller never weighs it and no shadows come for the colony (folder gated by Darkest Night SK) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>nodarkness</feature>
+        <operations>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/IncidentDef[defName="Darkness"]/baseChance</xpath>
+                <match Class="PatchOperationReplace">
+                    <xpath>Defs/IncidentDef[defName="Darkness"]/baseChance</xpath>
+                    <value>
+                        <baseChance>0</baseChance>
+                    </value>
+                </match>
+                <nomatch Class="PatchOperationAdd">
+                    <xpath>Defs/IncidentDef[defName="Darkness"]</xpath>
+                    <value>
+                        <baseChance>0</baseChance>
+                    </value>
+                </nomatch>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

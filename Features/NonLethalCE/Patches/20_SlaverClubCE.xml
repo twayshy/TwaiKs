@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Combat Extended rewrites melee: a weapon tool is a CombatExtended.ToolCE with
+  its own armor penetration and the maneuver is fought with Verb_MeleeAttackCE.
+  Without this patch the club would hit with zero blunt penetration and the game
+  would keep the vanilla melee verb, so the armor would stop every blow.
+-->
+<Patch>
+    <Operation Class="PatchOperationReplace">
+        <xpath>Defs/ManeuverDef[defName="TwaiKs_Knockout"]/verb</xpath>
+        <value>
+            <verb Class="CombatExtended.VerbPropertiesCE">
+                <verbClass>CombatExtended.Verb_MeleeAttackCE</verbClass>
+                <meleeDamageDef>TwaiKs_NonLethalBlunt</meleeDamageDef>
+            </verb>
+        </value>
+    </Operation>
+    <Operation Class="PatchOperationReplace">
+        <xpath>Defs/ThingDef[defName="TwaiKs_SlaverClub"]/tools</xpath>
+        <value>
+            <tools>
+                <li Class="CombatExtended.ToolCE">
+                    <label>haft</label>
+                    <capacities>
+                        <li>TwaiKs_Knockout</li>
+                    </capacities>
+                    <power>6</power>
+                    <cooldownTime>1.6</cooldownTime>
+                    <chanceFactor>0.35</chanceFactor>
+                    <armorPenetrationBlunt>3.5</armorPenetrationBlunt>
+                </li>
+                <li Class="CombatExtended.ToolCE">
+                    <label>head</label>
+                    <labelUsedInLogging>false</labelUsedInLogging>
+                    <capacities>
+                        <li>TwaiKs_Knockout</li>
+                    </capacities>
+                    <power>10</power>
+                    <cooldownTime>2.4</cooldownTime>
+                    <armorPenetrationBlunt>5.5</armorPenetrationBlunt>
+                </li>
+            </tools>
+        </value>
+    </Operation>
+</Patch>

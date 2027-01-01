@@ -84,9 +84,13 @@ namespace TwaiKs.Nobility
             {
                 for (int i = 0; i < extension.sets.Count; i++)
                 {
-                    // one line per selectable option; a set is delivered once as a whole
+                    // One line per selectable option. A set is delivered once as a
+                    // whole ("x1"), a single-item option says how many pieces come
+                    // with it (the merged precious ores list every stack size).
                     text += "  - " + ApparelSetExtension.LabelOf(extension.sets[i])
-                        + (extension.listOptions ? string.Empty : " x1") + "\n";
+                        + (extension.listOptions
+                            ? string.Empty
+                            : " x" + ApparelSetExtension.CountOf(extension.sets[i])) + "\n";
                 }
             }
             return text;

@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <TwaiKsClusterHE.label>кассетный</TwaiKsClusterHE.label>
+    <TwaiKsClusterHE.labelShort>Кассетный</TwaiKsClusterHE.labelShort>
+    <TwaiKsClusterHE.description>Разбрасывает суббоеприпасы по земле под точкой подрыва, а не полагается на точку попадания.</TwaiKsClusterHE.description>
+
+</LanguageData>

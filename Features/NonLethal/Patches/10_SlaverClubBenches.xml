@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The club must be craftable at the crafting spot and at both smithies.
+     The def itself adds the crafting spot; these two operations add the smithies
+     only if the inherited BaseMeleeWeapon list did not come along, so the benches
+     are never listed twice. -->
+<Patch>
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/ThingDef[defName="TwaiKs_SlaverClub"]/recipeMaker/recipeUsers/li[text()="FueledSmithy"]</xpath>
+        <nomatch Class="PatchOperationAdd">
+            <xpath>Defs/ThingDef[defName="TwaiKs_SlaverClub"]/recipeMaker/recipeUsers</xpath>
+            <value>
+                <li>FueledSmithy</li>
+                <li>ElectricSmithy</li>
+            </value>
+        </nomatch>
+    </Operation>
+</Patch>

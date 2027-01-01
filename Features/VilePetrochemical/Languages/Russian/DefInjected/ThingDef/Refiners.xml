@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+    <PolymerRefiner.label>переработчик этилена</PolymerRefiner.label>
+    <PolymerRefiner.description>Перерабатывает химтопливо в этилен — самый эффективно производимый нефтехимикат.</PolymerRefiner.description>
+    <PolymerRefiner_Blueprint.label>переработчик этилена (проект)</PolymerRefiner_Blueprint.label>
+    <PolymerRefiner_Blueprint_Install.label>переработчик этилена (проект)</PolymerRefiner_Blueprint_Install.label>
+    <PolymerRefiner_Frame.label>переработчик этилена (постройка)</PolymerRefiner_Frame.label>
+    <PolymerRefiner_Frame.description>Перерабатывает химтопливо в этилен — самый эффективно производимый нефтехимикат.</PolymerRefiner_Frame.description>
+
+    <NapalmRefiner.label>переработчик нефтяного кокса</NapalmRefiner.label>
+    <NapalmRefiner.description>Перерабатывает химтопливо в нефтяной кокс.</NapalmRefiner.description>
+    <NapalmRefiner_Blueprint.label>переработчик нефтяного кокса (проект)</NapalmRefiner_Blueprint.label>
+    <NapalmRefiner_Blueprint_Install.label>переработчик нефтяного кокса (проект)</NapalmRefiner_Blueprint_Install.label>
+    <NapalmRefiner_Frame.label>переработчик нефтяного кокса (постройка)</NapalmRefiner_Frame.label>
+    <NapalmRefiner_Frame.description>Перерабатывает химтопливо в нефтяной кокс.</NapalmRefiner_Frame.description>
+
+    <NeutroamineRefiner.label>переработчик бутадиена</NeutroamineRefiner.label>
+    <NeutroamineRefiner.description>Перерабатывает химтопливо в бутадиен.</NeutroamineRefiner.description>
+    <NeutroamineRefiner_Blueprint.label>переработчик бутадиена (проект)</NeutroamineRefiner_Blueprint.label>
+    <NeutroamineRefiner_Blueprint_Install.label>переработчик бутадиена (проект)</NeutroamineRefiner_Blueprint_Install.label>
+    <NeutroamineRefiner_Frame.label>переработчик бутадиена (постройка)</NeutroamineRefiner_Frame.label>
+    <NeutroamineRefiner_Frame.description>Перерабатывает химтопливо в бутадиен.</NeutroamineRefiner_Frame.description>
+
+    <ParaffinRefiner.label>переработчик ксилола</ParaffinRefiner.label>
+    <ParaffinRefiner.description>Перерабатывает химтопливо в ксилол.</ParaffinRefiner.description>
+    <ParaffinRefiner_Blueprint.label>переработчик ксилола (проект)</ParaffinRefiner_Blueprint.label>
+    <ParaffinRefiner_Blueprint_Install.label>переработчик ксилола (проект)</ParaffinRefiner_Blueprint_Install.label>
+    <ParaffinRefiner_Frame.label>переработчик ксилола (постройка)</ParaffinRefiner_Frame.label>
+    <ParaffinRefiner_Frame.description>Перерабатывает химтопливо в ксилол.</ParaffinRefiner_Frame.description>
+
+    <SulphateRefiner.label>переработчик бензола</SulphateRefiner.label>
+    <SulphateRefiner.description>Перерабатывает химтопливо в бензол. Производство энергоэффективно.</SulphateRefiner.description>
+    <SulphateRefiner_Blueprint.label>переработчик бензола (проект)</SulphateRefiner_Blueprint.label>
+    <SulphateRefiner_Blueprint_Install.label>переработчик бензола (проект)</SulphateRefiner_Blueprint_Install.label>
+    <SulphateRefiner_Frame.label>переработчик бензола (постройка)</SulphateRefiner_Frame.label>
+    <SulphateRefiner_Frame.description>Перерабатывает химтопливо в бензол. Производство энергоэффективно.</SulphateRefiner_Frame.description>
+
+    <SyntheticAmmoniaRefiner.label>переработчик пропилена</SyntheticAmmoniaRefiner.label>
+    <SyntheticAmmoniaRefiner.description>Перерабатывает химтопливо в пропилен.</SyntheticAmmoniaRefiner.description>
+    <SyntheticAmmoniaRefiner_Blueprint.label>переработчик пропилена (проект)</SyntheticAmmoniaRefiner_Blueprint.label>
+    <SyntheticAmmoniaRefiner_Blueprint_Install.label>переработчик пропилена (проект)</SyntheticAmmoniaRefiner_Blueprint_Install.label>
+    <SyntheticAmmoniaRefiner_Frame.label>переработчик пропилена (постройка)</SyntheticAmmoniaRefiner_Frame.label>
+    <SyntheticAmmoniaRefiner_Frame.description>Перерабатывает химтопливо в пропилен.</SyntheticAmmoniaRefiner_Frame.description>
+
+    <HyperweaveRefiner.label>переработчик полимерных волокон</HyperweaveRefiner.label>
+    <HyperweaveRefiner.description>Перерабатывает химтопливо в синтетические полимерные волокна.</HyperweaveRefiner.description>
+    <HyperweaveRefiner_Blueprint.label>переработчик полимерных волокон (проект)</HyperweaveRefiner_Blueprint.label>
+    <HyperweaveRefiner_Blueprint_Install.label>переработчик полимерных волокон (проект)</HyperweaveRefiner_Blueprint_Install.label>
+    <HyperweaveRefiner_Frame.label>переработчик полимерных волокон (постройка)</HyperweaveRefiner_Frame.label>
+    <HyperweaveRefiner_Frame.description>Перерабатывает химтопливо в синтетические полимерные волокна.</HyperweaveRefiner_Frame.description>
+
+    <SynthreadRefiner.label>переработчик высокомодульных волокон</SynthreadRefiner.label>
+    <SynthreadRefiner.description>Перерабатывает химтопливо в высокопрочные полимерные волокна.</SynthreadRefiner.description>
+    <SynthreadRefiner_Blueprint.label>переработчик высокомодульных волокон (проект)</SynthreadRefiner_Blueprint.label>
+    <SynthreadRefiner_Blueprint_Install.label>переработчик высокомодульных волокон (проект)</SynthreadRefiner_Blueprint_Install.label>
+    <SynthreadRefiner_Frame.label>переработчик высокомодульных волокон (постройка)</SynthreadRefiner_Frame.label>
+    <SynthreadRefiner_Frame.description>Перерабатывает химтопливо в высокопрочные полимерные волокна.</SynthreadRefiner_Frame.description>
+
+</LanguageData>

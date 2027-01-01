@@ -9,6 +9,9 @@ Assemblies are compiled by Tools/build.ps1:
   Assemblies/TwaiKs.Core.dll                          always loaded
   Features/NobilityExpanded/Assemblies/TwaiKs.Nobility.dll   gated folder
   Features/MassGrave/Assemblies/TwaiKs.MassGrave.dll        gated folder
+  Features/MineSand/Assemblies/TwaiKs.MineSand.dll          gated folder
+  Features/MineInfestation/Assemblies/TwaiKs.NoInfestation.dll  gated folder
+  Features/NoDarkness/Assemblies/TwaiKs.NoDarkness.dll      gated folder
 
 Data is read from the legacy fork in mod/ (edited defs + keyed translations).
 """
@@ -117,6 +120,239 @@ AIRBURST_SHELLS = (
     ("Bullet_81mmMortarShell_HE_HFuzed", "2.5", "-90~-20"),
     ("Bullet_120mmMortarShell_HE_HFuzed", "2.5", "-90~-20"),
 )
+# Seventh feature: a 155mm cluster shell of our own. Combat Extended ships the
+# fuse (ProjectileCE_HeightFuse) and the fragments comp, but Core SK deletes
+# CE's own Fragment_Bomblet, so the bomblet def is ours. The shell bursts at 5
+# cells above the target and throws the bomblets downwards (cone -90~-40), so
+# the ground under the burst is covered instead of a ring around it. Everything
+# a normal 155mm shell already does - the launch, the in-flight ambient loop and
+# the one-second-before-impact arrival sound - is inherited from CE's
+# Base155mmHowitzerShell through ParentName; only the explosion gets a sound of
+# its own, and it is the cluster recording. The recipe is a copy of the airburst
+# one as Core SK patches it (Artillery_C2, bars, powder, components), which is
+# why the feature asks for Core SK as well as Combat Extended.
+CLUSTER_ROOT = "Features/CECluster"
+CLUSTER_FEATURE_ID = "cecluster"
+HSK_PACKAGE = "skyarkhangel.HSK"
+# Fourteenth feature: a 155mm sleeping-gas shell. It is a plain Combat Extended
+# howitzer shell (ProjectileCE_Explosive, six-cell blast) whose damage type is our
+# own and applies the very hediff the slaver's club and the blunt arrows use -
+# TwaiKs_BluntKnockout - to everyone in the blast at once. The hediff loses 30
+# points a day and the "knocked out" stage starts at 12, so 27 points means
+# exactly twelve hours unconscious; the last three hours are the "reeling" stage,
+# where the pawn is already awake and unsteady.
+# The damage worker (TwaiKs.KnockoutShell.DamageWorker_SleepGas, assembly in the
+# gated folder) skips sealed pawns: Odyssey's VacuumResistance stat above 0.5
+# counts as sealed, and a vacuum helmet alone already gives 0.65-0.69 (a suit adds
+# 0.32-0.33, the breathless gene adds 1), so any vacuum helmet keeps the gas out
+# while bare-headed pawns and ordinary headgear breathe it.
+# The recipe is the cluster one (Core SK bars, FSX, components, Artillery_C2),
+# which is why the feature asks for Core SK as well as Combat Extended.
+KNOCKOUT_ROOT = "Features/CEKnockoutShell"
+KNOCKOUT_FEATURE_ID = "ceknockout"
+KNOCKOUT_WORKER = "TwaiKs.KnockoutShell.DamageWorker_SleepGas"
+KNOCKOUT_DAMAGE = "TwaiKs_KnockoutGas"
+KNOCKOUT_AMMO = "Ammo_155mmHowitzerShell_Sleep"
+KNOCKOUT_PROJECTILE = "Bullet_155mmHowitzerShell_Sleep"
+KNOCKOUT_AMMO_CLASS = "TwaiKsSleepGas"
+KNOCKOUT_SET = "AmmoSet_155mmHowitzerShell"
+KNOCKOUT_RADIUS = "6"
+# Twelve hours of unconsciousness: the hediff stage starts at 12 severity and one
+# hour removes 1.25, so 12 + 12 * 1.25 = 27.
+KNOCKOUT_SEVERITY = "27"
+KNOCKOUT_SLEEP_HOURS = 12
+KNOCKOUT_AMMO_TEXTURE = "Things/Ammo/Cannon/TwaiKs/Sleep155"
+KNOCKOUT_PROJECTILE_TEXTURE = "Things/Projectile/Cannon/TwaiKs/Sleep155"
+# The shell is bought, never made: no RecipeDef at all, and the ammo carries no
+# CE_AutoEnableCrafting_* tag, so CE's ammo injector has nothing to hang on a bench
+# (with such a tag and no recipe it logs an error). It is not in the loot tables
+# either - generateAllowChance 0 - so the only way to get one is to buy it.
+# Its own trade tag keeps it out of the stock generators that already sell CE_Ammo
+# and CE_HeavyAmmo: those sit on Base_Neolithic_Standard as well, so a tribal
+# trader would sell it too. Instead the tag is added to the armory/exotic traders
+# below, every one of which is used only by Industrial, Spacer or Ultra factions.
+KNOCKOUT_TRADE_TAG = "TwaiKs_SleepGas"
+KNOCKOUT_TRADERS = (
+    "Base_Outlander_Standard",          # settlements and caravans, Industrial+
+    "Visitor_Outlander_Standard",      # visiting trader, Industrial+
+    "Caravan_Outlander_CombatSupplier",  # combat supplier, Industrial+
+    "Caravan_Outlander_Exotic",        # exotic goods trader, Industrial+
+    "Orbital_CombatSupplier",          # combat supplier, Spacer
+    "Orbital_Exotic",                  # exotic goods trader, Spacer
+    "Orbital_Rimatomics",              # military industrial trader
+    "Base_Empire_Standard",            # imperial settlements, Ultra
+    "Empire_Caravan_TraderGeneral",    # imperial trader, Ultra
+)
+KNOCKOUT_TRADER_COUNT = ("0", "3")
+# Eighth feature: sand for the Core SK mine extractors. The regular and the advanced
+# extractor dig through Building_Extractor.GetNextResource / Building_AdvancedExtractor.
+# GetNextResource, which reads the deep resource grid under them (or falls back to the
+# rock of the map). The switch itself lives in a comp of our assembly that the patch
+# below appends to both defs; the comp's gizmo picks ore or sand, and Harmony patches
+# (TwaiKs.MineSand.dll) make the mine produce 50 sand per portion when sand is picked.
+MINE_SAND_ROOT = "Features/MineSand"
+MINE_SAND_FEATURE_ID = "minesand"
+MINE_SAND_COMP = "TwaiKs.MineSand.CompMineExtractorSand"
+MINE_SAND_DEFS = ("Extractor", "RareExtractor")
+# Ninth feature: no insect infestations from the extractors. Pure Harmony
+# (TwaiKs.NoInfestation.dll in Features/MineInfestation): CompCreatesInfestations.
+# CanCreateInfestationNow answers false for the two extractor defNames, so
+# DeepDrillInfestationIncidentUtility.GetUsableDeepDrills skips them. No XML.
+NOINFEST_FEATURE_ID = "noinfestation"
+# Tenth feature: the darkness event of Darkest Night SK, the mod HSK ships as
+# Mods\DarkestNight_SK. Its IncidentDef "Darkness" fires one of three variants -
+# passive, looming or aggressive - and every one of them darkens the whole map,
+# drops the temperature and spawns shadows that hunt colonists. The feature takes
+# the incident out of the pool: baseChance drops to 0 (the way Core SK itself
+# silences RaidEnemyDesperate) and the worker is blocked in Harmony, so neither a
+# storyteller comp nor a leftover mod setting can fire it. The Anomaly "unnatural
+# darkness" (UnnaturalDarkness) is a different, long-lasting event and stays.
+NODARK_ROOT = "Features/NoDarkness"
+NODARK_FEATURE_ID = "nodarkness"
+NODARK_PACKAGE = "skyarkhangel.darkestnight"
+NODARK_INCIDENT = "Darkness"
+# Eleventh feature: the petrochemical refineries of Vile's Materials Science.
+# That mod rewrites what every Rimefeller refinery makes (ethylene, coke,
+# butadiene, xylene, benzene, propylene, polymer fibers and high-modulus
+# fibers), but the refineries kept Rimefeller's fuel ratio: Rimefeller's
+# CompRefinery fills its buffer with ConsumeRate/60 chemfuel per tick and spends
+# the whole buffer on one batch, so the fuel cost of a unit is simply
+# BufferSize/StackSize. A batch of high-modulus fibers is 2 fibers for 120
+# chemfuel - 60 chemfuel per fiber - while every base chemical of the same
+# family (Polymers, Coke, Butadiene, Xylene, Sulphates, Propylene) is 20 for 50,
+# that is 2.5 per unit. The feature brings the fibers to that same pair (20 per
+# 50) and gives the eight renamed refineries their Russian names, because the
+# vanilla Russian labels still say "napalm refiner", "neutroamine refiner" and
+# so on after the mod changed what they produce. The folder is gated by both
+# Vile's Materials Science (only it rewrites the products) and Rimefeller (the
+# buildings and the comp are its).
+VILE_PETRO_ROOT = "Features/VilePetrochemical"
+VILE_PETRO_FEATURE_ID = "vilepetrochemical"
+VILE_MS_PACKAGE = "vitech.materialsscience"
+VILE_RIMEFELLER_PACKAGE = "Dubwise.Rimefeller"
+# Vile's patch keeps the defName of the vanilla refiner that used to make
+# Synthread and turns it into the high-modulus fiber refinery.
+VILE_HM_REFINER = "SynthreadRefiner"
+VILE_HM_PRODUCT = "HMFibers"
+VILE_FIBER_STACK = 20
+VILE_FIBER_BUFFER = 50
+# (defName, Russian label, Russian description) of every refinery that mod
+# renames: the text says what the building actually produces now.
+VILE_REFINERY_RU = (
+    ("PolymerRefiner", "переработчик этилена",
+     "Перерабатывает химтопливо в этилен — самый эффективно производимый нефтехимикат."),
+    ("NapalmRefiner", "переработчик нефтяного кокса",
+     "Перерабатывает химтопливо в нефтяной кокс."),
+    ("NeutroamineRefiner", "переработчик бутадиена",
+     "Перерабатывает химтопливо в бутадиен."),
+    ("ParaffinRefiner", "переработчик ксилола",
+     "Перерабатывает химтопливо в ксилол."),
+    ("SulphateRefiner", "переработчик бензола",
+     "Перерабатывает химтопливо в бензол. Производство энергоэффективно."),
+    ("SyntheticAmmoniaRefiner", "переработчик пропилена",
+     "Перерабатывает химтопливо в пропилен."),
+    ("HyperweaveRefiner", "переработчик полимерных волокон",
+     "Перерабатывает химтопливо в синтетические полимерные волокна."),
+    ("SynthreadRefiner", "переработчик высокомодульных волокон",
+     "Перерабатывает химтопливо в высокопрочные полимерные волокна."),
+)
+CLUSTER_AMMO = "Ammo_155mmHowitzerShell_Cluster"
+CLUSTER_PROJECTILE = "Bullet_155mmHowitzerShell_Cluster"
+# A ThingDef defName must not end with a digit (the game rejects it with
+# "ends with a numerical digit, which is not allowed on ThingDefs"), so the
+# bomblet is not TwaiKs_Bomblet155.
+CLUSTER_BOMBLET = "TwaiKs_ClusterBomblet"
+# Its own ammo category, not GrenadeHE: the turret's right-click reload menu is
+# built per AmmoCategoryDef (Command_Reload.BuildAmmoOptions) and merges every
+# ammo of one class into a single row, so sharing GrenadeHE would hide the
+# cluster shell inside "High-explosive".
+CLUSTER_AMMO_CLASS = "TwaiKsClusterHE"
+CLUSTER_SOUND = "TwaiKs_Cluster155_Explode"
+CLUSTER_SOUND_FOLDER = "Weapon/Artillery/TwaiKsCluster155"
+CLUSTER_RECIPE = "MakeAmmo_155mmHowitzerShell_Cluster"
+CLUSTER_BOMBLETS = 26
+CLUSTER_BURST_HEIGHT = "5"
+CLUSTER_ANGLE = "-90~-40"
+CLUSTER_SOUND_VOLUME = "85~95"
+# Thirteenth feature: skins of the Odyssey passenger shuttle. Odyssey gives the
+# player one buildable shuttle (PassengerShuttle, footprint 3x5), and this feature
+# brings the art of two other mods - Vertibird Transport (two aircraft) and Trauma
+# Team Missions (the Zetatech Atlus) - as its alternative looks. Neither mod is
+# needed: the textures are copied into the gated folder, reduced to the vanilla
+# 3x5 box without squashing them.
+#
+# The look itself is the engine's own style mechanism, not a second shuttle def:
+# the patch appends CompProperties_Styleable (the comp behind Thing.StyleDef) and
+# our CompProperties_ShuttleSkin to the shuttle, Thing.Graphic then draws
+# styleDef.graphicData whenever a style is set, and CompStyleable writes that def
+# reference to the save. Our comp only offers the menu - one gizmo, one float menu
+# with the vanilla look plus the three skins.
+SHUTTLE_SKIN_ROOT = "Features/ShuttleSkins"
+SHUTTLE_SKIN_FEATURE_ID = "shuttleskins"
+SHUTTLE_SKIN_DEF = "PassengerShuttle"
+SHUTTLE_SKIN_PACKAGE = "Ludeon.RimWorld.Odyssey"
+SHUTTLE_SKIN_COMP = "TwaiKs.ShuttleSkins.CompProperties_ShuttleSkin"
+SHUTTLE_SKIN_ASSEMBLY = "TwaiKs.ShuttleSkins.dll"
+SHUTTLE_SKIN_CATEGORY = "TwaiKsShuttleSkins"
+# Blueprint_Build prints "Style: <category>" on a blueprint that carries a style,
+# so the category needs a Russian name as well.
+SHUTTLE_SKIN_CATEGORY_RU = "облики шаттла"
+SHUTTLE_SKIN_TEX_ROOT = "Things/Building/TwaiKsShuttle"
+# The art lives next to this generator (Tools is not deployed); it is copied into
+# the feature folder, and those PNGs are the only thing the game reads.
+SHUTTLE_SKIN_SOURCE = "skins"
+# (defName, folder, source folder, texture file, EN label, RU label, drawSize,
+# shadow volume).
+#
+# The vanilla shuttle draws exactly its own footprint: drawSize (3,5) with a
+# 320x192 texture for east and 192x320 for north/south, that is the texture
+# aspect is the drawSize aspect. Every skin keeps that rule - the aspect of the
+# drawSize matches the texture, so no picture is stretched - and the size is
+# picked so the aircraft fill the pad the way the shuttle does:
+#   * the trauma team shuttle was drawn for a 5x9 building with textures of
+#     exactly the 3:5 aspect, so it lands on the vanilla (3,5) one to one and its
+#     visible 3.00 x 4.49 cells fill the pad by themselves;
+#   * the two vertibird aircraft are drawn on square 722x722 canvases with the
+#     rotor disc spanning the whole width, so their silhouette is nearly square
+#     (Vertibird 1.000 x 0.820 of the canvas, Vertihawk 0.848 x 0.789). A square
+#     silhouette cannot fill a 3x5 rectangle without being stretched, so the size
+#     is set by the LENGTH of the pad instead: the visible craft is ~4.4 cells long
+#     (Vertibird) and ~5.0 (Vertihawk), that is it covers the pad end to end like
+#     the shuttle does, and the rotor disc overhangs the 3-cell sides - ~1.2 cells
+#     each way, which is what a helicopter on a helipad looks like. Asking for the
+#     same length as vanilla (5) would make the rotors 6.1 cells across, so 5.4 is
+#     the last sane step.
+# Shadow volume follows the visible size, the way the DLC does it (3x5 craft ->
+# volume 1.8 x 1.0 x 4.1).
+SHUTTLE_SKINS = (
+    ("TwaiKsShuttleSkinVertibird", "Vertibird", "vertibird", "Vertibird",
+     "passenger shuttle (Vertibird)", "пассажирский шаттл (вертибёрд)",
+     "(5.4, 5.4)", "(3.2, 1.0, 3.6)"),
+    ("TwaiKsShuttleSkinVertihawk", "Vertihawk", "vertibird", "Vertihawk",
+     "passenger shuttle (Vertihawk)", "пассажирский шаттл (вертихок)",
+     "(6.37, 6.37)", "(3.2, 1.0, 4.1)"),
+    ("TwaiKsShuttleSkinTraumaTeam", "TraumaTeam", "trauma", "TT_Shuttle",
+     "passenger shuttle (Trauma Team)", "пассажирский шаттл (Trauma Team)",
+     "(3, 5)", "(1.8, 1.0, 4.1)"),
+)
+# Gizmo and menu strings of the feature; they live in the gated folder, like the
+# cluster shell texts, because the folder is only there with Odyssey.
+SHUTTLE_SKIN_KEYS = {
+    "English": [
+        ("TwaiKsShuttleSkin", "Shuttle look: {0}"),
+        ("TwaiKsShuttleSkinDesc",
+         "Picks how this shuttle looks. The footprint, the cost, the fuel, the "
+         "transporter and everything else stay exactly as they are."),
+        ("TwaiKsShuttleSkinVanilla", "factory look"),
+    ],
+    "Russian": [
+        ("TwaiKsShuttleSkin", "Облик шаттла: {0}"),
+        ("TwaiKsShuttleSkinDesc",
+         "Выбирает, как выглядит этот шаттл. Габарит, цена, топливо, транспортёр "
+         "и всё остальное остаются прежними."),
+        ("TwaiKsShuttleSkinVanilla", "заводской вид"),
+    ],
+}
 WORKER_CLASS = "TwaiKs.Nobility.RoyalTitlePermitWorker_ChooseApparelSet"
 # One-shot privilege: turns a chosen pawn into a Biotech sanguophage. Lives in
 # the Biotech sub-folder, so without the DLC the permit (and cross-refs to the
@@ -206,9 +442,13 @@ CYBER_CLINIC_WORKER = "TwaiKs.Nobility.RoyalTitlePermitWorker_CyberClinic"
 CYBER_CLINIC_SHUTTLE = "TwaiKsImperialCyberShuttle"
 CYBER_CLINIC_CONTAINS_KEY = "TwaiKsCyberClinicContains"
 # Requirements copied from the base mod's CyberneticProsthetic drop (Count,
-# 6 permit points, 45 days, 10 honor). The free cell is (column 1, row 3),
-# right under the cybernetic drop and above the Combat category title.
-CYBER_CLINIC_VALUES = ("Count", "6", "45", "10", "1", "3")
+# 45 days, 10 honor) except for the price: both that drop and the clinic were
+# cut to 4 permit points. The free cell is (column 1, row 3), right under the
+# cybernetic drop and above the Combat category title.
+CYBER_CLINIC_VALUES = ("Count", "4", "45", "10", "1", "3")
+# The base prosthetic drop is not rebuilt by us, so its price is patched.
+CYBER_PROSTHETIC_DEF = "CyberneticProsthetic"
+CYBER_PROSTHETIC_COST = "4"
 CYBER_CLINIC_THEME = "Prosthetics"
 # Development duration: two hours. Release duration: two days.
 CYBER_CLINIC_AWAY_EN = "two hours"
@@ -235,6 +475,90 @@ CYBER_CLINIC_BUILDING_TEXT = (
     "Имперский челнок кибернетической клиники. Отправьте на него одного поселенца через "
     "контекстное меню: клиника вылечит его от всех болезней, включая хронические, установит "
     "обещанный кибернетический протез, а челнок вернёт его домой.",
+)
+
+# The clinic's shuttle is not spawned out of thin air and it is not painted in the
+# imperial grey of the vanilla shuttle either: it lands inside a skyfaller (the
+# same descent the imperial shuttle permit uses) and both the building and its
+# two skyfallers draw the Trauma Team art the passenger shuttle can wear as a
+# skin. The art is the "east" view of that skin, 640x384 - exactly the 5:3 of the
+# 5x3 pad - so a Graphic_Single with drawSize (5,3) shows it without squashing.
+# It is copied out of Tools/skins into the feature folder: the nobility feature
+# does not need Odyssey (where the skins live), so it cannot borrow their PNGs.
+CYBER_CLINIC_TEXTURE_PATH = "Things/Building/TwaiKsCyberShuttle/CyberShuttle"
+CYBER_CLINIC_TEXTURE_ROOT = "Features/NobilityExpanded/Textures/Things/Building/TwaiKsCyberShuttle"
+CYBER_CLINIC_TEXTURE_FILE = "CyberShuttle.png"
+# Source: the skin the passenger shuttle offers as "Trauma Team".
+CYBER_CLINIC_TEXTURE_SOURCE = ("trauma", "TT_Shuttle_east.png")
+CYBER_CLINIC_INCOMING_SKYFALLER = "TwaiKsCyberShuttleIncoming"
+CYBER_CLINIC_LEAVING_SKYFALLER = "TwaiKsCyberShuttleLeaving"
+CYBER_CLINIC_SKYFALLER_CLASS = "TwaiKs.Nobility.Skyfaller_ImperialCyberShuttle"
+# Descent curves of the vanilla imperial shuttle (Royalty's ShuttleIncoming) and
+# the ascent of ShuttleLeaving; the skyfaller draws our shuttle, so only the
+# timing and the sound are borrowed.
+CYBER_CLINIC_LANDING_CURVES = (
+    "<anticipationSound>Shuttle_Landing</anticipationSound>",
+    "<anticipationSoundTicks>250</anticipationSoundTicks>",
+    "<ticksToImpactRange>200~250</ticksToImpactRange>",
+    "<minimalRoofDestruction>true</minimalRoofDestruction>",
+    "<angleCurve>",
+    "    <points>",
+    "        <li>(0,-60)</li>",
+    "        <li>(1,-90)</li>",
+    "    </points>",
+    "</angleCurve>",
+    "<rotationCurve>",
+    "    <points>",
+    "        <li>(0,30)</li>",
+    "        <li>(0.5,5)</li>",
+    "        <li>(0.9,-5)</li>",
+    "        <li>(0.95,0)</li>",
+    "    </points>",
+    "</rotationCurve>",
+    "<zPositionCurve>",
+    "    <points>",
+    "        <li>(0.95,2.5)</li>",
+    "        <li>(1,0)</li>",
+    "    </points>",
+    "</zPositionCurve>",
+    "<speedCurve>",
+    "    <points>",
+    "        <li>(0.6,0.6)</li>",
+    "        <li>(0.95,0.1)</li>",
+    "    </points>",
+    "</speedCurve>",
+)
+CYBER_CLINIC_TAKEOFF_CURVES = (
+    "<reversed>true</reversed>",
+    "<anticipationSound>Shuttle_Leaving</anticipationSound>",
+    "<anticipationSoundTicks>-10</anticipationSoundTicks>",
+    "<ticksToImpactRange>-40~-15</ticksToImpactRange>",
+    "<moteSpawnTime>0.05</moteSpawnTime>",
+    "<angleCurve>",
+    "    <points>",
+    "        <li>(0,90)</li>",
+    "        <li>(1,70)</li>",
+    "    </points>",
+    "</angleCurve>",
+    "<rotationCurve>",
+    "    <points>",
+    "        <li>(0,0)</li>",
+    "        <li>(0.15,10)</li>",
+    "        <li>(0.5,-5)</li>",
+    "    </points>",
+    "</rotationCurve>",
+    "<zPositionCurve>",
+    "    <points>",
+    "        <li>(0,0)</li>",
+    "        <li>(0.08,2)</li>",
+    "    </points>",
+    "</zPositionCurve>",
+    "<speedCurve>",
+    "    <points>",
+    "        <li>(0,0.2)</li>",
+    "        <li>(0.4,0.7)</li>",
+    "    </points>",
+    "</speedCurve>",
 )
 
 # The sanguophages' approval scale. Ranks work like imperial titles: the def
@@ -297,6 +621,8 @@ SANGUOPHAGE_RANKS = (
 # HMC_Permit_Changes.xml) raises these ultra armor titles when VFE Empire is on;
 # our balanced pair must follow, so it gets a VFE-gated patch of its own.
 VFE_ULTRA_TITLES = {"UltraArmorDrop": "Margrave", "UltraArmorDropPlus": "Consul"}
+# The whole ultra/balanced armor family is priced on the same 4 permit points.
+ARMOR_SET_COST = "4"
 SEEDS_CONTAINS_KEY = "HMCSeedsContainsAll"
 
 # label / description per permit. The "Quality" and "Contains" blocks of the
@@ -328,29 +654,29 @@ PERMIT_TEXT = {
     ),
     "RangedEntertainmentDrop": (
         "weapons for entertainment",
-        "Request a drop of a bow, crossbow or pistol. Choose the exact weapon when calling aid.",
+        "Request a drop of a bow, crossbow or pistol. One of them is handed out at random.",
         "оружие для развлечения",
-        "Запрос доставки лука, арбалета или пистолета. Конкретное оружие выбирается при вызове.",
+        "Запрос доставки лука, арбалета или пистолета. Одно из них выдаётся случайно.",
     ),
     "RangedHuntingDrop": (
         "weapons for hunting and self-defense",
-        "Request a drop of an SMG, shotgun or Lee-Enfield rifle. Choose the exact weapon when calling aid.",
+        "Request a drop of an SMG, shotgun or Lee-Enfield rifle. One of them is handed out at random.",
         "оружие для охоты и самообороны",
-        "Запрос доставки ПП, дробовика или винтовки Ли-Энфилда. Конкретное оружие выбирается при вызове.",
+        "Запрос доставки ПП, дробовика или винтовки Ли-Энфилда. Одно из них выдаётся случайно.",
     ),
     "RangedWarDrop": (
         "weapons for war",
-        "Request a drop of a rifle, sniper rifle, machine gun or grenade launcher. Choose the exact weapon when calling aid.",
+        "Request a drop of a rifle, sniper rifle, machine gun or grenade launcher. One of them is handed out at random.",
         "оружие для войны",
         "Запрос доставки винтовки, снайперской винтовки, пулемёта или гранатомёта. "
-        "Конкретное оружие выбирается при вызове.",
+        "Одно из них выдаётся случайно.",
     ),
     "RangedFuturisticDrop": (
         "futuristic weapons",
-        "Request a drop of a blaster, laser rifle, plasmer or charge rifle. Choose the exact weapon when calling aid.",
+        "Request a drop of a blaster, laser rifle, plasmer or charge rifle. One of them is handed out at random.",
         "футуристическое оружие",
         "Запрос доставки бластера, лазерной винтовки, плазмера или зарядной винтовки. "
-        "Конкретное оружие выбирается при вызове.",
+        "Одно из них выдаётся случайно.",
     ),
     "BalancedArmorDrop": (
         "balanced armor",
@@ -428,34 +754,36 @@ PERMIT_TEXT = {
     ),
     "TurretsMedievalSetDrop": (
         "medieval turrets",
-        "Request a drop of a ballista or a catapult. Choose the exact engine when calling aid.",
+        "Request a drop of a ballista or a catapult, picked at random. It comes with its ammo.",
         "средневековые турели",
-        "Запрос доставки баллисты или катапульты. Конкретное орудие выбирается при вызове.",
+        "Запрос доставки баллисты или катапульты, выбранной случайно. Идёт вместе с боеприпасами.",
     ),
     "TurretsStandardSetDrop": (
         "standard turrets",
-        "Request a drop of a machine gun or an anti-tank system. Choose the exact turret when calling aid.",
+        "Request a drop of one machine gun, picked at random. It comes with its ammo.",
         "стандартные турели",
-        "Запрос доставки пулемёта или противотанковой системы. Конкретная турель выбирается при вызове.",
+        "Запрос доставки одного пулемёта, выбранного случайно. Идёт вместе с боеприпасами.",
     ),
     "TurretsArtillerySetDrop": (
         "artillery",
-        "Request a drop of a mortar or an artillery piece. Choose the exact gun when calling aid.",
+        "Request a drop of a mortar or an artillery piece, picked at random. It comes with its ammo.",
         "артиллерия",
-        "Запрос доставки миномёта или артиллерийского орудия. Конкретное орудие выбирается при вызове.",
+        "Запрос доставки миномёта или артиллерийского орудия, выбранного случайно. "
+        "Идёт вместе с боеприпасами.",
     ),
     "TurretsAutoSetDrop": (
         "autoturrets",
-        "Request a drop of an automatic turret. Choose the exact turret when calling aid.",
+        "Request a drop of an automatic turret, picked at random. It comes with its ammo.",
         "автотурели",
-        "Запрос доставки автоматической турели. Конкретная турель выбирается при вызове.",
+        "Запрос доставки автоматической турели, выбранной случайно. Идёт вместе с боеприпасами.",
     ),
     "TurretsAdvancedSetDrop": (
         "advanced turrets",
-        "Request a drop of a heavy missile system or a high-tech turret. Choose the exact turret when calling aid.",
+        "Request a drop of a heavy missile system or a high-tech turret, picked at random. "
+        "It comes with its ammo.",
         "продвинутые турели",
-        "Запрос доставки тяжёлой ракетной системы или высокотехнологичной турели. "
-        "Конкретная турель выбирается при вызове.",
+        "Запрос доставки тяжёлой ракетной системы или высокотехнологичной турели, "
+        "выбранной случайно. Идёт вместе с боеприпасами.",
     ),
     "AmmoCivilianSetDrop": (
         "civilian calibers",
@@ -535,6 +863,17 @@ PERMIT_TEXT = {
         "производственные материалы",
         "Запрос доставки химии или компонентов. Конкретный материал выбирается при вызове.",
     ),
+    # Precious ores and the special metals smelted from them are one privilege:
+    # the ores, the bars, the alloys and the two polymorphs come in a single
+    # picker, so the card lists every one of them under "Contains".
+    "ResourcesPreciousDrop": (
+        "precious ores & special metals",
+        "Request a drop of precious ores or of the rare metals and materials made from them. "
+        "Choose the exact one when calling aid.",
+        "драгоценные руды и особые металлы",
+        "Запрос доставки драгоценных руд или выплавляемых из них редких металлов и материалов. "
+        "Нужное выбирается при вызове.",
+    ),
     "MeleeBasicSetDrop": (
         "basic melee weapons",
         "Request a drop of a melee weapon. Choose the exact weapon when calling aid.",
@@ -568,9 +907,10 @@ CORE_KEYS = {
         ("TwaiKs_Feature_Nobility_Label", "Nobility Expanded: grouped permits"),
         ("TwaiKs_Feature_Nobility_Desc",
          "Replaces the twelve apparel permits with three grouped ones (basic, advanced, elite), "
-         "the twenty random ranged weapon permits with four picker permits and folds the ten seed "
-         "permits into one; adds a balanced armor pair to the Armor sets, plus sanguophage, thrall "
-         "and combat-hypnosis privileges with Biotech. Requires HMC Nobility Expanded and Royalty."),
+         "the twenty random ranged weapon permits with four grouped ones that hand out a single "
+         "weapon at random and folds the ten seed permits into one; adds a balanced armor pair to "
+         "the Armor sets, plus sanguophage, thrall and combat-hypnosis privileges with Biotech. "
+         "Requires HMC Nobility Expanded and Royalty."),
         ("TwaiKs_Unavailable", "unavailable"),
         ("TwaiKs_MissingDeps", "Requires active mods: {0}"),
         ("TwaiKs_RestartHint", "Changes take effect only after the game restarts."),
@@ -580,8 +920,9 @@ CORE_KEYS = {
         ("TwaiKs_Settings_RandomHeader", "Random drops"),
         ("TwaiKs_Settings_Hardcore", "Hardcore mode"),
         ("TwaiKs_Settings_Hardcore_Desc",
-         "Instead of choosing, melee weapons, ranged weapons, turrets, colonists, animals and "
-         "apparel hand out a random option from their list. Takes effect immediately, no restart."),
+         "Instead of choosing, melee weapons, colonists, animals and apparel hand out a random "
+         "option from their list. Ranged weapon and turret permits always roll their option, with "
+         "or without this switch. Takes effect immediately, no restart."),
         ("TwaiKs_Settings_Mercy", "Lord have mercy"),
         ("TwaiKs_Settings_Mercy_Desc",
          "Randomises every remaining permit that still asks you to choose: ammunition, seeds, "
@@ -609,6 +950,81 @@ CORE_KEYS = {
          "the target, so the shards passed over everything under the burst and the centre stayed "
          "safe. This bursts them just above head height (2.5 cells) with a downward fragment cone: "
          "the shards now cover the ground under and around the burst. Requires Combat Extended."),
+        ("TwaiKs_Feature_CECluster_Label", "Combat Extended: 155mm cluster shell"),
+        ("TwaiKs_Feature_CECluster_Desc",
+         "Adds a 155mm cluster howitzer shell: it bursts five cells above the target and throws "
+         "26 bomblets downwards, so the ground under the burst is covered instead of a ring "
+         "around it. Craft it at the machining table with the same recipe as the airburst shell, "
+         "and it also turns up in loot and in trade. The launch, the in-flight loop and the "
+         "one-second-before-impact arrival sound are inherited from the ordinary 155mm shell; "
+         "only the explosion has a sound of its own. Requires Combat Extended and Core SK."),
+        ("TwaiKs_Feature_CEKnockout_Label", "Combat Extended: 155mm sleeping-gas shell"),
+        ("TwaiKs_Feature_CEKnockout_Desc",
+         "Adds a 155mm sleeping-gas howitzer shell: the burst puts everyone in a six-cell area "
+         "to sleep for about twelve hours at once, with the same knockout the slaver's club "
+         "and the blunt arrows cause - no wounds, no bleeding, nobody dies. Any helmet with "
+         "vacuum protection keeps the gas out: a pawn skips the shell when VacuumResistance is "
+         "above 0.5, which a vacuum helmet (0.65-0.69) already gives, as do a full suit or the "
+         "breathless gene; bare-headed pawns and ordinary headgear breathe it. It is never "
+         "crafted and never turns up in loot: only weapon and exotic goods traders of "
+         "Industrial tech level and above stock it, at about 100 silver a shell. Requires "
+         "Combat Extended and Core SK."),
+        ("TwaiKs_Feature_MineSand_Label", "Mine extractors: sand"),
+        ("TwaiKs_Feature_MineSand_Desc",
+         "The electric mine extractors of Core SK (the regular and the advanced one) get a "
+         "switch in their gizmo bar: dig the minerals under them as before, or dig plain sand. "
+         "Sand comes out in bigger portions than the deep drill gives - 200 per step "
+         "instead of 50. "
+         "Requires Core SK / Hardcore SK."),
+        ("TwaiKs_Feature_NoInfestation_Label", "Mine extractors: no insect infestations"),
+        ("TwaiKs_Feature_NoInfestation_Desc",
+         "The electric mine extractors of Core SK no longer provoke insect infestations next "
+         "to themselves: the deep-drill infestation event ignores them, so the bugs tunnel up "
+         "only around a deep drill worked by a colonist. Requires Core SK / Hardcore SK."),
+        ("TwaiKs_Feature_NoDarkness_Label", "HSK: no darkness event"),
+        ("TwaiKs_Feature_NoDarkness_Desc",
+         "The darkness event of Darkest Night SK (bundled with Hardcore SK) no longer reaches "
+         "the list of possible events: the storyteller never picks any of its three variants - "
+         "the passive, the approaching or the ordinary darkness - so the map does not go dark "
+         "and no shadows come for the colony. The Anomaly 'unnatural darkness' is a different "
+         "event and stays. Requires Darkest Night SK."),
+        ("TwaiKs_Feature_VilePetrochemical_Label",
+         "Vile's refineries: cheap high-modulus fibers"),
+        ("TwaiKs_Feature_VilePetrochemical_Desc",
+         "Vile's Materials Science rewrites what the Rimefeller refineries produce, but the "
+         "refineries kept Rimefeller's fuel ratio: a batch of high-modulus fibers was 2 "
+         "fibers for 120 chemfuel, while the base chemicals of the same family (ethylene, "
+         "coke, butadiene, xylene, benzene, propylene) are 20 for 50. The fibers now cost "
+         "the same 2.5 chemfuel per unit, and in Russian the eight refineries are named "
+         "after what they actually give. Requires Vile's Materials Science and Rimefeller "
+         "/ Hardcore SK."),
+        ("TwaiKs_Feature_CoolerThermostat_Label",
+         "Air conditioners: heating after Temperature control V"),
+        ("TwaiKs_Feature_CoolerThermostat_Desc",
+         "Finishing the top temperature research of Core SK (Temperature control V) turns "
+         "every air conditioner into a unit that both cools and heats: set the target "
+         "temperature above the room temperature and it works as a heater, dumping its "
+         "cold exhaust out the back the same way it dumps heat there when cooling. "
+         "Capacity, power draw and the exhaust side stay as they are - only the "
+         "direction changes - and the description of the research says so as well. "
+         "Requires Core SK / Hardcore SK."),
+        ("TwaiKs_CoolerThermostat_ResearchLine",
+         "Air conditioners can now heat as well as cool: with the target temperature "
+         "above the temperature of the room, the device works as a heater and dumps its "
+         "cold exhaust out the back. Capacity, power draw and the exhaust side stay the "
+         "same - only the direction changes."),
+        ("TwaiKs_Feature_ShuttleSkins_Label", "Odyssey shuttles: alternative looks"),
+        ("TwaiKs_Feature_ShuttleSkins_Desc",
+         "The passenger shuttle of Odyssey can be built as it is, as the XVB-02 Vertibird, as "
+         "the XVH-01 Vertihawk, or as the Zetatech Atlus of Trauma Team; the artwork of those two "
+         "mods is bundled, so neither is needed. One button on the shuttle switches the look and "
+         "the choice is saved with the shuttle. Footprint, cost, research, fuel, cargo and launch "
+         "stay vanilla, and the art is scaled to the vanilla 3x5 box without stretching. Requires "
+         "Odyssey."),
+        ("TwaiKsMineResourceMode", "Mine resource: {0}"),
+        ("TwaiKsMineResourceMinerals", "minerals"),
+        ("TwaiKsMineResourceModeDesc",
+         "Choose whether this extractor digs the minerals under it or plain sand."),
         ("TwaiKsAutodocContains", "autodoc capsule x1"),
         ("TwaiKsEnterAutodoc", "Enter the autodoc"),
         ("TwaiKsAutodocHealedMessage", "{0} leaves the autodoc: wounds closed, diseases gone."),
@@ -646,6 +1062,8 @@ CORE_KEYS = {
         ("TwaiKsCyberMissing", "the imperial medical shuttle definition is missing"),
         ("TwaiKsCyberNoPartChosen", "no body part was chosen"),
         ("TwaiKsCyberOutOfRange", "the shuttle cannot land that far away"),
+        ("TwaiKsCyberIncoming",
+         "An imperial medical shuttle is on its way to the marked spot."),
         ("TwaiKsCyberArrived",
          "An imperial medical shuttle has landed. Send one colonist aboard through its right-click menu."),
         ("TwaiKsCyberEnter", "Send aboard the imperial medical shuttle"),
@@ -676,10 +1094,10 @@ CORE_KEYS = {
         ("TwaiKs_Feature_Nobility_Label", "Nobility Expanded: сгруппированные привилегии"),
         ("TwaiKs_Feature_Nobility_Desc",
          "Заменяет двенадцать привилегий одежды тремя группами (базовая, продвинутая, элитная), "
-         "двадцать привилегий случайного стрелкового оружия — четырьмя привилегиями с выбором "
-         "и сворачивает десять привилегий семян в одну; добавляет пару «сбалансированная броня» "
-         "в наборы брони, а с Biotech — привилегии сангвофага, трэллов и боевого гипноза. Требует "
-         "HMC Nobility Expanded и Royalty."),
+         "двадцать привилегий случайного стрелкового оружия — четырьмя группами, которые выдают "
+         "одно оружие случайно, и сворачивает десять привилегий семян в одну; добавляет пару "
+         "«сбалансированная броня» в наборы брони, а с Biotech — привилегии сангвофага, трэллов "
+         "и боевого гипноза. Требует HMC Nobility Expanded и Royalty."),
         ("TwaiKs_Unavailable", "недоступно"),
         ("TwaiKs_MissingDeps", "Нужны активные моды: {0}"),
         ("TwaiKs_RestartHint", "Изменения применяются только после перезапуска игры."),
@@ -689,8 +1107,9 @@ CORE_KEYS = {
         ("TwaiKs_Settings_RandomHeader", "Случайные выпадения"),
         ("TwaiKs_Settings_Hardcore", "Хардкорный режим"),
         ("TwaiKs_Settings_Hardcore_Desc",
-         "Вместо выбора холодное оружие, стрелковое оружие, турели, колонисты, животные и одежда "
-         "выдают случайный пункт из списка. Действует сразу, перезапуск не нужен."),
+         "Вместо выбора холодное оружие, колонисты, животные и одежда выдают случайный пункт из "
+         "списка. Привилегии стрелкового оружия и турелей всегда выбрасывают случайный вариант, "
+         "независимо от этой галочки. Действует сразу, перезапуск не нужен."),
         ("TwaiKs_Settings_Mercy", "Господи помилуй"),
         ("TwaiKs_Settings_Mercy_Desc",
          "Делает случайными все оставшиеся привилегии, где ещё нужно выбирать: боеприпасы, семена, "
@@ -718,6 +1137,78 @@ CORE_KEYS = {
          "высоко над целью, и осколки уходили поверх всего, что под точкой подрыва: центр оставался "
          "безопасным. Теперь они взрываются чуть выше головы (2.5 клетки) с конусом осколков вниз: "
          "земля под подрывом и вокруг него накрывается. Требует Combat Extended."),
+        ("TwaiKs_Feature_CECluster_Label", "Combat Extended: 155-мм кассетный снаряд"),
+        ("TwaiKs_Feature_CECluster_Desc",
+         "Добавляет 155-мм кассетный гаубичный снаряд: он подрывается в пяти клетках над целью "
+         "и разбрасывает 26 суббоеприпасов вниз, поэтому накрывается земля под точкой подрыва, "
+         "а не кольцо вокруг неё. Крафтится на станке с тем же рецептом, что и авиабурст, "
+         "а также встречается в луте и в торговле. Выстрел, петля полёта и звук прилёта за "
+         "секунду до удара наследуются от обычного 155-мм снаряда; свой звук только у взрыва. "
+         "Требует Combat Extended и Core SK."),
+        ("TwaiKs_Feature_CEKnockout_Label", "Combat Extended: 155-мм усыпляющий снаряд"),
+        ("TwaiKs_Feature_CEKnockout_Desc",
+         "Добавляет 155-мм гаубичный снаряд со снотворным газом: подрыв сразу усыпляет всех "
+         "в области шести клеток примерно на двенадцать часов — тем же оглушением, что дают "
+         "дубина работорговца и тупые стрелы: без ран, без крови и без смертей. Газ не "
+         "пропускает любого, у кого вакуумная защита выше 0.5: снаряд не действует на пешек "
+         "в вакуумном шлеме (он сам даёт 0.65–0.69), в полном скафандре или с геном "
+         "«не дышит»; без шлема и в обычном головном уборе газ действует. Не крафтится и в "
+         "луте не попадается: его возят только торговцы оружием и экзотикой индустриального "
+         "уровня и выше, около 100 серебра за снаряд. Требует Combat Extended и Core SK."),
+        ("TwaiKs_Feature_MineSand_Label", "Добывающие установки: песок"),
+        ("TwaiKs_Feature_MineSand_Desc",
+         "У электрических добывающих установок Core SK (обычной и продвинутой) в панели "
+         "появляется выбор: добывать минералы под собой, как раньше, или обычный песок. "
+         "Песок выдаётся порциями крупнее, чем у буровой установки: 200 за шаг вместо 50. "
+         "Требует Core SK / Hardcore SK."),
+        ("TwaiKs_Feature_NoInfestation_Label", "Добывающие установки: без насекомых"),
+        ("TwaiKs_Feature_NoInfestation_Desc",
+         "Электрические добывающие установки Core SK больше не провоцируют нашествия "
+         "насекомых рядом с собой: событие «слишком глубокая буровая» их не учитывает, "
+         "и насекомые приходят только к буровой установке, за которой работает поселенец. "
+         "Требует Core SK / Hardcore SK."),
+        ("TwaiKs_Feature_NoDarkness_Label", "HSK: событие «Тьма» отключено"),
+        ("TwaiKs_Feature_NoDarkness_Desc",
+         "Событие «Тьма» из Darkest Night SK (входит в HSK) больше не попадает в список "
+         "возможных событий: рассказчик не выбирает ни один из трёх его вариантов — "
+         "пассивную, надвигающуюся или обычную тьму, — поэтому карта не темнеет и тени "
+         "не приходят за колонией. «Неестественная тьма» из Anomaly — другое событие, "
+         "её это не касается. Требует Darkest Night SK."),
+        ("TwaiKs_Feature_VilePetrochemical_Label",
+         "Переработчики Vile: дешёвые высокомодульные волокна"),
+        ("TwaiKs_Feature_VilePetrochemical_Desc",
+         "Vile's Materials Science переписывает, что дают переработчики Rimefeller, но "
+         "расход топлива остался ванильным: партия высокомодульных волокон — это 2 волокна "
+         "за 120 химтоплива, тогда как базовые химикаты того же семейства (этилен, кокс, "
+         "бутадиен, ксилол, бензол, пропилен) — 20 за 50. Теперь волокно стоит те же 2.5 "
+         "химтоплива, а восемь переработчиков на русском названы по тому, что они реально "
+         "дают. Требует Vile's Materials Science и Rimefeller / Hardcore SK."),
+        ("TwaiKs_Feature_CoolerThermostat_Label",
+         "Кондиционеры: обогрев после «Управления температурой V»"),
+        ("TwaiKs_Feature_CoolerThermostat_Desc",
+         "После верхней температурной технологии Core SK («Управление температурой V») "
+         "любой кондиционер работает в обе стороны: если целевая температура выше "
+         "температуры в комнате, он греет, а холод выбрасывает наружу — так же, как при "
+         "охлаждении выбрасывает туда тепло. Мощность, расход энергии и сторона выхлопа "
+         "не меняются, меняется только направление; об этом же дописано в описании "
+         "исследования. Требует Core SK / Hardcore SK."),
+        ("TwaiKs_CoolerThermostat_ResearchLine",
+         "Кондиционеры теперь умеют и обогревать: если целевая температура выше "
+         "температуры в комнате, устройство работает как обогреватель, а холод "
+         "выбрасывает наружу. Мощность, расход энергии и сторона выхлопа остаются "
+         "прежними — меняется только направление."),
+        ("TwaiKs_Feature_ShuttleSkins_Label", "Шаттлы Odyssey: другие облики"),
+        ("TwaiKs_Feature_ShuttleSkins_Desc",
+         "Пассажирский шаттл Odyssey можно построить как есть, как XVB-02 «Вертибёрд», как "
+         "XVH-01 «Вертихок» или как Zetatech Atlus из Trauma Team; картинки этих двух модов "
+         "вложены в мод, так что сами моды не нужны. Облик переключается одной кнопкой на "
+         "шаттле и сохраняется вместе с ним. Габарит, цена, исследование, топливо, груз и "
+         "полёт остаются ванильными, а картинки уменьшены до ванильных 3x5 без растяжения. "
+         "Требует Odyssey."),
+        ("TwaiKsMineResourceMode", "Ресурс для добычи: {0}"),
+        ("TwaiKsMineResourceMinerals", "минералы"),
+        ("TwaiKsMineResourceModeDesc",
+         "Выберите, добывает ли эта установка минералы под собой или обычный песок."),
         ("TwaiKsAutodocContains", "капсула автодока x1"),
         ("TwaiKsEnterAutodoc", "Войти в автодок"),
         ("TwaiKsAutodocHealedMessage", "{0} выходит из автодока: раны закрыты, болезни ушли."),
@@ -755,6 +1246,8 @@ CORE_KEYS = {
         ("TwaiKsCyberMissing", "описание имперского медицинского челнока отсутствует"),
         ("TwaiKsCyberNoPartChosen", "часть тела не выбрана"),
         ("TwaiKsCyberOutOfRange", "челнок не может приземлиться так далеко"),
+        ("TwaiKsCyberIncoming",
+         "Имперский медицинский челнок летит к указанному месту."),
         ("TwaiKsCyberArrived",
          "Имперский медицинский челнок приземлился. Отправьте на него одного поселенца "
          "через контекстное меню."),
@@ -790,6 +1283,7 @@ STALE = (
     r"\Languages",
     r"\Features\NobilityExpanded\Patches",
     r"\Features\NobilityExpanded\Languages",
+    r"\Features\NobilityExpanded\Textures",
     r"\Features\NobilityExpanded\SeedsPlease",
     r"\Features\NobilityExpanded\SeedsPleaseBiomes",
     r"\Features\NobilityExpanded\SeedsPleaseIdeology",
@@ -799,7 +1293,17 @@ STALE = (
     r"\Features\Nightgrass",
     r"\Features\Willowgill",
     r"\Features\RivenPlywood",
+    r"\Features\VilePetrochemical",
     r"\Features\CEAirburst",
+    r"\Features\CEKnockoutShell\Patches",
+    r"\Features\CEKnockoutShell\Languages",
+    r"\Features\MineSand\Patches",
+    r"\Features\NoDarkness\Patches",
+    # The shuttle skin folder keeps its Assemblies (build.ps1 writes them), so only
+    # the generated halves are wiped - the same way the mine sand feature is handled.
+    r"\Features\ShuttleSkins\Patches",
+    r"\Features\ShuttleSkins\Languages",
+    r"\Features\ShuttleSkins\Textures",
 )
 
 
@@ -1061,7 +1565,11 @@ RANGED_GROUPS = {
 
 
 def weapon_options(items):
-    """One radio-button option per weapon; duplicates collapse into one entry."""
+    """One option per weapon; duplicates collapse into one entry.
+
+    The permit no longer shows a picker: the worker rolls one of these options
+    at random every time, so the list is the pool the weapon is drawn from.
+    """
     unique = {}
     for source in items:
         if not source.get("thing"):
@@ -1102,6 +1610,46 @@ BALANCED_ARMOR = {
         ("Boots_Speed", "AlphaPoly"),
     ],
 }
+
+
+# The two extra sets of the advanced apparel permit. Everything they wear is the
+# ordinary material of the pack (Core SK linen, stock and light leather) plus
+# plain steel for the shades, so no garment leans on Vile's mods:
+#   * spurred boots, the leather gloves, the tailcap and the long coat only
+#     accept leather (Leathery), so they get the plain grades of it;
+#   * sunshades only accept strong metal (StrongMetallic), which steel is;
+#   * everything else takes ordinary cloth (Flaxcloth, the pack's linen).
+# The button-down shirt is defined by Vile's Pre-Industrial Overhaul and the
+# tailcap by Ideology, so those two are guarded and simply drop out of the set
+# when that mod or DLC is absent (MayRequire on a list item).
+VILE_MEDIEVAL_PACKAGE = "ViTech.MedievalOverhaul"
+ADVANCED_APPAREL_SETS = [
+    {
+        "key": "AdvancedOutfit",
+        "items": [
+            {"thing": "Apparel_VicScullery", "count": "1", "stuff": "Flaxcloth", "quality": "Good"},
+            {"thing": "Apparel_BowlerHat", "count": "1", "stuff": "Flaxcloth", "quality": "Good"},
+            {"thing": "CE_Apparel_Backpack", "count": "1", "stuff": "Flaxcloth", "quality": "Good"},
+            {"thing": "Apparel_Sunshades", "count": "1", "stuff": "Steel", "quality": "Good"},
+            {"thing": "Boots_Spurred", "count": "1", "stuff": "Leather_Light", "quality": "Good"},
+            {"thing": "Gloves_Chef", "count": "1", "stuff": "Flaxcloth", "quality": "Good"},
+        ],
+    },
+    {
+        "key": "WinterClothes",
+        "items": [
+            {"thing": "Apparel_FurCoat", "count": "1", "stuff": "Leather_Plain", "quality": "Good"},
+            {"thing": "Bottoms_Fancy", "count": "1", "stuff": "Flaxcloth", "quality": "Good"},
+            {"thing": "Gloves_Worker", "count": "1", "stuff": "Leather_Plain", "quality": "Good"},
+            {"thing": "Apparel_Tailcap", "count": "1", "stuff": "Leather_Plain", "quality": "Good",
+             "mayRequire": "Ludeon.RimWorld.Ideology"},
+            {"thing": "Apparel_CollarShirt", "count": "1", "stuff": "Flaxcloth", "quality": "Good",
+             "mayRequire": VILE_MEDIEVAL_PACKAGE},
+        ],
+    },
+]
+# defName of the permit each extra set is appended to.
+EXTRA_APPAREL = {"ApparelAdvancedSetDrop": ADVANCED_APPAREL_SETS}
 
 
 def render_item(item, indent):
@@ -1260,7 +1808,8 @@ def vampire_food_ops(indent=12):
     """Moves the base hemogen-pack permit into the Sanguophages tab.
 
     The permit belongs to the base mod (Resources, row 9): only the category,
-    the row and the description are replaced, and the approval requirement is
+    the row, the description and the price are replaced (the sanguophages' tab
+    charges no permit points, only approval), and the approval requirement is
     appended. Label, worker, cooldown, honor cost and the item list stay the
     base mod's, so the card looks and costs exactly as it did before.
     """
@@ -1282,6 +1831,7 @@ def vampire_food_ops(indent=12):
     out = replace(ext + "/category", "category", SANGUOPHAGE_CATEGORY)
     out += replace(ext + "/row", "row", "2")
     out += replace(permit + "/description", "description", desc_en)
+    out += replace(permit + "/permitPointCost", "permitPointCost", "0")
     out += [
         pad + '<li Class="PatchOperationAdd">',
         pad + "    <xpath>%s/modExtensions</xpath>" % permit,
@@ -1607,7 +2157,8 @@ def sanguophage_permit_lines():
     is written by hand instead of permit_lines(): the parent's base worker is
     replaced with ours and the card gets a single "Contains" line. The
     requirements are the base mod's conventional tools (ToolDrop): Acolyte, 17
-    days, honor 2, no permit points.
+    days, honor 2, but no permit points at all: the circle is paid in approval,
+    not in points.
     """
     label_en, desc_en, _, _ = [esc(v) for v in PERMIT_TEXT["SanguophageImplant"]]
     return [
@@ -1617,6 +2168,7 @@ def sanguophage_permit_lines():
         "    <description>%s</description>" % desc_en,
         "    <workerClass>%s</workerClass>" % SANGUOPHAGE_WORKER,
         "    <minTitle>Acolyte</minTitle>",
+        "    <permitPointCost>0</permitPointCost>",
         "    <cooldownDays>17</cooldownDays>",
         "    <royalAid>",
         "        <favorCost>2</favorCost>",
@@ -1647,7 +2199,8 @@ def vampire_thralls_permit_lines():
     thralls and gives them the hypnosis. The card is a single "Contains" line,
     so the def carries PermitCardItemsExtension like the fixed armor packs. The
     requirements are the base mod's ordinary colonists (ColonistsSetDrop):
-    Praetor, 2 permit points, 30 days, honor 10.
+    Praetor, 30 days, honor 10, and no permit points: the circle is paid in
+    approval.
     """
     label_en, desc_en, _, _ = [esc(v) for v in PERMIT_TEXT["VampireThrallsDrop"]]
     return [
@@ -1657,7 +2210,7 @@ def vampire_thralls_permit_lines():
         "    <description>%s</description>" % desc_en,
         "    <workerClass>%s</workerClass>" % THRALL_WORKER,
         "    <minTitle>Praetor</minTitle>",
-        "    <permitPointCost>2</permitPointCost>",
+        "    <permitPointCost>0</permitPointCost>",
         "    <cooldownDays>30</cooldownDays>",
         "    <royalAid>",
         "        <favorCost>10</favorCost>",
@@ -1719,8 +2272,8 @@ def sanguophage_hypnosis_permit_lines():
 
     Not a picker: the worker targets a hostile pawn, so the def is written by
     hand like the sanguophage one. The requirements are the base mod's drone
-    strike (CallOrbitalStrike): Knight, 1 permit point, 18 days, honor 3 and the
-    same 64.9 tile range, so the noble still has to be reasonably close.
+    strike (CallOrbitalStrike): Knight, 18 days, honor 3 and the same 64.9 tile
+    range, but no permit points at all: the circle is paid in approval.
     """
     label_en, desc_en, _, _ = [esc(v) for v in PERMIT_TEXT["SanguophageHypnosis"]]
     return [
@@ -1730,7 +2283,7 @@ def sanguophage_hypnosis_permit_lines():
         "    <description>%s</description>" % desc_en,
         "    <workerClass>%s</workerClass>" % HYPNOSIS_WORKER,
         "    <minTitle>Knight</minTitle>",
-        "    <permitPointCost>1</permitPointCost>",
+        "    <permitPointCost>0</permitPointCost>",
         "    <cooldownDays>18</cooldownDays>",
         "    <royalAid>",
         "        <favorCost>3</favorCost>",
@@ -1952,12 +2505,14 @@ def cyber_clinic_permit_lines():
 
 
 def cyber_shuttle_lines():
-    """The shuttle itself: the vanilla imperial shuttle look, spawn-only.
+    """The shuttle itself: the Trauma Team look, spawn-only.
 
     It is a casket in code (one humanlike pawn, one at a time), but it is not
     marked isCryptosleepCasket: pawns looking for a casket will never choose
     it. The 5x3 footprint and the interaction cell are copied from the vanilla
-    Shuttle so the landing preview and the landing validator agree.
+    Shuttle so the landing preview and the landing validator agree, and the art
+    is the horizontal (east) view of the Trauma Team skin at its native 5:3,
+    drawn at drawSize (5,3) so nothing is squashed and no grey tint is applied.
     """
     label_en, desc_en, _, _ = [esc(v) for v in CYBER_CLINIC_BUILDING_TEXT]
     return [
@@ -1967,12 +2522,11 @@ def cyber_shuttle_lines():
         "    <label>%s</label>" % label_en,
         "    <description>%s</description>" % desc_en,
         "    <graphicData>",
-        "        <texPath>Things/Building/Misc/Shuttle</texPath>",
+        "        <texPath>%s</texPath>" % CYBER_CLINIC_TEXTURE_PATH,
         "        <graphicClass>Graphic_Single</graphicClass>",
-        "        <drawSize>(6,3)</drawSize>",
-        "        <color>(162,164,149)</color>",
+        "        <drawSize>(5,3)</drawSize>",
         "        <shadowData>",
-        "            <volume>(4.1, 1.0, 1.8)</volume>",
+        "            <volume>(3.2, 1.0, 2.0)</volume>",
         "            <offset>(0, 0, -0.1)</offset>",
         "        </shadowData>",
         "    </graphicData>",
@@ -2002,6 +2556,50 @@ def cyber_shuttle_lines():
         "        <isPlayerEjectable>true</isPlayerEjectable>",
         "    </building>",
         "</ThingDef>",
+    ]
+
+
+def cyber_shuttle_skyfaller_lines():
+    """The descent and the ascent of the clinic's shuttle.
+
+    The shuttle is carried down by the incoming skyfaller (the building sits in
+    its inner container and is spawned on touchdown), so the def looks like the
+    Royalty ShuttleIncoming and keeps its timings; the outward flight draws the
+    same art and is a plain Skyfaller (the vanilla ShuttleLeaving class wants an
+    ActiveTransporter inside, which a shuttle of the clinic is not). Both inherit
+    SkyfallerBase of Core and borrow size and behaviour only: their own graphic is
+    the Trauma Team texture, drawSize (5,3) like the building.
+    """
+    def skyfaller_def(def_name, label, thing_class, curves):
+        lines = [
+            '<ThingDef ParentName="ShuttleSkyfallerBase">',
+            "    <defName>%s</defName>" % def_name,
+            "    <label>%s</label>" % label,
+        ]
+        if thing_class:
+            lines.append("    <thingClass>%s</thingClass>" % thing_class)
+        lines.extend([
+            "    <graphicData>",
+            "        <texPath>%s</texPath>" % CYBER_CLINIC_TEXTURE_PATH,
+            "        <graphicClass>Graphic_Single</graphicClass>",
+            "        <shaderType>CutoutFlying</shaderType>",
+            "        <drawSize>(5,3)</drawSize>",
+            "        <color>(255,255,255)</color>",
+            "    </graphicData>",
+            "    <size>(5,3)</size>",
+            "    <skyfaller>",
+        ])
+        lines.extend(indent_lines(curves, 8))
+        lines.extend(["    </skyfaller>", "</ThingDef>"])
+        return lines
+
+    return [
+        skyfaller_def(CYBER_CLINIC_INCOMING_SKYFALLER,
+                      "imperial medical shuttle (incoming)",
+                      CYBER_CLINIC_SKYFALLER_CLASS, CYBER_CLINIC_LANDING_CURVES),
+        skyfaller_def(CYBER_CLINIC_LEAVING_SKYFALLER,
+                      "imperial medical shuttle (leaving)",
+                      None, CYBER_CLINIC_TAKEOFF_CURVES),
     ]
 
 
@@ -2169,6 +2767,20 @@ def replace_count_op(def_name, thing, count, indent=12):
     ]
 
 
+def replace_field_op(def_name, field, value, indent=12):
+    """Replace one field of a base permit (title, cooldown, price...)."""
+    pad = " " * indent
+    xpath = 'Defs/RoyalTitlePermitDef[defName="%s"]/%s' % (def_name, field)
+    return [
+        pad + '<li Class="PatchOperationReplace">',
+        pad + "    <xpath>%s</xpath>" % xpath,
+        pad + "    <value>",
+        pad + "        <%s>%s</%s>" % (field, value, field),
+        pad + "    </value>",
+        pad + "</li>",
+    ]
+
+
 def sets_xpath(def_name):
     return ('Defs/RoyalTitlePermitDef[defName="%s"]/modExtensions'
             '/li[@Class="%s"]/sets' % (def_name, EXT_CLASS))
@@ -2205,6 +2817,146 @@ def add_sets_op(def_name, set_lines, indent=12):
     out.extend(indent_lines(set_lines, indent + 8))
     out.extend([pad + "    </value>", pad + "</li>"])
     return out
+
+
+def nodarkness_ops(indent=12):
+    # The incident keeps its defName: other defs may point at it, so it is not removed.
+    # baseChance 0 is exactly how Core SK itself silences RaidEnemyDesperate - the
+    # incident stays in the database and simply gets no weight, and IncidentWorker.
+    # BaseChanceThisGame feeds that number to every storyteller comp. The conditional
+    # keeps the patch harmless if a build ever drops the field.
+    pad = " " * indent
+    path = 'Defs/IncidentDef[defName="%s"]' % NODARK_INCIDENT
+    return [
+        pad + '<li Class="PatchOperationConditional">',
+        pad + '    <xpath>%s/baseChance</xpath>' % path,
+        pad + '    <match Class="PatchOperationReplace">',
+        pad + '        <xpath>%s/baseChance</xpath>' % path,
+        pad + "        <value>",
+        pad + "            <baseChance>0</baseChance>",
+        pad + "        </value>",
+        pad + "    </match>",
+        pad + '    <nomatch Class="PatchOperationAdd">',
+        pad + '        <xpath>%s</xpath>' % path,
+        pad + "        <value>",
+        pad + "            <baseChance>0</baseChance>",
+        pad + "        </value>",
+        pad + "    </nomatch>",
+        pad + "</li>",
+    ]
+
+
+def vile_petrochemical_ops(indent=12):
+    # Rimefeller charges BufferSize chemfuel per StackSize products: CompRefinery
+    # adds ConsumeRate/60 to its buffer every tick and spends the whole buffer on
+    # one batch, so the fuel cost of one item is BufferSize/StackSize and nothing
+    # else in the def matters. A high-modulus fiber was 120/2 = 60 chemfuel, while
+    # every base chemical of the same refinery family (Polymers, Coke, Butadiene,
+    # Xylene, Sulphates, Propylene) is 50/20 = 2.5. The patch sets the fibers to
+    # that very same pair. Both fields are replaced under a conditional on the
+    # field itself, so a build that renames the comp or drops a field is skipped
+    # instead of breaking the patch.
+    pad = " " * indent
+    comp = ('Defs/ThingDef[defName="%s"]/comps/li[Product="%s"]'
+            % (VILE_HM_REFINER, VILE_HM_PRODUCT))
+    out = []
+    for field, value in (("StackSize", VILE_FIBER_STACK),
+                         ("BufferSize", VILE_FIBER_BUFFER)):
+        out += [
+            pad + '<li Class="PatchOperationConditional">',
+            pad + '    <xpath>%s/%s</xpath>' % (comp, field),
+            pad + '    <match Class="PatchOperationReplace">',
+            pad + '        <xpath>%s/%s</xpath>' % (comp, field),
+            pad + "        <value><%s>%d</%s></value>" % (field, value, field),
+            pad + "    </match>",
+            pad + "</li>",
+        ]
+    return out
+
+
+def shuttle_skin_defs():
+    """One ThingStyleDef per skin plus the style category they belong to.
+
+    A style is only a graphicData swap: the shuttle keeps its def, its footprint
+    and its comps, and Thing.Graphic draws styleDef.graphicData while a style is
+    set. The shadow is read from the same graphicData (Graphic.ShadowGraphic
+    builds it from shadowData), so every skin carries one that matches its
+    visible size - without it the shuttle would lose its shadow.
+    """
+    lines = []
+    for (def_name, folder, _source, texture, en_label,
+         _ru_label, draw_size, shadow) in SHUTTLE_SKINS:
+        lines.extend([
+            "<ThingStyleDef>",
+            "    <defName>%s</defName>" % def_name,
+            "    <label>%s</label>" % esc(en_label),
+            "    <graphicData>",
+            "        <graphicClass>Graphic_Multi</graphicClass>",
+            "        <texPath>%s/%s/%s</texPath>"
+            % (SHUTTLE_SKIN_TEX_ROOT, folder, texture),
+            "        <shaderType>CutoutComplex</shaderType>",
+            "        <drawSize>%s</drawSize>" % draw_size,
+            "        <shadowData>",
+            "            <volume>%s</volume>" % shadow,
+            "            <offset>(-0.1, 0, 0)</offset>",
+            "        </shadowData>",
+            "    </graphicData>",
+            "</ThingStyleDef>",
+        ])
+    lines.extend([
+        "<StyleCategoryDef>",
+        "    <defName>%s</defName>" % SHUTTLE_SKIN_CATEGORY,
+        "    <label>shuttle skins</label>",
+        "    <thingDefStyles>",
+    ])
+    for (def_name, _folder, _source, _texture, _en, _ru,
+         _draw_size, _shadow) in SHUTTLE_SKINS:
+        lines.extend([
+            "        <li>",
+            "            <thingDef>%s</thingDef>" % SHUTTLE_SKIN_DEF,
+            "            <styleDef>%s</styleDef>" % def_name,
+            "        </li>",
+        ])
+    lines.extend([
+        "    </thingDefStyles>",
+        "</StyleCategoryDef>",
+    ])
+    return lines
+
+
+def shuttle_skin_ops(indent=12):
+    """The two comps of the shuttle: CompProperties_Styleable and our menu comp.
+
+    CompProperties_Styleable is the engine's own "this thing can carry a style"
+    comp - it is what makes Thing.StyleDef work and what writes the picked style
+    into the save. Our comp only lists the skins and draws the gizmo; the comps
+    are appended under a conditional on the shuttle def itself, so a build
+    without Odyssey skips the patch instead of failing it (the folder is gated by
+    the DLC anyway).
+    """
+    pad = " " * indent
+    path = 'Defs/ThingDef[defName="%s"]' % SHUTTLE_SKIN_DEF
+    comps = [
+        pad + '<li Class="PatchOperationConditional">',
+        pad + "    <xpath>%s</xpath>" % path,
+        pad + '    <match Class="PatchOperationAdd">',
+        pad + "        <xpath>%s/comps</xpath>" % path,
+        pad + "        <value>",
+        pad + '            <li Class="CompProperties_Styleable" />',
+        pad + '            <li Class="%s">' % SHUTTLE_SKIN_COMP,
+        pad + "                <skins>",
+    ]
+    for (def_name, _folder, _source, _texture, _en, _ru,
+         _draw_size, _shadow) in SHUTTLE_SKINS:
+        comps.append(pad + "                    <li>%s</li>" % def_name)
+    comps.extend([
+        pad + "                </skins>",
+        pad + "            </li>",
+        pad + "        </value>",
+        pad + "    </match>",
+        pad + "</li>",
+    ])
+    return [add_def_op(shuttle_skin_defs(), indent), comps]
 
 
 def write_gate(path, comment, operations, feature=FEATURE_ID):
@@ -2249,6 +3001,28 @@ def nightgrass_ops(indent=12):
         pad + "    </nomatch>",
         pad + "</li>",
     ]
+
+
+def minesand_ops(indent=12):
+    # The switch lives in a comp of our own assembly: the patch appends one <li> with
+    # the compClass to the comps list of both extractors. No props class is needed -
+    # Core SK itself registers its comps the same way (SK.CompAutoExtractorLimit).
+    # The comps node is addressed by defName; Core SK is a hard requirement of the
+    # folder, so the node is always there.
+    pad = " " * indent
+    out = []
+    for def_name in MINE_SAND_DEFS:
+        out += [
+            pad + '<li Class="PatchOperationAdd">',
+            pad + '    <xpath>Defs/ThingDef[defName="%s"]/comps</xpath>' % def_name,
+            pad + "    <value>",
+            pad + "        <li>",
+            pad + "            <compClass>%s</compClass>" % MINE_SAND_COMP,
+            pad + "        </li>",
+            pad + "    </value>",
+            pad + "</li>",
+        ]
+    return out
 
 
 def airburst_ops(indent=12):
@@ -2297,6 +3071,400 @@ def airburst_ops(indent=12):
             pad + "    </match>",
             pad + "</li>",
         ]
+    return out
+
+
+def cluster_ops(indent=12):
+    # Combat Extended's own 155mm shells already carry every flight sound: the
+    # soundAmbient loop while the shell is in the air, soundImpactAnticipate one
+    # second (60 ticks, at 1x speed) before impact, and Artillery_HitThickRoof
+    # when a thick mountain roof stops it. The cluster shell is a child of
+    # Base155mmHowitzerShell, so it inherits all three and never re-declares
+    # them: only soundExplode differs and points at our own SoundDef, whose clip
+    # folder ships inside this gated feature (the game mounts every load folder
+    # for audio clips too, not just textures).
+    # The bomblets stay silent on purpose: the cluster recording already has the
+    # sub-blasts in it, and two dozen loud explosions in a row would only stack
+    # into clipping.
+    pad = " " * indent
+
+    def add(xpath, body):
+        return ([pad + '<li Class="PatchOperationAdd">',
+                 pad + "    <xpath>%s</xpath>" % xpath,
+                 pad + "    <value>"]
+                + [pad + "        " + line for line in body]
+                + [pad + "    </value>", pad + "</li>"])
+
+    sound = [
+        "<SoundDef>",
+        "    <defName>%s</defName>" % CLUSTER_SOUND,
+        "    <context>MapOnly</context>",
+        "    <maxSimultaneous>1</maxSimultaneous>",
+        "    <priorityMode>PrioritizeNearest</priorityMode>",
+        "    <subSounds>",
+        "        <li>",
+        "            <grains>",
+        '                <li Class="AudioGrain_Folder">',
+        "                    <clipFolderPath>%s</clipFolderPath>" % CLUSTER_SOUND_FOLDER,
+        "                </li>",
+        "            </grains>",
+        "            <volumeRange>%s</volumeRange>" % CLUSTER_SOUND_VOLUME,
+        "            <pitchRange>0.96~1.04</pitchRange>",
+        "            <distRange>30~90</distRange>",
+        "        </li>",
+        "    </subSounds>",
+        "</SoundDef>",
+    ]
+
+    # Core SK removes CE's Fragment_Bomblet, so the submunition is defined here.
+    # projectile damageDef is what it does if it hits a pawn on the way down;
+    # CompProperties_ExplosiveCE is the small blast on impact.
+    bomblet = [
+        '<ThingDef ParentName="BaseFragment">',
+        "    <defName>%s</defName>" % CLUSTER_BOMBLET,
+        "    <label>bomblet</label>",
+        "    <thingClass>CombatExtended.ProjectileCE_Explosive</thingClass>",
+        "    <graphicData>",
+        "        <texPath>Things/Projectile/Fragments/Fragment_Small</texPath>",
+        "        <graphicClass>Graphic_Single</graphicClass>",
+        "    </graphicData>",
+        '    <projectile Class="CombatExtended.ProjectilePropertiesCE">',
+        "        <damageDef>Bomb</damageDef>",
+        "        <damageAmountBase>40</damageAmountBase>",
+        "        <speed>40</speed>",
+        "        <armorPenetrationSharp>10</armorPenetrationSharp>",
+        "        <armorPenetrationBlunt>8</armorPenetrationBlunt>",
+        "        <gravityFactor>5</gravityFactor>",
+        "        <tickToTruePos>0</tickToTruePos>",
+        "    </projectile>",
+        "    <comps>",
+        '        <li Class="CombatExtended.CompProperties_ExplosiveCE">',
+        "            <damageAmountBase>45</damageAmountBase>",
+        "            <explosiveDamageType>Bomb</explosiveDamageType>",
+        "            <explosiveRadius>1.5</explosiveRadius>",
+        "        </li>",
+        "    </comps>",
+        "</ThingDef>",
+    ]
+
+    # The ammo category is what the turret's reload menu lists: one row per
+    # category, so the cluster shell needs a row of its own.
+    category = [
+        "<CombatExtended.AmmoCategoryDef>",
+        "    <defName>%s</defName>" % CLUSTER_AMMO_CLASS,
+        "    <label>cluster</label>",
+        "    <labelShort>Cluster</labelShort>",
+        "    <description>Dispenses bomblets over the ground under the burst "
+        "instead of relying on the impact point.</description>",
+        "</CombatExtended.AmmoCategoryDef>",
+    ]
+
+    # The ammo item: the base gives it the cook-off sounds Core SK added
+    # (MortarBomb_Explode plus ShellCookOff_Ambient), the trade and machining
+    # table tags, mass and stack size. detonateProjectile is the cluster shell,
+    # so a burning stack cooks off as a cluster burst.
+    ammo = [
+        '<ThingDef Class="CombatExtended.AmmoDef" ParentName="155mmHowitzerShellBase">',
+        "    <defName>%s</defName>" % CLUSTER_AMMO,
+        "    <label>155mm howitzer shell (Cluster)</label>",
+        "    <description>155 mm cluster howitzer shell: bursts above the target "
+        "and scatters bomblets over the ground under and around it.</description>",
+        "    <statBases>",
+        "        <MarketValue>150</MarketValue>",
+        "    </statBases>",
+        "    <graphicData>",
+        "        <texPath>Things/Ammo/Cannon/Howitzer/AB</texPath>",
+        "        <graphicClass>Graphic_StackCount</graphicClass>",
+        "    </graphicData>",
+        "    <ammoClass>%s</ammoClass>" % CLUSTER_AMMO_CLASS,
+        "    <detonateProjectile>%s</detonateProjectile>" % CLUSTER_PROJECTILE,
+        "    <generateAllowChance>1</generateAllowChance>",
+        "    <spawnAsSiegeAmmo>false</spawnAsSiegeAmmo>",
+        "    <thingSetMakerTags>",
+        "        <li>RewardStandardCore</li>",
+        "    </thingSetMakerTags>",
+        "</ThingDef>",
+    ]
+
+    # The projectile: ParentName carries speed, flyOverhead, dropsCasings,
+    # gravityFactor and shelling props from CE's base; the height fuse bursts it
+    # at CLUSTER_BURST_HEIGHT cells and the fragments comp throws the bomblets.
+    projectile = [
+        '<ThingDef ParentName="Base155mmHowitzerShell">',
+        "    <defName>%s</defName>" % CLUSTER_PROJECTILE,
+        "    <label>155mm howitzer shell (Cluster)</label>",
+        "    <thingClass>CombatExtended.ProjectileCE_HeightFuse</thingClass>",
+        "    <graphicData>",
+        "        <texPath>Things/Projectile/Cannon/Howitzer/AB</texPath>",
+        "        <graphicClass>Graphic_Single</graphicClass>",
+        "    </graphicData>",
+        '    <projectile Class="CombatExtended.ProjectilePropertiesCE">',
+        "        <damageDef>Bomb</damageDef>",
+        "        <damageAmountBase>160</damageAmountBase>",
+        "        <explosionRadius>3.5</explosionRadius>",
+        "        <soundExplode>%s</soundExplode>" % CLUSTER_SOUND,
+        "        <applyDamageToExplosionCellsNeighbors>true</applyDamageToExplosionCellsNeighbors>",
+        "        <aimHeightOffset>%s</aimHeightOffset>" % CLUSTER_BURST_HEIGHT,
+        "        <shellingProps>",
+        "            <damage>0.33</damage>",
+        "        </shellingProps>",
+        "        <preExplosionSpawnSingleThingDef>CraterMedium</preExplosionSpawnSingleThingDef>",
+        "    </projectile>",
+        "    <comps>",
+        '        <li Class="CombatExtended.CompProperties_Fragments">',
+        "            <fragments>",
+        "                <%s>%d</%s>" % (CLUSTER_BOMBLET, CLUSTER_BOMBLETS, CLUSTER_BOMBLET),
+        "            </fragments>",
+        "            <fragSpeedFactor>0.9</fragSpeedFactor>",
+        "            <fragAngleRange>%s</fragAngleRange>" % CLUSTER_ANGLE,
+        "            <fragXZAngleRange>0~360</fragXZAngleRange>",
+        "        </li>",
+        "    </comps>",
+        "</ThingDef>",
+    ]
+
+    # The recipe keeps the shape Core SK gives the airburst one (Artillery_C2,
+    # the bar categories, FSX and components, 2000 work), but with its own
+    # ingredient list requested by the player: 60 solid bars, 15 ultrasolid bars,
+    # 4 FSX, 2 electronic components and 1 integrated circuit set. CE's ammo
+    # injector looks the recipe up by the name "Make" + the ammo defName and
+    # hangs it on the machining table from the inherited
+    # CE_AutoEnableCrafting_TableMachining tag, so the name must not be changed.
+    ingredients = [
+        "        <li>",
+        "            <filter>",
+        "                <categories>",
+        "                    <li>SLDBar</li>",
+        "                </categories>",
+        "            </filter>",
+        "            <count>60</count>",
+        "        </li>",
+        "        <li>",
+        "            <filter>",
+        "                <categories>",
+        "                    <li>USLDBar</li>",
+        "                </categories>",
+        "            </filter>",
+        "            <count>15</count>",
+        "        </li>",
+        "        <li>",
+        "            <filter>",
+        "                <thingDefs>",
+        "                    <li>FSX</li>",
+        "                </thingDefs>",
+        "            </filter>",
+        "            <count>4</count>",
+        "        </li>",
+        "        <li>",
+        "            <filter>",
+        "                <thingDefs>",
+        "                    <li>ElectronicComponents</li>",
+        "                </thingDefs>",
+        "            </filter>",
+        "            <count>2</count>",
+        "        </li>",
+        "        <li>",
+        "            <filter>",
+        "                <thingDefs>",
+        "                    <li>Electronics</li>",
+        "                </thingDefs>",
+        "            </filter>",
+        "            <count>1</count>",
+        "        </li>",
+    ]
+    recipe = ([
+        '<RecipeDef ParentName="ArtilleryAmmoRecipeBase">',
+        "    <defName>%s</defName>" % CLUSTER_RECIPE,
+        "    <label>make 155mm cluster howitzer shells x1</label>",
+        "    <description>Craft 155mm cluster howitzer shells.</description>",
+        "    <jobString>Making 155mm cluster howitzer shells.</jobString>",
+        '    <researchPrerequisite Inherit="False" />',
+        "    <researchPrerequisites>",
+        "        <li>Artillery_C2</li>",
+        "    </researchPrerequisites>",
+        "    <workAmount>2000</workAmount>",
+        "    <ingredients>",
+    ] + ingredients + [
+        "    </ingredients>",
+        "    <fixedIngredientFilter>",
+        "        <thingDefs>",
+        "            <li>FSX</li>",
+        "            <li>ElectronicComponents</li>",
+        "            <li>Electronics</li>",
+        "        </thingDefs>",
+        "        <categories>",
+        "            <li>SLDBar</li>",
+        "            <li>USLDBar</li>",
+        "        </categories>",
+        "    </fixedIngredientFilter>",
+        "    <products>",
+        "        <%s>1</%s>" % (CLUSTER_AMMO, CLUSTER_AMMO),
+        "    </products>",
+        "    <skillRequirements>",
+        "        <Crafting>5</Crafting>",
+        "    </skillRequirements>",
+        "</RecipeDef>",
+    ])
+
+    out = []
+    out += add("/Defs", sound)
+    out += add("/Defs", category)
+    out += add("/Defs", bomblet)
+    out += add("/Defs", ammo)
+    out += add("/Defs", projectile)
+    out += add("/Defs", recipe)
+    # The ammoTypes list of a CE ammo set uses the ammo defName as the element
+    # name and the projectile as its text, so the new link is a bare element,
+    # not a <li>.
+    out += add('Defs/CombatExtended.AmmoSetDef[defName="AmmoSet_155mmHowitzerShell"]/ammoTypes',
+               ["<%s>%s</%s>" % (CLUSTER_AMMO, CLUSTER_PROJECTILE, CLUSTER_AMMO)])
+    return out
+
+
+def knockout_ops(indent=12):
+    # A plain 155mm shell: ProjectileCE_Explosive and a six-cell blast, both
+    # inherited from CE's Base155mmHowitzerShell and overridden only where this
+    # shell differs. The blast carries a damage type of our own whose worker is
+    # TwaiKs.KnockoutShell.DamageWorker_SleepGas: it gives every pawn in the blast
+    # the very TwaiKs_BluntKnockout hediff the slaver's club and the blunt arrows
+    # use, only straight away and for everyone at once, and skips anyone with
+    # VacuumResistance above 0.5 (any vacuum helmet, a full suit, the breathless
+    # gene).
+    # explosionDamageFalloff stays false on purpose: with falloff the outer cells
+    # would get only a few points and those pawns would wake up at once, while the
+    # shell is meant to put the whole six-cell area down for the same twelve hours.
+    # The ammo gets its own AmmoCategoryDef for the same reason the cluster shell
+    # has one: the reload menu of a turret is built per category, and on GrenadeHE
+    # the entry would not show up as its own row at all.
+    pad = " " * indent
+
+    def add(xpath, body):
+        return ([pad + '<li Class="PatchOperationAdd">',
+                 pad + "    <xpath>%s</xpath>" % xpath,
+                 pad + "    <value>"]
+                + [pad + "        " + line for line in body]
+                + [pad + "    </value>", pad + "</li>"])
+
+    category = [
+        "<CombatExtended.AmmoCategoryDef>",
+        "    <defName>%s</defName>" % KNOCKOUT_AMMO_CLASS,
+        "    <label>sleeping gas</label>",
+        "    <labelShort>Sleep</labelShort>",
+        "    <description>A gas warhead: stuns everything under the burst instead of "
+        "wounding it.</description>",
+        "</CombatExtended.AmmoCategoryDef>",
+    ]
+
+    # damageDef and hediff do the whole job: the worker only adds the hediff, whose
+    # severity counts points of stun, so no health is touched and nobody can be
+    # killed by the shell.
+    damage = [
+        "<DamageDef>",
+        "    <defName>%s</defName>" % KNOCKOUT_DAMAGE,
+        "    <label>sleeping gas</label>",
+        "    <workerClass>%s</workerClass>" % KNOCKOUT_WORKER,
+        "    <hediff>TwaiKs_BluntKnockout</hediff>",
+        "    <externalViolence>false</externalViolence>",
+        "    <harmsHealth>false</harmsHealth>",
+        "    <makesBlood>false</makesBlood>",
+        "    <impactSoundType>Blunt</impactSoundType>",
+        "    <armorCategory>Blunt</armorCategory>",
+        "    <buildingDamageFactor>0</buildingDamageFactor>",
+        "    <plantDamageFactor>0</plantDamageFactor>",
+        "    <combatLogRules>Damage_Stun</combatLogRules>",
+        "</DamageDef>",
+    ]
+
+    # Bought, never made: no CE_AutoEnableCrafting_* tag (there is no recipe, and
+    # with such a tag the CE ammo injector would log an error), generateAllowChance
+    # 0 (no loot, no quest rewards) and its own trade tag, which the traders below
+    # are patched to sell. ParentName still carries mass, stack size and the
+    # detonateProjectile behaviour of the ordinary 155mm shell.
+    ammo = [
+        '<ThingDef Class="CombatExtended.AmmoDef" ParentName="155mmHowitzerShellBase">',
+        "    <defName>%s</defName>" % KNOCKOUT_AMMO,
+        "    <label>155mm howitzer shell (Sleep)</label>",
+        "    <description>155 mm sleeping-gas howitzer shell: the burst puts everyone "
+        "in a six-cell area to sleep for about twelve hours. A helmet with vacuum "
+        "protection keeps the gas out. It is not made in a workshop - only traders "
+        "who deal in weapons and exotic goods carry it.</description>",
+        "    <statBases>",
+        "        <MarketValue>100</MarketValue>",
+        "    </statBases>",
+        "    <techLevel>Industrial</techLevel>",
+        "    <graphicData>",
+        "        <texPath>%s</texPath>" % KNOCKOUT_AMMO_TEXTURE,
+        "        <graphicClass>Graphic_StackCount</graphicClass>",
+        "    </graphicData>",
+        "    <ammoClass>%s</ammoClass>" % KNOCKOUT_AMMO_CLASS,
+        "    <detonateProjectile>%s</detonateProjectile>" % KNOCKOUT_PROJECTILE,
+        "    <generateAllowChance>0</generateAllowChance>",
+        "    <spawnAsSiegeAmmo>false</spawnAsSiegeAmmo>",
+        "    <tradeTags Inherit=\"False\">",
+        "        <li>CE_AmmoInjector</li>",
+        "        <li>CE_AutoEnableTrade</li>",
+        "        <li>%s</li>" % KNOCKOUT_TRADE_TAG,
+        "    </tradeTags>",
+        "</ThingDef>",
+    ]
+
+    projectile = [
+        '<ThingDef ParentName="Base155mmHowitzerShell">',
+        "    <defName>%s</defName>" % KNOCKOUT_PROJECTILE,
+        "    <label>155mm howitzer shell (Sleep)</label>",
+        "    <graphicData>",
+        "        <texPath>%s</texPath>" % KNOCKOUT_PROJECTILE_TEXTURE,
+        "        <graphicClass>Graphic_Single</graphicClass>",
+        "    </graphicData>",
+        '    <projectile Class="CombatExtended.ProjectilePropertiesCE">',
+        "        <damageDef>%s</damageDef>" % KNOCKOUT_DAMAGE,
+        "        <damageAmountBase>%s</damageAmountBase>" % KNOCKOUT_SEVERITY,
+        "        <explosionRadius>%s</explosionRadius>" % KNOCKOUT_RADIUS,
+        "        <explosionDamageFalloff>false</explosionDamageFalloff>",
+        "        <applyDamageToExplosionCellsNeighbors>false</applyDamageToExplosionCellsNeighbors>",
+        "        <shellingProps>",
+        "            <damage>0.33</damage>",
+        "        </shellingProps>",
+        "    </projectile>",
+        "</ThingDef>",
+    ]
+
+    # Every kind in KNOCKOUT_TRADERS is used only by Industrial, Spacer or Ultra
+    # factions, so tribal and medieval traders never see the shell. The generator is
+    # added only when the kind exists in this mod list: without a match the
+    # conditional is a no-op, so a missing trader kind is not a patch error.
+    # countRange 0~3 means the shelf is often, but not always, stocked.
+    traders = []
+    for kind in KNOCKOUT_TRADERS:
+        xpath = 'Defs/TraderKindDef[defName="%s"]/stockGenerators' % kind
+        traders += [
+            pad + '<li Class="PatchOperationConditional">',
+            pad + '    <xpath>%s</xpath>' % xpath,
+            pad + '    <match Class="PatchOperationAdd">',
+            pad + '        <xpath>%s</xpath>' % xpath,
+            pad + "        <value>",
+            pad + '            <li Class="StockGenerator_Tag">',
+            pad + "                <tradeTag>%s</tradeTag>" % KNOCKOUT_TRADE_TAG,
+            pad + "                <countRange>",
+            pad + "                    <min>%s</min>" % KNOCKOUT_TRADER_COUNT[0],
+            pad + "                    <max>%s</max>" % KNOCKOUT_TRADER_COUNT[1],
+            pad + "                </countRange>",
+            pad + "            </li>",
+            pad + "        </value>",
+            pad + "    </match>",
+            pad + "</li>",
+        ]
+
+    out = []
+    out += add("/Defs", category)
+    out += add("/Defs", damage)
+    out += add("/Defs", ammo)
+    out += add("/Defs", projectile)
+    out += traders
+    # The ammoTypes of a CE ammo set use the ammo defName as the element name and
+    # the projectile as its text, so the new link is a bare element, not a <li>.
+    out += add('Defs/CombatExtended.AmmoSetDef[defName="%s"]/ammoTypes' % KNOCKOUT_SET,
+               ["<%s>%s</%s>" % (KNOCKOUT_AMMO, KNOCKOUT_PROJECTILE, KNOCKOUT_AMMO)])
     return out
 
 
@@ -2611,13 +3779,33 @@ ABOUT = """<?xml version="1.0" encoding="utf-8"?>
 
 Vile's Wood You Please: ивожабра (Willowgill) при срубке даёт ивовые брёвна (willow logs), а колотые доски (riven boards) превращаются в фанеру (plywood) 1 к 1 на древообрабатывающих станках.
 
+Vile's Materials Science: высокомодульные волокна (high-modulus fibers) стоят столько же нефти, сколько базовые химикаты того же семейства, - 20 волокон за 50 химтоплива вместо 2 за 120, то есть 2.5 химтоплива за волокно, как у этилена, кокса, бутадиена, ксилола, бензола и пропилена. Восемь переработчиков Rimefeller, которые этот мод переименовал, получают русские названия по тому, что реально дают, вместо старых «переработчик напалма» и «переработчик нейтроамина».
+
 Без посторонних аддонов: братские могилы Core SK снова не дают трупам гнить и одежде портиться; ночная трава Odyssey даёт сено.
+
+Нелетальное оружие для начала игры: дубина работорговца и тупые стрелы. Обе вещи делаются с самого начала - на месте для ремесла и на кузнице, без исследований - и в принципе не могут никого убить: они не наносят ран, не вызывают кровотечения и не ломают части тела, а только оглушают. Два-три удара дубиной или три тупые стрелы из любого лука валят пешку с ног на несколько часов, после чего она приходит в себя сама; пленник, которого догнали такой стрелой, остаётся жив, не истекает кровью и не остаётся калекой. Тупые стрелы - это боеприпас Combat Extended, он подходит к любому луку, который заряжается обычными или сглаженными стрелами.
+
+Darkest Night SK (тьма HSK): событие «Тьма» убрано из списка возможных событий. Все три его варианта - пассивная, надвигающаяся и обычная тьма - рассказчик больше не выбирает, поэтому карта не темнеет и тени на неё не приходят. «Неестественная тьма» из Anomaly - событие другого рода, оно остаётся.
 
 Combat Extended: снаряды с воздушным подрывом (Airburst) - 155-мм гаубичный и 81/120-мм миномётные - снова бьют по земле под собой: взрыватель срабатывает на 2.5 клетки высоты (4.4 м, выше стен), осколки идут конусом вниз и накрывают как центр, так и округу, а не уносятся поверх всех за карту.
 
+Кассетный 155-мм снаряд (Combat Extended + Core SK): подрывается в пяти клетках над целью и разбрасывает 26 суббоеприпасов вниз, поэтому накрывается земля под точкой подрыва, а не кольцо вокруг неё. Крафтится на станке с тем же рецептом, что и авиабурст, встречается в луте и в торговле. Звук выстрела, петля полёта и звук прилёта - от обычного 155-мм снаряда, свой звук только у взрыва.
+
+Усыпляющий 155-мм снаряд (Combat Extended + Core SK): подрыв накрывает область шести клеток и сразу валит всех в ней спать примерно на двенадцать часов - тем же оглушением, что дают дубина работорговца и тупые стрелы, без ран, крови и смертей. Газ не действует на тех, у кого показатель VacuumResistance выше 0.5: это любой вакуумный шлем (сам по себе даёт 0.65–0.69), полный скафандр и ген «не дышит»; без шлема и в обычном головном уборе газ действует. Не крафтится и в луте не попадается: его возят только торговцы оружием и экзотикой индустриального уровня и выше, около 100 серебра за снаряд.
+
+Добывающие установки Core SK (обычная и продвинутая): в их панели появился выбор, что добывать - минералы под собой, как раньше, или обычный песок (по 200 за шаг - вчетверо больше, чем даёт буровая установка). Они же больше не провоцируют нашествия насекомых рядом с собой: событие «слишком глубокая буровая» их не выбирает, и насекомые приходят только к буровой установке, за которой работает поселенец.
+
+Шаттл Odyssey (пассажирский шаттл): к нему добавлены другие облики - XVB-02 «Вертибёрд», XVH-01 «Вертихок» и Zetatech Atlus из Trauma Team. Картинки взяты из модов Vertibird Transport и Trauma Team Missions и лежат здесь же, поэтому сами моды не нужны. Кнопка «Облик шаттла» на постройке переключает вид и запоминается вместе с шаттлом; габарит, цена, исследование, топливо, груз и полёт остаются ванильными, а картинки уменьшены до ванильных 3x5 без растяжения.
+
+Кондиционеры HSK: после исследования «Управление температурой V» (верхняя ступень температуры в Core SK) любой кондиционер - ванильный, малый, холодный камень и промышленный - греет не хуже, чем охлаждает. Выставьте целевую температуру выше комнатной, и устройство начнёт обогревать, выбрасывая холод наружу; мощность, расход энергии и сторона выхлопа остаются прежними. Об этом же дописано в описании исследования.
+
+Имперская кибернетическая клиника (Royalty): привилегия вызывает медицинский челнок, и он именно прилетает - снижается на площадку с той же анимацией и тем же звуком, что и имперский шаттл, а после посадки пациента так же уходит вверх, вместо того чтобы появляться и исчезать мгновенно. Окраска у челнока сразу «травма тим» (Zetatech Atlus из Trauma Team), а не имперский серый; сам мод Trauma Team Missions для этого не нужен.
+
 Все функции отключаются в Настройки - Настройки модов - TwaiKs; там же Hardcore mode и Lord have mercy (Господи помилуй) для случайных наград. Включать мод в середине игры безопасно, выключать функции, добавляющие дефы, - только на новом сейве.
 
-TwaiKs is a set of patches for HMC Nobility Expanded and Vile's Wood You Please: grouped picker-based permits with revised numbers, harder-to-get turrets, a new armor set, a sanguophage secret society with an approval scale, a sacrifice ritual, a village quest and three privileges, plus willowgill wood and a 1:1 plywood recipe. Three standalone fixes need no extra mods: mass graves keep bodies from rotting, night grass can be cut for hay, and the Combat Extended airburst shells (155mm / 81mm / 120mm) burst low and cover the ground under themselves instead of throwing their shards over it. Every feature has its own switch in Options - Mod options - TwaiKs.
+TwaiKs is a set of patches for HMC Nobility Expanded and Vile's Wood You Please: grouped picker-based permits with revised numbers, harder-to-get turrets, a new armor set, a sanguophage secret society with an approval scale, a sacrifice ritual, a village quest and three privileges, plus willowgill wood and a 1:1 plywood recipe. Vile's Materials Science's refineries are renamed in Russian after what they actually give, and its high-modulus fibers cost the same chemfuel per unit as the base chemicals of the same refinery family - 20 fibers per 50 chemfuel instead of 2 per 120. Three standalone fixes need no extra mods: mass graves keep bodies from rotting, night grass can be cut for hay, and the Combat Extended airburst shells (155mm / 81mm / 120mm) burst low and cover the ground under themselves instead of throwing their shards over it. A 155mm cluster shell is added as well: it bursts above the target and scatters bomblets over the ground beneath it, is craftable with the airburst recipe and shows up in loot and trade. A 155mm sleeping-gas shell puts everyone in a six-cell area to sleep for about twelve hours at once with the same non-lethal knockout the club and the blunt arrows use - no wounds, no bleeding, no deaths - and it skips pawns with VacuumResistance above 0.5, that is anyone in a vacuum helmet (0.65-0.69), a full suit or with the breathless gene (bare-headed pawns and ordinary headgear still breathe the gas); it is never crafted and never found in loot: only weapon and exotic goods traders of Industrial tech level and above stock it, at about 100 silver a shell. The Core SK mine extractors (the regular and the advanced one) gain a switch in their gizmo bar - the ore under them, or plain sand in bigger portions than a deep drill gives (200 per step instead of 50) - and stop provoking insect infestations around themselves. The darkness event of Darkest Night SK (bundled with Hardcore SK) is taken out of the incident pool, so the map no longer goes dark and no shadows spawn; the Anomaly darkness is a different event and stays. After the top temperature research (Temperature control V) every air conditioner also heats: set the target above the room temperature and it works as a heater, dumping its cold exhaust outside. The Odyssey passenger shuttle gains three alternative looks - the XVB-02 Vertibird, the XVH-01 Vertihawk and the Zetatech Atlus of Trauma Team - and the artwork of both source mods (Vertibird Transport and Trauma Team Missions) is bundled in, so neither mod is needed: one button on the shuttle switches the look and the choice is saved with the shuttle, while its footprint, cost, research, fuel, cargo and launch stay vanilla and the art is scaled to the vanilla 3x5 box without stretching. Every feature has its own switch in Options - Mod options - TwaiKs. The imperial cybernetic clinic's medical shuttle is painted in the Trauma Team look and flies in and out with the vanilla shuttle animation instead of popping in and out, and neither the Trauma Team Missions mod nor Odyssey is needed for it.
+
+Non-lethal early weapons: the slaver's club and blunt arrows. Both are craftable from the start - the crafting spot and the smithies, no research - and can never kill anyone: no wounds, no bleeding, no destroyed body parts, they only stun. Two or three club hits, or three blunt arrows from any bow, put a pawn down for a few hours, and then it wakes up on its own; a prisoner caught with such an arrow stays alive, does not bleed out and is not crippled. The blunt arrows are Combat Extended ammo and fit any bow that loads ordinary or streamlined arrows.
 
 https://github.com/twayshy/TwaiKs
 
@@ -2636,7 +3824,10 @@ Harmony is required.</description>
         <li>Ludeon.RimWorld.Royalty</li>
         <li>Ludeon.RimWorld.Odyssey</li>
         <li>skyarkhangel.HSK</li>
+        <li>skyarkhangel.darkestnight</li>
         <li>ViTech.HCSKWood</li>
+        <li>vitech.materialsscience</li>
+        <li>Dubwise.Rimefeller</li>
         <li>pacas.nobility.expanded</li>
         <li>oskarpotocki.vfe.empire</li>
     </loadAfter>
@@ -2644,11 +3835,21 @@ Harmony is required.</description>
 """
 
 LOADFOLDER_ENTRIES = """        <li>/</li>
+        <li IfModActive="Ludeon.RimWorld.Odyssey">Features/ShuttleSkins</li>
         <li IfModActive="Ludeon.RimWorld.Odyssey">Features/Nightgrass</li>
         <li IfModActiveAll="Ludeon.RimWorld.Odyssey,ViTech.HCSKWood">Features/Willowgill</li>
         <li IfModActive="ViTech.HCSKWood">Features/RivenPlywood</li>
+        <li IfModActiveAll="vitech.materialsscience,Dubwise.Rimefeller">Features/VilePetrochemical</li>
         <li IfModActive="CETeam.CombatExtended">Features/CEAirburst</li>
+        <li IfModActiveAll="CETeam.CombatExtended,skyarkhangel.HSK">Features/CECluster</li>
+        <li IfModActiveAll="CETeam.CombatExtended,skyarkhangel.HSK">Features/CEKnockoutShell</li>
+        <li IfModActive="CETeam.CombatExtended">Features/NonLethalCE</li>
         <li IfModActive="skyarkhangel.HSK">Features/MassGrave</li>
+        <li IfModActive="skyarkhangel.HSK">Features/MineSand</li>
+        <li IfModActive="skyarkhangel.HSK">Features/MineInfestation</li>
+        <li IfModActive="skyarkhangel.HSK">Features/CoolerThermostat</li>
+        <li IfModActive="skyarkhangel.darkestnight">Features/NoDarkness</li>
+        <li>Features/NonLethal</li>
         <li IfModActiveAll="notfood.seedsplease,ludeon.rimworld.ideology">Features/NobilityExpanded/SeedsPleaseIdeology</li>
         <li IfModActiveAll="notfood.seedsplease,arpomo6.hmc.biomes">Features/NobilityExpanded/SeedsPleaseBiomes</li>
         <li IfModActive="notfood.seedsplease">Features/NobilityExpanded/SeedsPlease</li>
@@ -2662,9 +3863,21 @@ LOADFOLDERS = ('<?xml version="1.0" encoding="utf-8" ?>\n'
                '<!--\n'
                '  RimWorld reverses this list, so the last entry is applied first:\n'
                '  NobilityExpanded (defs) -> Biotech/SeedsPlease/... (patches that extend them)\n'
-               '  -> MassGrave (Core SK, assembly only) -> CEAirburst (Combat Extended)\n'
-               '  -> RivenPlywood and Willowgill (Vile\'s Wood You Please) -> Nightgrass\n'
-               '  (Odyssey) -> "/".\n'
+               '  -> MassGrave (Core SK, assembly only) -> MineSand (Core SK: sand for the\n'
+               '  extractors) -> MineInfestation (Core SK: no bugs from the extractors)\n'
+               '  -> CoolerThermostat (Core SK, assembly only: heating coolers after\n'
+               '  Temperature control V) -> NoDarkness (Darkest Night SK of HSK: no\n'
+               '  darkness incident)\n'
+               '  -> NonLethal (the slaver\'s club and the knockout damage type; vanilla only)\n'
+               '  -> NonLethalCE (Combat Extended: blunt arrows, arrow ammo sets, CE melee\n'
+               '  verb and armor penetration for the club)\n'
+               '  -> CEAirburst (Combat Extended)\n'
+               '  -> CECluster (Combat Extended; its recipe also needs Core SK)\n'
+               '  -> CEKnockoutShell (the same two mods: a 155mm sleeping-gas shell)\n'
+               '  -> RivenPlywood\n'
+               '  and Vile\'s Materials Science\' refineries -> Willowgill (Vile\'s Wood You\n'
+               '  Please) -> Nightgrass (Odyssey) -> ShuttleSkins\n'
+               '  (Odyssey: three alternative looks of the passenger shuttle) -> "/".\n'
                '  A folder that is not loaded is not enumerated at all, so a missing base mod\n'
                '  disables the whole feature without a single error.\n'
                '-->\n'
@@ -2846,6 +4059,201 @@ def write_ru_village_definjected():
         "</LanguageData>",
     ]))
 
+def write_cluster_ru_definjected():
+    """Russian texts of the cluster shell; they live in the gated feature folder."""
+    thing = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", ""]
+    for def_name, label, description in (
+            (CLUSTER_AMMO, "выстрел гаубичный 155 мм (кассетный)",
+             "Кассетный 155-мм гаубичный боеприпас: подрывается над целью и "
+             "разбрасывает суббоеприпасы по земле под собой и вокруг."),
+            (CLUSTER_PROJECTILE, "снаряд 155 мм (кассетный)", None),
+            (CLUSTER_BOMBLET, "суббоеприпас", None)):
+        thing.append("    <%s.label>%s</%s.label>" % (def_name, label, def_name))
+        if description:
+            thing.append("    <%s.description>%s</%s.description>"
+                         % (def_name, description, def_name))
+        thing.append("")
+    thing.append("</LanguageData>")
+    write(OUT + r"\Features\CECluster\Languages\Russian\DefInjected"
+                r"\ThingDef\TwaiKs.xml", "\n".join(thing))
+
+    recipe = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", "",
+              "    <%s.label>сделать 155-мм кассетные снаряды x1</%s.label>"
+              % (CLUSTER_RECIPE, CLUSTER_RECIPE),
+              "    <%s.description>Снарядить 155-мм кассетный гаубичный выстрел.</%s.description>"
+              % (CLUSTER_RECIPE, CLUSTER_RECIPE),
+              "    <%s.jobString>Снаряжение 155-мм кассетных снарядов.</%s.jobString>"
+              % (CLUSTER_RECIPE, CLUSTER_RECIPE),
+              "", "</LanguageData>"]
+    write(OUT + r"\Features\CECluster\Languages\Russian\DefInjected"
+                r"\RecipeDef\TwaiKs.xml", "\n".join(recipe))
+
+    category = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", "",
+                "    <%s.label>кассетный</%s.label>" % (CLUSTER_AMMO_CLASS, CLUSTER_AMMO_CLASS),
+                "    <%s.labelShort>Кассетный</%s.labelShort>"
+                % (CLUSTER_AMMO_CLASS, CLUSTER_AMMO_CLASS),
+                "    <%s.description>Разбрасывает суббоеприпасы по земле под точкой "
+                "подрыва, а не полагается на точку попадания.</%s.description>"
+                % (CLUSTER_AMMO_CLASS, CLUSTER_AMMO_CLASS),
+                "", "</LanguageData>"]
+    write(OUT + r"\Features\CECluster\Languages\Russian\DefInjected"
+                r"\AmmoCategoryDef\TwaiKs.xml", "\n".join(category))
+
+
+def write_knockout_ru_definjected():
+    """Russian texts of the sleeping-gas shell; they live in the gated feature folder."""
+    root = OUT + r"\Features\CEKnockoutShell\Languages\Russian\DefInjected"
+    thing = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", "",
+             "    <%s.label>выстрел гаубичный 155 мм (усыпляющий)</%s.label>"
+             % (KNOCKOUT_AMMO, KNOCKOUT_AMMO),
+             "    <%s.description>155-мм гаубичный боеприпас со снотворным газом: подрыв "
+             "усыпляет всех в области шести клеток примерно на двенадцать часов. Газ не "
+             "пропускает вакуумный шлем (VacuumResistance выше 0.5). В мастерской не "
+             "делается — его возят только торговцы оружием и экзотикой.</%s.description>"
+             % (KNOCKOUT_AMMO, KNOCKOUT_AMMO),
+             "",
+             "    <%s.label>снаряд 155 мм (усыпляющий)</%s.label>"
+             % (KNOCKOUT_PROJECTILE, KNOCKOUT_PROJECTILE),
+             "", "</LanguageData>"]
+    write(root + r"\ThingDef\TwaiKs.xml", "\n".join(thing))
+
+    category = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", "",
+                "    <%s.label>усыпляющий газ</%s.label>"
+                % (KNOCKOUT_AMMO_CLASS, KNOCKOUT_AMMO_CLASS),
+                "    <%s.labelShort>Усыпляющий</%s.labelShort>"
+                % (KNOCKOUT_AMMO_CLASS, KNOCKOUT_AMMO_CLASS),
+                "    <%s.description>Газовый боеприпас: не ранит, а усыпляет всё под точкой "
+                "подрыва.</%s.description>" % (KNOCKOUT_AMMO_CLASS, KNOCKOUT_AMMO_CLASS),
+                "", "</LanguageData>"]
+    write(root + r"\AmmoCategoryDef\TwaiKs.xml", "\n".join(category))
+
+    damage = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", "",
+              "    <%s.label>усыпляющий газ</%s.label>" % (KNOCKOUT_DAMAGE, KNOCKOUT_DAMAGE),
+              "", "</LanguageData>"]
+    write(root + r"\DamageDef\TwaiKs.xml", "\n".join(damage))
+
+
+def write_ru_vile_refiners_definjected():
+    """Russian names of the eight refineries Vile's Materials Science rewrites.
+
+    That mod replaces the label and the description of every Rimefeller refinery
+    (ethylene, coke, butadiene, xylene, benzene, propylene, polymer fibers,
+    high-modulus fibers), but the Russian texts of Rimefeller still describe the
+    old products - "переработчик напалма", "переработчик нейтроамина" and so on.
+    DefInjected of a mod that loads later wins, so the file lives here, in the
+    gated folder, and follows the vanilla naming scheme: the blueprints and the
+    frames get the same label with the usual "(проект)" / "(постройка)" tail.
+    """
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", ""]
+    for def_name, label, desc in VILE_REFINERY_RU:
+        lines.append("    <%s.label>%s</%s.label>" % (def_name, esc(label), def_name))
+        lines.append("    <%s.description>%s</%s.description>"
+                     % (def_name, esc(desc), def_name))
+        for suffix, tail in (("_Blueprint", " (проект)"),
+                             ("_Blueprint_Install", " (проект)"),
+                             ("_Frame", " (постройка)")):
+            lines.append("    <%s%s.label>%s%s</%s%s.label>"
+                         % (def_name, suffix, esc(label), esc(tail), def_name, suffix))
+            if suffix == "_Frame":
+                lines.append("    <%s%s.description>%s</%s%s.description>"
+                             % (def_name, suffix, esc(desc), def_name, suffix))
+        lines.append("")
+    lines.append("</LanguageData>")
+    write(OUT + "\\" + VILE_PETRO_ROOT.replace("/", "\\")
+                + r"\Languages\Russian\DefInjected\ThingDef\Refiners.xml",
+          "\n".join(lines))
+
+
+def copy_cyber_shuttle_art():
+    """Copies the Trauma Team view the clinic's shuttle is painted with.
+
+    The source is the same PNG the passenger shuttle uses as its "Trauma Team"
+    skin, but the nobility feature must not depend on Odyssey, where those skins
+    live, so the file is copied into the feature folder and the defs point there.
+    The east view is 640x384 - the 5:3 of the clinic's 5x3 pad - so it is taken
+    as is and drawn at drawSize (5,3).
+    """
+    source_dir, name = CYBER_CLINIC_TEXTURE_SOURCE
+    src = os.path.join(_HERE, SHUTTLE_SKIN_SOURCE, source_dir, name)
+    if not os.path.isfile(src):
+        raise SystemExit("cyber clinic shuttle art is missing: " + src)
+    dst = os.path.join(OUT, CYBER_CLINIC_TEXTURE_ROOT.replace("/", "\\"),
+                       CYBER_CLINIC_TEXTURE_FILE)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    print("cyber clinic: shuttle art copied (%s)" % CYBER_CLINIC_TEXTURE_PATH)
+
+
+def copy_shuttle_skin_art():
+    """Copies the three skins' PNGs into the gated folder.
+
+    The art is not generated, it is taken as is from the two source mods and kept
+    in Tools/skins (Tools is never deployed, so the game only ever sees the copy
+    inside Features/ShuttleSkins/Textures). The names must stay as they are:
+    Graphic_Multi looks for <texPath>_north/_east/_south/_west and for the paint
+    mask right after the rotation suffix (_northm and so on). The vertibird mod
+    ships no _west (the game mirrors the east one) and no masks at all, so its
+    masks are red silhouettes made from the art's alpha, the way the DLC masks
+    look; the trauma team shuttle comes with its own masks.
+    """
+    source = os.path.join(_HERE, SHUTTLE_SKIN_SOURCE)
+    target = os.path.join(OUT, SHUTTLE_SKIN_ROOT.replace("/", "\\"), "Textures",
+                          SHUTTLE_SKIN_TEX_ROOT.replace("/", "\\"))
+    copied = 0
+    # Both aircraft of the vertibird mod sit in one source folder, so the files are
+    # picked one by one: <texture>_<rotation>.png plus its _m mask, when the source
+    # mod ships one (the vertibird mod does not).
+    for (_def_name, folder, source_dir, texture, _en, _ru,
+         _draw_size, _shadow) in SHUTTLE_SKINS:
+        src = os.path.join(source, source_dir)
+        dst = os.path.join(target, folder)
+        if not os.path.isdir(src):
+            raise SystemExit("shuttle skin art is missing: " + src)
+        os.makedirs(dst, exist_ok=True)
+        for rotation in ("north", "south", "east", "west"):
+            for suffix in ("", "m"):
+                name = "%s_%s%s.png" % (texture, rotation, suffix)
+                path = os.path.join(src, name)
+                if not os.path.isfile(path):
+                    continue
+                shutil.copyfile(path, os.path.join(dst, name))
+                copied += 1
+    print("shuttle skins: %d textures copied (feature %s)"
+          % (copied, SHUTTLE_SKIN_FEATURE_ID))
+
+
+def write_shuttle_skin_texts():
+    """Gizmo strings in both languages and the Russian style labels.
+
+    Both live in the gated feature folder, like the cluster shell texts: without
+    Odyssey the folder is not loaded, so these files are not either.
+    """
+    root = OUT + "\\" + SHUTTLE_SKIN_ROOT.replace("/", "\\")
+    for lang, entries in SHUTTLE_SKIN_KEYS.items():
+        lines = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", ""]
+        for key, value in entries:
+            lines.append("    <%s>%s</%s>" % (key, value, key))
+        lines.append("</LanguageData>")
+        write(root + r"\Languages\%s\Keyed" % lang + r"\TwaiKsShuttleSkins.xml",
+              "\n".join(lines))
+
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", ""]
+    for (def_name, _folder, _source, _texture, _en, ru_label,
+         _draw_size, _shadow) in SHUTTLE_SKINS:
+        lines.append("    <%s.label>%s</%s.label>" % (def_name, ru_label, def_name))
+        lines.append("")
+    lines.append("</LanguageData>")
+    write(root + r"\Languages\Russian\DefInjected\ThingStyleDef\TwaiKs.xml",
+          "\n".join(lines))
+
+    category = ['<?xml version="1.0" encoding="UTF-8"?>', "<LanguageData>", "",
+                "    <%s.label>%s</%s.label>"
+                % (SHUTTLE_SKIN_CATEGORY, SHUTTLE_SKIN_CATEGORY_RU, SHUTTLE_SKIN_CATEGORY),
+                "", "</LanguageData>"]
+    write(root + r"\Languages\Russian\DefInjected\StyleCategoryDef\TwaiKs.xml",
+          "\n".join(category))
+
+
 def clean():
     for rel in STALE:
         full = OUT + rel
@@ -2894,7 +4302,7 @@ def main():
         column, row = layout[name]
         apparel_ops.append(add_def_op(permit_lines(
             name, "Apparel", column, row, p["minTitle"], p["cost"], p["cooldown"],
-            p["favor"], p["sets"])))
+            p["favor"], p["sets"] + EXTRA_APPAREL.get(name, []))))
     write_gate(OUT + r"\Features\NobilityExpanded\Patches\00_Nobility.xml",
                "Twelve apparel permits + two headers -> three grouped permits",
                apparel_ops)
@@ -2918,21 +4326,25 @@ def main():
         ranged[name] = {"sets": options}
         row += 1
     write_gate(OUT + r"\Features\NobilityExpanded\Patches\10_Weapons.xml",
-               "Twenty random ranged weapon permits -> four permits with a weapon picker",
+               "Twenty random ranged weapon permits -> four grouped permits, each handing out "
+               "one weapon of its list at random",
                ranged_ops)
 
     # Armor category keeps its two-column layout (no centring patch there), so
     # the new pair goes right after ultra armor, in the Armor Sets group, and the
-    # Accessories block below it is pushed down by one row.
+    # Accessories block below it is pushed down by one row. Every armor permit
+    # of this family, ultra and balanced, now costs 4 permit points.
     armor_ops = [
+        replace_field_op("UltraArmorDrop", "permitPointCost", ARMOR_SET_COST),
+        replace_field_op("UltraArmorDropPlus", "permitPointCost", ARMOR_SET_COST),
         add_def_op(plain_permit_lines(
             "BalancedArmorDrop", "Armor", 0, 6,
-            ultra["UltraArmorDrop"]["minTitle"], ultra["UltraArmorDrop"]["cost"],
+            ultra["UltraArmorDrop"]["minTitle"], ARMOR_SET_COST,
             ultra["UltraArmorDrop"]["cooldown"], ultra["UltraArmorDrop"]["favor"],
             BALANCED_ARMOR["BalancedArmorDrop"])),
         add_def_op(plain_permit_lines(
             "BalancedArmorDropPlus", "Armor", 1, 6,
-            ultra["UltraArmorDropPlus"]["minTitle"], ultra["UltraArmorDropPlus"]["cost"],
+            ultra["UltraArmorDropPlus"]["minTitle"], ARMOR_SET_COST,
             ultra["UltraArmorDropPlus"]["cooldown"], ultra["UltraArmorDropPlus"]["favor"],
             BALANCED_ARMOR["BalancedArmorDropPlus"], prerequisite="BalancedArmorDrop")),
         move_row_op("AccessoriesPermitSmallTitle", 7),
@@ -2967,34 +4379,37 @@ def main():
                "VFE Empire raises ultra armor titles; keep balanced armor in line",
                vfe_ops)
 
-    # ---- Turrets: subcategories dropped, everything merged into five pickers
+    # ---- Turrets: subcategories dropped, everything merged into five pickers.
+    # Every turret permit hands out one random engine from its list (damaged or
+    # not, the settings cannot change that), the anti-tank pair (Javelin and
+    # TOW) is gone and standard turrets cost 2 points.
     turret_headers = [n for n, p in turrets.items()
                       if p["category"] == "Turrets" and p["type"] != "Permit"]
     turret_old = [n for n, p in turrets.items()
                   if p["category"] == "Turrets" and p["type"] == "Permit"]
     turret_groups = [
         ("TurretsMedievalSetDrop", 1, "BallistaDrop", None,
-         ["BallistaDrop", "CatapultDrop"], "HMCTurretsMedievalContains"),
+         ["BallistaDrop", "CatapultDrop"], "HMCTurretsMedievalContains", None),
         ("TurretsStandardSetDrop", 2, "MG2LightTurretDrop", None,
          ["MG1LightTurretDrop", "MG1HeavyTurretDrop", "MG2LightTurretDrop", "MG2HeavyTurretDrop",
-          "AGS17TurretDrop", "AGS30TurretDrop", "JavelinTurretDrop", "TOWTurretDrop"],
-         "HMCTurretsStandardContains"),
+          "AGS17TurretDrop", "AGS30TurretDrop"],
+         "HMCTurretsStandardContains", "2"),
         ("TurretsArtillerySetDrop", 3, "A90MortarDrop", "45",
          ["A81MortarDrop", "A90MortarDrop", "A120MortarDrop", "A155MortarDrop", "MediumRKDrop"],
-         "HMCTurretsArtilleryContains"),
+         "HMCTurretsArtilleryContains", None),
         ("TurretsAutoSetDrop", 4, "HeavyAutoTurretDrop", "45",
          ["LightAutoTurretDrop", "HeavyAutoTurretDrop", "BigLightAutoTurretDrop", "BigHeavyAutoTurretDrop"],
-         "HMCTurretsAutoContains"),
+         "HMCTurretsAutoContains", None),
         ("TurretsAdvancedSetDrop", 5, "HeavyRKDrop", None,
          ["HeavyRKDrop", "HighTechLightAutoTurretDrop", "HighTechHeavyAutoTurretDrop"],
-         "HMCTurretsAdvancedContains"),
+         "HMCTurretsAdvancedContains", None),
     ]
     turret_ops = [remove_op(n) for n in turret_headers + turret_old]
     turret_ops.append(add_def_op(header_lines("TurretsPermitTitle", "Turrets", 0, 0)))
     turret_ammo = {"Turret_Mortar": 25, "Turret_AGSThirty": 100, "Turret_AGLGrenadeLauncher": 100,
                    "NavalGunTurretGun": 120, "RLGun": 20}
-    for def_name, row, source, cd, sources, contains in turret_groups:
-        title, cost, cooldown, favor = values(turrets[source], cd=cd)
+    for def_name, row, source, cd, sources, contains, cost in turret_groups:
+        title, cost, cooldown, favor = values(turrets[source], cd=cd, cost=cost)
         picks = drop_missing(merge_items(turrets, sources))
         for item in picks:
             if item["thing"] in turret_ammo:
@@ -3110,31 +4525,42 @@ def main():
     print("Animal options pets/regular/elite:", len(pet_pawns), len(regular_pawns), len(elite_pawns))
 
     # ---- Resources: merged pairs + corrected amounts
+    # (def_name, column, row, source, sources, overrides, contains, title).
+    # The title is taken from the source permit unless it is given here: the
+    # medicine/food and textiles/leather orders were moved down to Dean.
     resource_merges = [
         ("ResourcesMedicineFoodDrop", 0, 4, "GlitterMedDrop", ["FoodDrop", "GlitterMedDrop"],
-         {"MedicineIndustrial": 10, "MedicineUltratech": 5}, "HMCResourcesMedicineFoodContains"),
+         {"MedicineIndustrial": 10, "MedicineUltratech": 5}, "HMCResourcesMedicineFoodContains",
+         "Acolyte"),
         ("ResourcesConstructionDrop", 1, 4, "BlocksDrop", ["WoodDrop", "BlocksDrop"],
-         None, "HMCResourcesConstructionContains"),
+         None, "HMCResourcesConstructionContains", None),
         ("ResourcesTextilesDrop", 0, 5, "WoolDrop", ["ClothDrop", "WoolDrop"],
          {"HempCloth": 750, "Flaxcloth": 750, "DevilstrandCloth": 300, "Velour": 300,
           "WoolMuffalo": 500, "WoolDromedary": 500, "WoolMegasloth": 500,
-          "WoolAlpaca": 500, "WoolBison": 500}, "HMCResourcesTextilesContains"),
+          "WoolAlpaca": 500, "WoolBison": 500}, "HMCResourcesTextilesContains", "Acolyte"),
         ("ResourcesProductionDrop", 1, 5, "ChemicalsDrop", ["ChemicalsDrop", "ComponentsDrop"],
-         None, "HMCResourcesProductionContains"),
+         None, "HMCResourcesProductionContains", None),
+        # Precious ores and special metals are one order now: the ores, the bars
+        # and the alloys come in a single picker on the requirements of the
+        # precious ores, and the card lists every one of them (no override).
+        ("ResourcesPreciousDrop", 1, 2, "SilverDrop", ["SilverDrop", "PreciousMetalsDrop"],
+         {"Gold": 90, "Coldstone": 90}, None, None),
     ]
+    # Items the merge cannot take from a base permit (they were added by us).
+    resource_extra_items = {"ResourcesPreciousDrop": [{"thing": "Silicon", "count": "200"}]}
     resource_ops = []
-    for def_name, column, row, source, sources, overrides, contains in resource_merges:
+    for def_name, column, row, source, sources, overrides, contains, title in resource_merges:
         for name in sources:
             resource_ops.append(remove_op(name))
-        title, cost, cooldown, favor = values(resources[source])
+        base_title, cost, cooldown, favor = values(resources[source])
         picks = drop_missing(merge_items(resources, sources, overrides=overrides))
+        picks += [dict(item) for item in resource_extra_items.get(def_name, [])]
         resource_ops.append(add_def_op(permit_lines(
-            def_name, "Resources", column, row, title, cost, cooldown, favor,
+            def_name, "Resources", column, row, title or base_title, cost, cooldown, favor,
             item_sets(picks), contains_override=contains)))
         print(def_name, "options:", len(picks))
     resource_counts = {
         "SteelDrop": {"Anglesite": 400, "Nickel": 300, "Ilmenite": 200, "Wolframite": 200},
-        "SilverDrop": {"Gold": 90, "Coldstone": 90},
         "IndustrialMetalsDrop": {"NickelBar": 200, "Cobalt": 200, "AlnicoAlloy": 200,
                                  "Tungsten": 100, "Plasteel": 100, "PobediteAlloy": 100,
                                  "StelliteAlloy": 100, "NitinolAlloy": 100, "Titanium": 100},
@@ -3142,9 +4568,14 @@ def main():
     for def_name, changes in resource_counts.items():
         for thing, count in changes.items():
             resource_ops.append(replace_count_op(def_name, thing, count))
-    resource_ops.append(add_item_op("PreciousMetalsDrop", "Silicon", 200))
+    # The transport shuttle became a cheap short-cooldown call: 1 permit point
+    # and 15 days between flights.
+    resource_ops.append(replace_field_op("CallTransportShuttle", "cooldownDays", "15"))
+    resource_ops.append(replace_field_op("CallTransportShuttle", "permitPointCost", "1"))
     write_gate(OUT + r"\Features\NobilityExpanded\Patches\70_Resources.xml",
-               "Resources: food/medicine, wood/blocks, textiles/wool, chemicals/components merged; ore amounts corrected",
+               "Resources: food/medicine, wood/blocks, textiles/wool, chemicals/components and "
+               "precious ores/special metals merged; ore amounts, the shuttle price and the "
+               "titles corrected",
                resource_ops)
 
     # ---- Tools: multitool permits hand out two multitools
@@ -3160,11 +4591,18 @@ def main():
                 add_def_op(autodoc_building_lines())])
 
     # The cybernetic clinic: a medical shuttle that takes a colonist away and
-    # brings them back cured, with the chosen bionic prosthesis fitted.
+    # brings them back cured, with the chosen bionic prosthesis fitted. The base
+    # cybernetic prosthetic drop and the clinic are both priced at 4 points.
     write_gate(OUT + r"\Features\NobilityExpanded\Patches\98_CyberClinic.xml",
-               "Imperial cybernetic clinic: a medical shuttle and the part-replacing permit",
-               [add_def_op(cyber_clinic_permit_lines()),
-                add_def_op(cyber_shuttle_lines())])
+               "Imperial cybernetic clinic: a medical shuttle and the part-replacing permit; "
+               "the shuttle wears the Trauma Team look, flies in and out with the vanilla "
+               "skyfaller animation, and the cybernetic prosthetic drop and the clinic cost "
+               "4 permit points",
+               [replace_field_op(CYBER_PROSTHETIC_DEF, "permitPointCost", CYBER_PROSTHETIC_COST),
+                add_def_op(cyber_clinic_permit_lines()),
+                add_def_op(cyber_shuttle_lines()),
+                add_def_op(cyber_shuttle_skyfaller_lines()[0]),
+                add_def_op(cyber_shuttle_skyfaller_lines()[1])])
 
     # ---- Melee: four pairs -> basic and advanced pickers
     melee_old = [n for n, p in melee.items()
@@ -3250,11 +4688,55 @@ def main():
                "plywood-from-planks recipes (folder gated by Vile's Wood You Please)",
                riven_plywood_ops(), RIVEN_FEATURE_ID)
 
+    write_gate(OUT + r"\Features\MineSand\Patches\10_MineSand.xml",
+               "The mine extractors of Core SK get a comp of ours that lets the player switch "
+               "them from the ore under them to plain sand (folder gated by Core SK)",
+               [minesand_ops()], MINE_SAND_FEATURE_ID)
+
+    write_gate(OUT + "\\" + NODARK_ROOT.replace("/", "\\") + r"\Patches\10_NoDarkness.xml",
+               "The darkness event of Darkest Night SK (the mod HSK ships) is taken out of "
+               "the incident pool: its baseChance drops to 0, so the storyteller never weighs "
+               "it and no shadows come for the colony (folder gated by Darkest Night SK)",
+               [nodarkness_ops()], NODARK_FEATURE_ID)
+
     write_gate(OUT + r"\Features\CEAirburst\Patches\10_CEAirburst.xml",
                "The 155mm airburst of Combat Extended gets its downward fragment cone back: "
                "another patch drops it, and without it the shards fly off the map "
                "(folder gated by Combat Extended)",
                [airburst_ops()], AIRBURST_FEATURE_ID)
+
+    write_gate(OUT + r"\Features\VilePetrochemical\Patches\10_HMFibers.xml",
+               "The high-modulus fibers of Vile's Materials Science cost the same chemfuel per "
+               "unit as the base chemicals of the same refinery family: 20 products per 50 "
+               "chemfuel instead of 2 per 120 (folder gated by that mod and Rimefeller)",
+               [vile_petrochemical_ops()], VILE_PETRO_FEATURE_ID)
+
+    write_gate(OUT + r"\Features\CECluster\Patches\10_CECluster.xml",
+               "A 155mm cluster howitzer shell of our own: it bursts five cells above the "
+               "target and throws bomblets downwards, so the ground under the burst is covered "
+               "(feature fenced by Combat Extended and Core SK; only the explosion has its own "
+               "sound, the flight and arrival sounds come from CE's base shell)",
+               [cluster_ops()], CLUSTER_FEATURE_ID)
+
+    write_gate(OUT + r"\Features\CEKnockoutShell\Patches\10_CEKnockout.xml",
+               "A 155mm sleeping-gas howitzer shell of our own: the blast puts everyone "
+               "in a six-cell area to sleep for about twelve hours with the non-lethal "
+               "knockout the club and the blunt arrows use, and a DamageWorker of ours "
+               "keeps anyone with vacuum protection above 0.5 immune - any vacuum helmet "
+               "is enough (feature fenced by Combat Extended and Core SK, like the "
+               "cluster shell)",
+               [knockout_ops()], KNOCKOUT_FEATURE_ID)
+
+    write_gate(OUT + r"\Features\ShuttleSkins\Patches\10_ShuttleSkins.xml",
+               "The Odyssey passenger shuttle gets three alternative looks (Vertibird, "
+               "Vertihawk, Trauma Team) and a gizmo that switches between them and the "
+               "vanilla one; the art of the two source mods is copied into the feature "
+               "folder, reduced to the vanilla 3x5 box without squashing it (folder gated "
+               "by Odyssey)",
+               shuttle_skin_ops(), SHUTTLE_SKIN_FEATURE_ID)
+    copy_shuttle_skin_art()
+    copy_cyber_shuttle_art()
+    write_shuttle_skin_texts()
 
     write(OUT + r"\About\About.xml", ABOUT)
     write(OUT + r"\LoadFolders.xml", LOADFOLDERS)
@@ -3268,6 +4750,9 @@ def main():
     write_ru_village_definjected()
     write_ru_thing_definjected()
     write_ru_recipe_definjected()
+    write_cluster_ru_definjected()
+    write_knockout_ru_definjected()
+    write_ru_vile_refiners_definjected()
 
     # keyed texts of the feature (set names, dialog strings, courtier comments)
     write(OUT + r"\Features\NobilityExpanded\Languages\English\Keyed\Rebalanced.xml", read(KEYED_EN))
@@ -3297,6 +4782,14 @@ def main():
     print("airburst: %s shells burst at %s cells with cone %s (feature %s)"
           % (len(AIRBURST_SHELLS), "/".join(sorted({h for _, h, _ in AIRBURST_SHELLS})),
              "/".join(sorted({a for _, _, a in AIRBURST_SHELLS})), AIRBURST_FEATURE_ID))
+    print("cluster shell: %s -> %s, %d bomblets, sound %s (feature %s)"
+          % (CLUSTER_AMMO, CLUSTER_PROJECTILE, CLUSTER_BOMBLETS, CLUSTER_SOUND,
+             CLUSTER_FEATURE_ID))
+    print("darkness: the %s incident of %s gets baseChance 0 (feature %s)"
+          % (NODARK_INCIDENT, NODARK_PACKAGE, NODARK_FEATURE_ID))
+    print("high-modulus fibers: %d x %s per %d chemfuel = %.2f per fiber (feature %s)"
+          % (VILE_FIBER_STACK, VILE_HM_PRODUCT, VILE_FIBER_BUFFER,
+             float(VILE_FIBER_BUFFER) / VILE_FIBER_STACK, VILE_PETRO_FEATURE_ID))
     recipes = parse_plywood_recipes()
     users = plywood_users()
     for source, def_name in PLYWOOD_SOURCES.items():

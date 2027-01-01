@@ -1,0 +1,230 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- A 155mm sleeping-gas howitzer shell of our own: the blast puts everyone in a six-cell area to sleep for about twelve hours with the non-lethal knockout the club and the blunt arrows use, and a DamageWorker of ours keeps anyone with vacuum protection above 0.5 immune - any vacuum helmet is enough (feature fenced by Combat Extended and Core SK, like the cluster shell) -->
+<Patch>
+    <Operation Class="TwaiKs.PatchOperationFeatureGate">
+        <feature>ceknockout</feature>
+        <operations>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <CombatExtended.AmmoCategoryDef>
+                        <defName>TwaiKsSleepGas</defName>
+                        <label>sleeping gas</label>
+                        <labelShort>Sleep</labelShort>
+                        <description>A gas warhead: stuns everything under the burst instead of wounding it.</description>
+                    </CombatExtended.AmmoCategoryDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <DamageDef>
+                        <defName>TwaiKs_KnockoutGas</defName>
+                        <label>sleeping gas</label>
+                        <workerClass>TwaiKs.KnockoutShell.DamageWorker_SleepGas</workerClass>
+                        <hediff>TwaiKs_BluntKnockout</hediff>
+                        <externalViolence>false</externalViolence>
+                        <harmsHealth>false</harmsHealth>
+                        <makesBlood>false</makesBlood>
+                        <impactSoundType>Blunt</impactSoundType>
+                        <armorCategory>Blunt</armorCategory>
+                        <buildingDamageFactor>0</buildingDamageFactor>
+                        <plantDamageFactor>0</plantDamageFactor>
+                        <combatLogRules>Damage_Stun</combatLogRules>
+                    </DamageDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <ThingDef Class="CombatExtended.AmmoDef" ParentName="155mmHowitzerShellBase">
+                        <defName>Ammo_155mmHowitzerShell_Sleep</defName>
+                        <label>155mm howitzer shell (Sleep)</label>
+                        <description>155 mm sleeping-gas howitzer shell: the burst puts everyone in a six-cell area to sleep for about twelve hours. A helmet with vacuum protection keeps the gas out. It is not made in a workshop - only traders who deal in weapons and exotic goods carry it.</description>
+                        <statBases>
+                            <MarketValue>100</MarketValue>
+                        </statBases>
+                        <techLevel>Industrial</techLevel>
+                        <graphicData>
+                            <texPath>Things/Ammo/Cannon/TwaiKs/Sleep155</texPath>
+                            <graphicClass>Graphic_StackCount</graphicClass>
+                        </graphicData>
+                        <ammoClass>TwaiKsSleepGas</ammoClass>
+                        <detonateProjectile>Bullet_155mmHowitzerShell_Sleep</detonateProjectile>
+                        <generateAllowChance>0</generateAllowChance>
+                        <spawnAsSiegeAmmo>false</spawnAsSiegeAmmo>
+                        <tradeTags Inherit="False">
+                            <li>CE_AmmoInjector</li>
+                            <li>CE_AutoEnableTrade</li>
+                            <li>TwaiKs_SleepGas</li>
+                        </tradeTags>
+                    </ThingDef>
+                </value>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>/Defs</xpath>
+                <value>
+                    <ThingDef ParentName="Base155mmHowitzerShell">
+                        <defName>Bullet_155mmHowitzerShell_Sleep</defName>
+                        <label>155mm howitzer shell (Sleep)</label>
+                        <graphicData>
+                            <texPath>Things/Projectile/Cannon/TwaiKs/Sleep155</texPath>
+                            <graphicClass>Graphic_Single</graphicClass>
+                        </graphicData>
+                        <projectile Class="CombatExtended.ProjectilePropertiesCE">
+                            <damageDef>TwaiKs_KnockoutGas</damageDef>
+                            <damageAmountBase>27</damageAmountBase>
+                            <explosionRadius>6</explosionRadius>
+                            <explosionDamageFalloff>false</explosionDamageFalloff>
+                            <applyDamageToExplosionCellsNeighbors>false</applyDamageToExplosionCellsNeighbors>
+                            <shellingProps>
+                                <damage>0.33</damage>
+                            </shellingProps>
+                        </projectile>
+                    </ThingDef>
+                </value>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/TraderKindDef[defName="Base_Outlander_Standard"]/stockGenerators</xpath>
+                <match Class="PatchOperationAdd">
+                    <xpath>Defs/TraderKindDef[defName="Base_Outlander_Standard"]/stockGenerators</xpath>
+                    <value>
+                        <li Class="StockGenerator_Tag">
+                            <tradeTag>TwaiKs_SleepGas</tradeTag>
+                            <countRange>
+                                <min>0</min>
+                                <max>3</max>
+                            </countRange>
+                        </li>
+                    </value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/TraderKindDef[defName="Visitor_Outlander_Standard"]/stockGenerators</xpath>
+                <match Class="PatchOperationAdd">
+                    <xpath>Defs/TraderKindDef[defName="Visitor_Outlander_Standard"]/stockGenerators</xpath>
+                    <value>
+                        <li Class="StockGenerator_Tag">
+                            <tradeTag>TwaiKs_SleepGas</tradeTag>
+                            <countRange>
+                                <min>0</min>
+                                <max>3</max>
+                            </countRange>
+                        </li>
+                    </value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/TraderKindDef[defName="Caravan_Outlander_CombatSupplier"]/stockGenerators</xpath>
+                <match Class="PatchOperationAdd">
+                    <xpath>Defs/TraderKindDef[defName="Caravan_Outlander_CombatSupplier"]/stockGenerators</xpath>
+                    <value>
+                        <li Class="StockGenerator_Tag">
+                            <tradeTag>TwaiKs_SleepGas</tradeTag>
+                            <countRange>
+                                <min>0</min>
+                                <max>3</max>
+                            </countRange>
+                        </li>
+                    </value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/TraderKindDef[defName="Caravan_Outlander_Exotic"]/stockGenerators</xpath>
+                <match Class="PatchOperationAdd">
+                    <xpath>Defs/TraderKindDef[defName="Caravan_Outlander_Exotic"]/stockGenerators</xpath>
+                    <value>
+                        <li Class="StockGenerator_Tag">
+                            <tradeTag>TwaiKs_SleepGas</tradeTag>
+                            <countRange>
+                                <min>0</min>
+                                <max>3</max>
+                            </countRange>
+                        </li>
+                    </value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/TraderKindDef[defName="Orbital_CombatSupplier"]/stockGenerators</xpath>
+                <match Class="PatchOperationAdd">
+                    <xpath>Defs/TraderKindDef[defName="Orbital_CombatSupplier"]/stockGenerators</xpath>
+                    <value>
+                        <li Class="StockGenerator_Tag">
+                            <tradeTag>TwaiKs_SleepGas</tradeTag>
+                            <countRange>
+                                <min>0</min>
+                                <max>3</max>
+                            </countRange>
+                        </li>
+                    </value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/TraderKindDef[defName="Orbital_Exotic"]/stockGenerators</xpath>
+                <match Class="PatchOperationAdd">
+                    <xpath>Defs/TraderKindDef[defName="Orbital_Exotic"]/stockGenerators</xpath>
+                    <value>
+                        <li Class="StockGenerator_Tag">
+                            <tradeTag>TwaiKs_SleepGas</tradeTag>
+                            <countRange>
+                                <min>0</min>
+                                <max>3</max>
+                            </countRange>
+                        </li>
+                    </value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/TraderKindDef[defName="Orbital_Rimatomics"]/stockGenerators</xpath>
+                <match Class="PatchOperationAdd">
+                    <xpath>Defs/TraderKindDef[defName="Orbital_Rimatomics"]/stockGenerators</xpath>
+                    <value>
+                        <li Class="StockGenerator_Tag">
+                            <tradeTag>TwaiKs_SleepGas</tradeTag>
+                            <countRange>
+                                <min>0</min>
+                                <max>3</max>
+                            </countRange>
+                        </li>
+                    </value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/TraderKindDef[defName="Base_Empire_Standard"]/stockGenerators</xpath>
+                <match Class="PatchOperationAdd">
+                    <xpath>Defs/TraderKindDef[defName="Base_Empire_Standard"]/stockGenerators</xpath>
+                    <value>
+                        <li Class="StockGenerator_Tag">
+                            <tradeTag>TwaiKs_SleepGas</tradeTag>
+                            <countRange>
+                                <min>0</min>
+                                <max>3</max>
+                            </countRange>
+                        </li>
+                    </value>
+                </match>
+            </li>
+            <li Class="PatchOperationConditional">
+                <xpath>Defs/TraderKindDef[defName="Empire_Caravan_TraderGeneral"]/stockGenerators</xpath>
+                <match Class="PatchOperationAdd">
+                    <xpath>Defs/TraderKindDef[defName="Empire_Caravan_TraderGeneral"]/stockGenerators</xpath>
+                    <value>
+                        <li Class="StockGenerator_Tag">
+                            <tradeTag>TwaiKs_SleepGas</tradeTag>
+                            <countRange>
+                                <min>0</min>
+                                <max>3</max>
+                            </countRange>
+                        </li>
+                    </value>
+                </match>
+            </li>
+            <li Class="PatchOperationAdd">
+                <xpath>Defs/CombatExtended.AmmoSetDef[defName="AmmoSet_155mmHowitzerShell"]/ammoTypes</xpath>
+                <value>
+                    <Ammo_155mmHowitzerShell_Sleep>Bullet_155mmHowitzerShell_Sleep</Ammo_155mmHowitzerShell_Sleep>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+</Patch>

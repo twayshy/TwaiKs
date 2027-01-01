@@ -20,6 +20,12 @@ namespace TwaiKs.Nobility
     {
         public const string DefName = "TwaiKsImperialCyberShuttle";
 
+        /// <summary>The skyfaller that brings a called shuttle down to the pad.</summary>
+        public const string IncomingSkyfallerDefName = "TwaiKsCyberShuttleIncoming";
+
+        /// <summary>The skyfaller that carries the shuttle away once it is done.</summary>
+        public const string LeavingSkyfallerDefName = "TwaiKsCyberShuttleLeaving";
+
         /// <summary>The body part promised by the permit (Shoulder for an arm).</summary>
         public BodyPartDef targetPartDef;
 
@@ -70,6 +76,43 @@ namespace TwaiKs.Nobility
         /// <summary>No manual opening: only the clinic takes the patient out.</summary>
         public override bool CanOpen => false;
 
+        /// <summary>
+        /// Brings a shuttle down onto the pad with the vanilla descent animation:
+        /// the building rides inside a skyfaller and is spawned where it touches
+        /// down. Returns false when the skyfaller def is missing, so the caller can
+        /// spawn the building directly instead of losing the shuttle.
+        /// </summary>
+        public static bool LandWithAnimation(Building_ImperialCyberShuttle shuttle, IntVec3 cell,
+            Map map, Rot4 rotation)
+        {
+            ThingDef skyfallerDef = DefDatabase<ThingDef>.GetNamedSilentFail(IncomingSkyfallerDefName);
+            if (shuttle == null || map == null || skyfallerDef == null)
+            {
+                return false;
+            }
+            shuttle.Rotation = rotation;
+            Skyfaller skyfaller = SkyfallerMaker.MakeSkyfaller(skyfallerDef, shuttle);
+            GenSpawn.Spawn(skyfaller, cell, map, rotation);
+            return true;
+        }
+
+        /// <summary>
+        /// The shuttle climbs away instead of blinking out. The skyfaller only draws
+        /// the ascent: the shuttle and its patient are already gone, and the landing
+        /// sound of the def doubles as the take-off roar.
+        /// </summary>
+        public static bool LeaveWithAnimation(IntVec3 cell, Map map, Rot4 rotation)
+        {
+            ThingDef skyfallerDef = DefDatabase<ThingDef>.GetNamedSilentFail(LeavingSkyfallerDefName);
+            if (map == null || skyfallerDef == null)
+            {
+                return false;
+            }
+            Skyfaller skyfaller = SkyfallerMaker.MakeSkyfaller(skyfallerDef);
+            GenSpawn.Spawn(skyfaller, cell, map, rotation);
+            return true;
+        }
+
         public override void ExposeData()
         {
             base.ExposeData();
@@ -89,6 +132,14 @@ namespace TwaiKs.Nobility
         {
             base.SpawnSetup(map, respawningAfterLoad);
             contentsKnown = true;
+            // The shuttle touches down here, so this is the moment to tell the
+            // player it is ready. A returning shuttle is announced by the clinic
+            // instead, with the prosthesis it brought.
+            if (!respawningAfterLoad && !returning && !flightStarted)
+            {
+                Messages.Message("TwaiKsCyberArrived".Translate(),
+                    new LookTargets(Position, map), MessageTypeDefOf.NeutralEvent, historical: false);
+            }
         }
 
         /// <summary>Only one free colonist, only while waiting for a patient.</summary>
@@ -235,10 +286,13 @@ namespace TwaiKs.Nobility
                 return;
             }
             flightStarted = true;
-            SoundDef leaving = DefDatabase<SoundDef>.GetNamedSilentFail("Shuttle_Leaving");
-            if (leaving != null)
+            if (!LeaveWithAnimation(cell, map, Rotation))
             {
-                leaving.PlayOneShot(SoundInfo.InMap(new TargetInfo(cell, map)));
+                SoundDef leaving = DefDatabase<SoundDef>.GetNamedSilentFail("Shuttle_Leaving");
+                if (leaving != null)
+                {
+                    leaving.PlayOneShot(SoundInfo.InMap(new TargetInfo(cell, map)));
+                }
             }
             Messages.Message("TwaiKsCyberDeparted".Translate(patient.LabelShortCap, CyberClinicUtility.DurationLabel()),
                 new LookTargets(cell, map), MessageTypeDefOf.NeutralEvent, historical: false);
@@ -274,6 +328,14 @@ namespace TwaiKs.Nobility
             }
             if (returnStage == 1 && now >= returnStageTick)
             {
+                if (!LeaveWithAnimation(Position, Map, Rotation))
+                {
+                    SoundDef leaving = DefDatabase<SoundDef>.GetNamedSilentFail("Shuttle_Leaving");
+                    if (leaving != null)
+                    {
+                        leaving.PlayOneShot(SoundInfo.InMap(new TargetInfo(Position, Map)));
+                    }
+                }
                 Destroy(DestroyMode.Vanish);
             }
         }

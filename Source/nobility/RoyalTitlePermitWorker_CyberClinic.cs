@@ -246,14 +246,21 @@ namespace TwaiKs.Nobility
             shuttle.targetImplantDef = pendingPart.implantDef;
             shuttle.targetSide = pendingPart.side;
             shuttle.targetNounKey = pendingPart.nounKey;
-            GenSpawn.Spawn(shuttle, target.Cell, map, shuttleDef.defaultPlacingRot);
-            Messages.Message("TwaiKsCyberArrived".Translate(), new LookTargets(target.Cell, map),
-                MessageTypeDefOf.NeutralEvent, historical: false);
-            SoundDef landing = DefDatabase<SoundDef>.GetNamedSilentFail("Shuttle_Landing");
-            if (landing != null)
+            // The shuttle flies in instead of appearing on the pad: it descends
+            // inside a skyfaller and the building itself shows up at touchdown,
+            // with its own message and the landing sound of the skyfaller def.
+            if (!Building_ImperialCyberShuttle.LandWithAnimation(
+                shuttle, target.Cell, map, shuttleDef.defaultPlacingRot))
             {
-                landing.PlayOneShot(SoundInfo.InMap(new TargetInfo(target.Cell, map)));
+                GenSpawn.Spawn(shuttle, target.Cell, map, shuttleDef.defaultPlacingRot);
+                SoundDef landing = DefDatabase<SoundDef>.GetNamedSilentFail("Shuttle_Landing");
+                if (landing != null)
+                {
+                    landing.PlayOneShot(SoundInfo.InMap(new TargetInfo(target.Cell, map)));
+                }
             }
+            Messages.Message("TwaiKsCyberIncoming".Translate(), new LookTargets(target.Cell, map),
+                MessageTypeDefOf.NeutralEvent, historical: false);
             caller.royalty.GetPermit(def, faction).Notify_Used();
             if (!free)
             {

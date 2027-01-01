@@ -9,8 +9,10 @@ using Verse;
 namespace TwaiKs.Nobility
 {
     /// <summary>
-    /// Permit worker that asks which option the player wants every time the
-    /// permit is used (an apparel set or one weapon with ammo), then drops it.
+    /// Permit worker that hands out one option of the permit (an apparel set, one
+    /// weapon with its ammo, one turret). It asks the player which option to take,
+    /// except where the option is always rolled at random - the ranged weapon and
+    /// turret permits - or where the settings ask for it, then drops it.
     /// Modeled on vanilla RoyalTitlePermitWorker_DropResources, so cooldown/favor/
     /// targeting behaviour is the same as every other drop permit.
     /// </summary>
@@ -71,24 +73,27 @@ namespace TwaiKs.Nobility
         }
 
         /// <summary>
-        /// Hardcore mode rolls a random option for melee, ranged weapons, turrets,
-        /// colonists, animals and apparel; "Lord have mercy" adds every other
-        /// picker category (ammunition, seeds, resources).
+        /// Ranged weapon and turret permits always roll their option: their cards
+        /// say so and they have no picker at all. Hardcore mode rolls a random
+        /// option for melee weapons, colonists, animals and apparel; "Lord have
+        /// mercy" adds every other picker category (ammunition, seeds, resources).
         /// </summary>
         public static bool ShouldRandomize(RoyalTitlePermitDef def)
         {
+            PermitExtensionList list = def != null ? def.GetModExtension<PermitExtensionList>() : null;
+            string category = list != null ? list.category : null;
+            if (category == "Ranged" || category == "Turrets")
+            {
+                return true;
+            }
             TwaiKsSettings settings = TwaiKsMod.Settings;
             if (settings == null || !settings.hardcore)
             {
                 return false;
             }
-            PermitExtensionList list = def != null ? def.GetModExtension<PermitExtensionList>() : null;
-            string category = list != null ? list.category : null;
             switch (category)
             {
                 case "Melee":
-                case "Ranged":
-                case "Turrets":
                 case "Colonists":
                 case "Animals":
                 case "Apparel":
